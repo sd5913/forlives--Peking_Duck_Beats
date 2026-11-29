@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bvd7a7ntfxgc2"]
 
-[ext_resource type="Script" path="res://scenes/orders/order_station.gd" id="1_orders"]
+[ext_resource type="Script" uid="uid://mvqq4d8ipjxe" path="res://scenes/orders/order_station.gd" id="1_orders"]
 
-[node name="OrderStation" type="Control"]
+[node name="OrderStation" type="Control" unique_id=1491345028]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

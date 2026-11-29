@@ -11,11 +11,27 @@
 [ext_resource type="Texture2D" uid="uid://mntkdlnee6fl" path="res://assets/ui/serve_station/customer comment-high.png" id="7_qywsl"]
 [ext_resource type="Texture2D" uid="uid://cc56s7lyw28ck" path="res://assets/ui/serve_station/order_ticket.png" id="8_cfqfx"]
 [ext_resource type="Texture2D" uid="uid://colyg3w4yot5t" path="res://assets/ui/serve_station/customer comment-low.png" id="8_h1bxy"]
-[ext_resource type="Texture2D" uid="uid://dnsbd8oios70l" path="res://assets/ui/serve_station/Compact service bar.png" id="9_qywsl"]
+[ext_resource type="Texture2D" uid="uid://cbedmyhulfbb7" path="res://assets/ui/serve_station/Compact service bar.png" id="9_qywsl"]
 [ext_resource type="Texture2D" uid="uid://o0icnmy6058o" path="res://assets/ui/serve_station/coins_high.png" id="10_wifmj"]
 [ext_resource type="Texture2D" uid="uid://c1bnlv1ekqe24" path="res://assets/ui/serve_station/coins_medium.png" id="10_xueh4"]
 [ext_resource type="Texture2D" uid="uid://dca1pvpxjrunl" path="res://assets/ui/serve_station/coins_low.png" id="11_7rlkf"]
 [ext_resource type="Texture2D" uid="uid://cxang3djcsy7v" path="res://assets/ui/serve_station/goback_button.png" id="16_h1bxy"]
+[ext_resource type="Texture2D" uid="uid://ctunlq7v7tt6g" path="res://assets/ui/Cooking_station new/IconButton-Stop.png" id="17_xueh4"]
+
+[sub_resource type="SystemFont" id="SystemFont_7rlkf"]
+font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
+font_weight = 700
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0n250"]
+bg_color = Color(1, 1, 1, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13a4m"]
+bg_color = Color(1, 0.85, 0.55, 0.2)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="ServeStation" type="Control" unique_id=1125775023]
 layout_mode = 3
@@ -161,3 +177,22 @@ offset_right = 1457.0
 offset_bottom = 963.0
 disabled = true
 texture_normal = ExtResource("16_h1bxy")
+
+[node name="Pause" type="Button" parent="." unique_id=345653250]
+layout_mode = 0
+offset_left = 1388.0
+offset_top = -24.0
+offset_right = 1449.0
+offset_bottom = 37.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.23, 0.13, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.23, 0.13, 0.08, 1)
+theme_override_fonts/font = SubResource("SystemFont_7rlkf")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_0n250")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_13a4m")
+theme_override_styles/hover = SubResource("StyleBoxFlat_13a4m")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_0n250")
+icon = ExtResource("17_xueh4")
+clip_text = true
+expand_icon = true
