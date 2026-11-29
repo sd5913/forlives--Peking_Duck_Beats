@@ -1,6 +1,8 @@
 
 # Roast Duck Kitchen / 烤鸭小店
 
+当前共享 Demo 的程序验证另见[11 月 30 日整合复查](technical/INTEGRATION-REVIEW-1130.md)。本清单的一单范围属于原单模块验收口径，尚不等于当前五单整合版全部经过真人验收；以下勾选状态保留。
+
 ## Demo 功能测试与验收清单
 
 

@@ -16,6 +16,8 @@ SCRIPTS = [
     'tests/test_approved_order_ui.gd',
     'tests/test_preparation_handoff.gd',
     'tests/test_demo_feedback.gd',
+    'tests/test_roasting_station.gd',
+    'tests/test_shared_serving.gd',
 ]
 
 

@@ -246,3 +246,13 @@ I fixed the compact ticket so a full five-ingredient order does not lose its las
 I connected sequential station-score presentation to the existing three-second rating period. Total, reaction and return appear last; scoring arithmetic and lifecycle rules are unchanged. On macOS / Godot 4.7.2 all ten game suites passed, including 17 new feedback checks (20 with three rendered screenshots). No new artwork or human/live-camera validation is claimed.
 
 我把逐项评分接到原有三秒展示中，总分、档位和返回最后出现，计分及状态规则保持不变。macOS／Godot 4.7.2 十组游戏检查通过，新增反馈 17 项（含三张渲染截图共 20 项）。本轮没有新增美术，不作为真人或相机验证。
+
+## 30 November 2026 / 2026 年 11 月 30 日
+
+I reviewed the latest team submissions and connected the supplied serving artwork to the shared shift. The existing counter, preparation and new roasting view stay intact. The result screen now uses the actual served ticket and scores, reveals the recorded reaction and coin tier, pauses with the shared clock, and returns without resetting outstanding orders. The standalone serving demo remains editable.
+
+我核对组员最新提交，把已交付的结算美术接入共享营业，保留点单、料理及新烤炉界面。结算显示实际交付小票和分数，按结果显示表情、评价和铜钱，暂停沿用共享时钟，返回不会清空其他订单。独立结算演示继续保留。
+
+On macOS / Godot 4.7.2, all twelve game suites passed in a serial run, including the previously unlisted roasting suite and the new shared-serving suite. Four serving states were rendered and inspected. I preserved the cooking branch's new recommendation PDF and separated its proposed features from implemented behavior in the [integration review](technical/INTEGRATION-REVIEW-1130.md). This is assistant-operated verification; current camera accuracy, Windows gameplay and a new human trial are not established.
+
+macOS／Godot 4.7.2 下，顺序运行的十二组游戏检查全部通过，纳入此前未列入统一入口的烤炉检查及新增共享结算检查；四种结算状态实际渲染并自查。料理分支新增建议 PDF 保留原件，建议与实现分开写入[整合复查](technical/INTEGRATION-REVIEW-1130.md)。本轮属于助手操作验证，不代表当前相机准确率、Windows 实机或新增真人试玩。

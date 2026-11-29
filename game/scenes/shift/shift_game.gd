@@ -4,6 +4,8 @@ const Session = preload("res://scenes/shift/shift_session.gd")
 const ApprovedOrderView = preload("res://scenes/shift/approved_order_view.gd")
 const PreparationScene = preload("res://scenes/preparation_handoff/preparation_station.tscn")
 const RoastingScene = preload("res://scenes/roasting/roasting_station.tscn")
+const ServeScene = preload("res://scenes/serve_station/serve_station.tscn")
+const SharedServe = preload("res://scenes/serve_station/shared_serve.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const DESIGN_SIZE := Vector2(1440, 900)
 @export_enum("order", "roast", "prepare") var preview_station := "order"
@@ -18,6 +20,7 @@ var _canvas: Control
 var _body: Control
 var _order_view: Control
 var _preparation_view: Control
+var _serving_view: Control
 var _roasting_view: Control
 var preparation_highlight := -1
 var _font := SystemFont.new()
@@ -222,6 +225,7 @@ func _refresh() -> void:
 	_order_view = null
 	_preparation_view = null
 	_roasting_view = null
+	_serving_view = null
 	_dirty = false
 	_last_signature = _view_signature()
 	_rail_clocks.clear()
@@ -232,6 +236,19 @@ func _refresh() -> void:
 		_canvas.remove_child(child)
 		child.queue_free()
 	_canvas.size = DESIGN_SIZE
+	if not session.rating.is_empty():
+		_serving_view = ServeScene.instantiate()
+		var source_properties: Dictionary = {}
+		for key in ["observe_texture", "happy_texture", "normal_texture", "angry_texture", "high_comment_texture", "medium_comment_texture", "low_comment_texture", "coins_high_texture", "coins_medium_texture", "coins_low_texture", "angry_width_ratio", "angry_height_ratio", "angry_offset"]:
+			source_properties[key] = _serving_view.get(key)
+		_serving_view.set_script(SharedServe)
+		for key in source_properties:
+			_serving_view.set(key, source_properties[key])
+		_canvas.add_child(_serving_view)
+		_serving_view.initialize(self)
+		_fit_source_view(_serving_view, Vector2(1536, 1024))
+		_fit()
+		return
 	if session.station == "roast" and session.rating.is_empty() and not session.summary_visible:
 		_roasting_view = RoastingScene.instantiate()
 		_canvas.add_child(_roasting_view)
@@ -274,8 +291,6 @@ func _refresh() -> void:
 	_build_rail()
 	if session.summary_visible:
 		_build_summary()
-	elif not session.rating.is_empty():
-		_build_rating()
 	else:
 		_build_ticket()
 		_build_station()
@@ -426,20 +441,6 @@ func _rating_stage() -> int:
 	if session.rating.is_empty():
 		return 0
 	return clampi(int(floor(session.rating_elapsed / float(session.rules.rating_seconds) * 4.0 + 0.00001)), 0, 4)
-
-
-func _build_rating() -> void:
-	var result := session.rating
-	var stage := _rating_stage()
-	_panel(_canvas, Rect2(144, 220, 1152, 585), "parchment_panel")
-	_label(_canvas, "%s · %s" % [result.order_id, result.customer_name[language]], Rect2(190, 248, 1010, 55), 33)
-	_picture(_canvas, _textures.wrap, Rect2(210, 344, 310, 240))
-	var reaction: String = {"Happy": _t("Happy", "非常满意"), "Satisfied": _t("Satisfied", "满意"), "Unhappy": _t("Unhappy", "不满意")}.get(result.reaction, result.reaction)
-	_label(_canvas, ("%s · %d / 100" % [reaction, int(result.total)]) if stage == 4 else _t("Checking your order…", "正在核对这份订单…"), Rect2(560, 327, 680, 72), 40)
-	var score_text := _t("Ordering %s   Roasting %s   Preparation %s", "点单 %s   烘烤 %s   料理 %s") % [str(roundi(float(result.wait_score))) if stage >= 1 else "—", str(result.roast_score) if stage >= 2 else "—", str(result.prep_score) if stage >= 3 else "—"]
-	_label(_canvas, score_text, Rect2(560, 423, 680, 60), 25)
-	_label(_canvas, _t("The three station scores are averaged.\nEach ingredient matches or loses 20 preparation points.", "三站分数取平均。\n五种食材逐项核对，每项正确得 20 料理分。"), Rect2(560, 510, 650, 75), 21)
-	_button(_canvas, _t("Return to work", "返回工作区") if session.can_return() else _t("Checking scores…", "正在展示评分…"), Rect2(500, 674, 440, 70), _return_to_work, not session.can_return(), true)
 
 
 func _return_to_work() -> void:
