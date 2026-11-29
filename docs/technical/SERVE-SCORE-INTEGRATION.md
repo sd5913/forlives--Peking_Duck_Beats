@@ -47,8 +47,8 @@
 
 - **演示范围：** v1.1 定义单订单演示；共享程序仍是五单营业与汇总。需决定增加独立单订单入口，还是调整共享入口；本次没有更改订单数量。
 - **返回位置：** 设计希望返回触发完成按钮的工作区，可先固定料理台 / 测试入口；共享程序当前固定返回点单台。
-- **展示顺序（11 月 26 日已补）：** 按配置三秒分四段，依次揭示点单、烤炉、料理，最后显示综合分和档位并开放返回。分数始终读取本次交付结果，不重新计分；人物观察／表情仍待美术接入。
-- **美术与文字：** 顾客观察 / 高中低分表情、铜钱表现及 v1.1 双语评价台词，尚未按完整设计接入当前共享评分页。铜钱仍是视觉奖励要求，不新增经济系统。
+- **展示顺序（11 月 26 日已补）：** 按配置三秒分四段，依次揭示点单、烤炉、料理，最后显示综合分和档位并开放返回。分数始终读取本次交付结果，不重新计分；人物观察／表情已于 11 月 30 日接入组员提交的结算场景。
+- **美术与文字：** 顾客观察 / 高中低分表情、铜钱表现及 v1.1 双语评价台词，11 月 30 日已接入组员提交的观察／高中低分人物、英文评价图和铜钱图；中文评价仍需独立文字素材。铜钱仅作视觉反馈，不新增经济系统。
 - **额外扣分：** 不自行编造多放食材的额外扣分数值，待设计与整合双方确认。
 
 ## Acceptance checklist / 后续验收
@@ -75,3 +75,13 @@
 | 展示中 | 结果展示完成 |
 | --- | --- |
 | ![逐项评分](../images/rating_station_scores.png) | ![最终评分](../images/shift_rating.png) |
+
+## 30 November shared serving / 11 月 30 日结算接入
+
+I connected the supplied serving scene through `shared_serve.gd`. The standalone scene remains editable with its sample scoring; the shared shift reads only `ShiftSession.rating` and uses its three-second reveal clock. The ticket displays the served recipe, and the customer and coin assets follow the recorded reaction. Pause freezes the reveal; Go back preserves the session and returns to the counter.
+
+我通过 `shared_serve.gd` 接入组员结算场景，独立场景保留原有示例演示；共享营业仅读取 `ShiftSession.rating` 和三秒展示时钟。小票显示本次配方，人物与铜钱跟随已记录档位。暂停冻结展示，返回保留营业并回到点单台。五单范围、返回位置及计分规则均未改动。
+
+The adapter retains the source scene's exported textures and layout. It does not run the standalone timers, fixed 96-point samples, expression shortcuts or scene reload. English comments are baked into the supplied images; full Chinese artwork remains pending.
+
+接入层保留源场景导出的纹理和布局，不执行独立演示的计时器、固定 96 分、表情快捷键或场景重载。组员评价图内嵌英文，完整中文美术仍待补齐。

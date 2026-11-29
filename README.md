@@ -117,9 +117,9 @@ We’ve chosen wood, parchment and brass for the shop’s interface. Shared navi
 
 我们选定了木质、羊皮纸和黄铜的界面风格。导航、订单小票、按钮和装饰边框统一放在 [Figma UI Kit](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=148-1119) 中，让玩家切换工作区时，始终感觉自己还在同一间店里。
 
-The [order counter high-fidelity prototype](docs/design/ORDER-STATION.md) shows compact order tracking, expandable tickets and the shared controls in context. Its Figma interactions remain available to preview. The playable order counter follows that design, including its ticket and pause overlays. The supplied cooking scene is now connected to shared orders, food layers and actual serving scores. Final roasting and serving artwork, plus remaining planning decisions, are still in the team handoff.
+The [order counter high-fidelity prototype](docs/design/ORDER-STATION.md) shows compact order tracking, expandable tickets and the shared controls in context. Its Figma interactions remain available to preview. The playable order counter follows that design, including its ticket and pause overlays. The supplied cooking scene is now connected to shared orders, food layers and actual serving scores. The supplied roasting and serving artwork is also connected to the shared session. Serving now shows the actual order, station scores, customer reaction and visual coin reward; returning keeps the shift running. Remaining planning decisions are listed in the team handoff.
 
-[点单区高保真原型](docs/design/ORDER-STATION.md)展示紧凑订单栏、可展开小票和公共控件的组合效果，可以在 Figma 中预览交互。可玩点单台已按这份设计接入，包含小票和暂停弹层；组员交付的料理场景也已连接共享订单、食材叠层和真实交付评分；烤炉与交付最终美术及剩余策划口径仍在对接。
+[点单区高保真原型](docs/design/ORDER-STATION.md)展示紧凑订单栏、可展开小票和公共控件的组合效果，可以在 Figma 中预览交互。可玩点单台已按这份设计接入，包含小票和暂停弹层；组员交付的料理场景也已连接共享订单、食材叠层和真实交付评分；烤炉与交付美术也已连接共享状态；结算显示实际订单、三站分数、顾客反馈和铜钱视觉奖励，返回保留营业进度。剩余策划口径见对接清单。
 
 [Design gallery](docs/design/README.md) · [Component guide](docs/design/UI-KIT.md) · [Shared Figma file](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=0-1)
 

@@ -1,0 +1,68 @@
+extends "res://scenes/serve_station/serve_station.gd"
+## Bind the contributor's serving artwork to the existing shift result and clock.
+var host: Control
+var session: Node
+
+
+func _ready() -> void:
+	# The standalone demo's timers, sample scores and shortcuts stay out of the shift.
+	set_process_unhandled_key_input(false)
+	base_customer_position = customer.position
+	base_customer_size = customer.size
+	go_back_button.pressed.connect(func(): host._return_to_work())
+	$Pause.pressed.connect(func(): host._pause())
+	for node in find_children("*", "TextureRect", true, false):
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func initialize(shared_host: Control) -> void:
+	host = shared_host
+	session = host.session
+	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	size = Vector2(1536, 1024)
+	$Background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	$Background.stretch_mode = TextureRect.STRETCH_SCALE
+	$Pause.position = Vector2(1452, 14)
+	$Pause.size = Vector2(64, 64)
+	$Pause.tooltip_text = host._t("Pause / resume (Esc)", "暂停／继续（Esc）")
+	go_back_button.tooltip_text = host._t("Return to Order Station", "返回点单台")
+	# Replace the sample ticket with the actual served recipe, using existing paper art.
+	$OrderTicket.texture = host._textures.order_main_frame
+	var result: Dictionary = session.rating
+	var ticket: Dictionary = result.order
+	var lines := "%s\n%s\n" % [result.order_id, ticket.recipe_name[host.language]]
+	for item in ticket.ingredients:
+		lines += "\n%s × %d" % [session.manager.catalog.ingredients[item.id][host.language], int(item.quantity)]
+	host._label(self, lines, Rect2(158, 556, 216, 278), 18)
+	refresh_result()
+
+
+func refresh_result() -> void:
+	var result: Dictionary = session.rating
+	var stage: int = host._rating_stage()
+	order_score.text = str(roundi(float(result.wait_score))) if stage >= 1 else "—"
+	roasting_score.text = str(result.roast_score) if stage >= 2 else "—"
+	cooking_score.text = str(result.prep_score) if stage >= 3 else "—"
+	total_score_label.text = "%d / 100" % int(result.total)
+	total_score_label.visible = stage == 4
+	customer_comment.visible = stage == 4
+	coins_reward.visible = stage == 4
+	scoring_finished = stage == 4
+	go_back_button.visible = scoring_finished
+	go_back_button.disabled = not session.can_return()
+	if stage < 4:
+		show_customer("observe")
+	elif result.reaction == "Happy":
+		show_customer("happy")
+		customer_comment.texture = high_comment_texture
+		coins_reward.texture = coins_high_texture
+	elif result.reaction == "Satisfied":
+		show_customer("normal")
+		customer_comment.texture = medium_comment_texture
+		coins_reward.texture = coins_medium_texture
+	else:
+		show_customer("angry")
+		customer_comment.texture = low_comment_texture
+		coins_reward.texture = coins_low_texture
+	if session.paused:
+		host._label(self, host._t("PAUSED · Esc to resume", "已暂停 · Esc 继续"), Rect2(524, 24, 640, 62), 30, Color("fff1cb"))

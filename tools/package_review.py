@@ -100,12 +100,12 @@ This is a project pack, not a standalone application. It needs no API key.
 Camera launching requires the source checkout and its separate environment.
 The tool checks import, export and headless startup on the recorded host;
 it does not establish a human trial or verification on another OS.
-Final module visuals and rule reconciliation remain open. The shared reference
+Final language assets, audio and rule reconciliation remain open. The shared reference
 was co-created by the team with AIGC; see the repository CREDITS.
 
 这是需要 Godot 的资源包，不是独立应用，不需要 API 密钥。
 摄像头启动需要源码和另外配置的环境。本工具检查记录平台的导入、导出及无窗口启动，
-不能代表真人试玩或其他系统验证。最终模块视觉和规则统一仍待处理。
+不能代表真人试玩或其他系统验证。中文评价素材、音效和规则统一仍待处理。
 公共参考图由小组与 AIGC 协作生成，来源说明见仓库 CREDITS。
 
 Source, full setup and credits / 源码、运行说明及致谢：

@@ -1,5 +1,9 @@
 # Integration handoff / 整合对接
 
+30 November: roasting artwork and the supplied serving scene are connected to the shared demo. See the [current integration review](INTEGRATION-REVIEW-1130.md) for implemented behavior and remaining handoff. Earlier sections below describe the previous delivery state.
+
+11 月 30 日：烤炉美术与组员结算页已接入共享 Demo。实现与待办以[当前整合复查](INTEGRATION-REVIEW-1130.md)为准，下文保留较早的交接记录。
+
 26 November update: the [latest supplied cooking scene](../design/COOKING-HANDOFF-1125.md) is now connected to the shared session with actual tickets, food layers and scoring. The original source files remain archived. Its new 2 hawthorn / 4 cucumber mapping agrees with main; exact-recipe gating, post-roll undo and one-order demo scope remain planning differences.
 
 11 月 26 日更新：[最新料理交付场景](../design/COOKING-HANDOFF-1125.md)已连接共享订单、食物叠层与真实评分，原件留档；新包 2 山楂／4 黄瓜与主线一致。配齐才能卷制、卷后撤销及单单 Demo 范围仍属策划差异。

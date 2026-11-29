@@ -14,6 +14,8 @@ func _run() -> void:
 	game.set_process(false)
 	game.receiver.set_process(false)
 	root.focus_exited.disconnect(game._on_focus_lost)
+	game._navigate("roast")
+	game._refresh()
 	assert(game._canvas.size == Vector2(1440, 900), "roasting page uses the common design size")
 	assert(is_equal_approx(game._roasting_view.scale.x, 1440.0 / 1536.0), "roasting view fits screen width")
 	assert(is_equal_approx(game._roasting_view.scale.y, 900.0 / 1024.0), "roasting view fits screen height")

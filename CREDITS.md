@@ -86,3 +86,9 @@ The roasting runtime integration reuses the team's approved Figma roasting layer
 The integrated preparation view reuses the team-supplied cooking asset review package received on 25 November, including 48 PNGs, layout, layered food and editable Godot source. The exact ZIP and cooking PDF/serving DOCX are retained in the [handoff archive](docs/design/COOKING-HANDOFF-1125.md). Codex assisted with normalized runtime paths, the shared-session adapter, layout clearance and regression checks; no new artwork was generated in this pass. The serving design's existing attribution is preserved in its integration notes.
 
 本轮料理界面复用 11 月 25 日收到的组内素材审查包，包括 48 张 PNG、布局、食物叠层和可编辑 Godot 源文件；ZIP、料理 PDF 和交付 Word 原件保存在[交接归档](docs/design/COOKING-HANDOFF-1125.md)。Codex 协助规范运行路径、连接共享状态、处理文字间距和回归检查，没有新增美术；交付设计原有署名保留在其整合说明中。
+
+## Shared serving integration / 共享结算接入
+
+I reused the team-supplied serving scene, customer expressions, comment panels and coin images already committed to this repository. Codex assisted with binding the scene to actual shift results, preserving pause and return behavior, and running integration checks. No new artwork was generated. The original standalone scene and its authorship remain intact.
+
+我复用组员已提交的结算场景、顾客表情、评价框及铜钱素材。Codex 协助连接真实营业结果、保持暂停和返回行为，并执行整合检查；没有新增美术，原独立场景与贡献记录保留。
