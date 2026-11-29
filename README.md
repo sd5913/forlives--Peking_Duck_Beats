@@ -53,6 +53,12 @@ We’ve chosen wood, parchment and brass for the shop’s interface. Shared navi
 
 [High-fidelity cooking station](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ/forlives--magic_kitchen?node-id=292-7590&t=BEjKqzKKbmWPvlqU-0) / [高保真料理台](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ/forlives--magic_kitchen?node-id=292-7590&t=BEjKqzKKbmWPvlqU-0)
 
+## Playtest recommendations / 测试建议
+
+The [Peking Duck Rolls playtest recommendations](docs/playtest/Magic_Kitchen_Playtest_Recommendations_EN.pdf) outline a proposed opening, customer orders and difficulty, station navigation and gesture controls, audio feedback, and camera and scoring retests.
+
+[《烤鸭卷》测试建议](docs/playtest/Magic_Kitchen_Playtest_Recommendations_EN.pdf)包括开场设计、顾客订单与难度、工作区导航和手势操作、音效反馈，以及摄像头和评分的复测建议。
+
 ## Development / 开发
 
 We use Godot and GDScript. Scenes live in `game/scenes/`, runtime art belongs in `game/assets/`, and design files and notes live in `docs/design/`. The workbench brings together four separate scenes. Game files use `snake_case`, and Godot nodes use `PascalCase`; Python development tools stay in their own directories at the repository root. The [engineering guide](docs/technical/ENGINEERING-STANDARDS.md) covers asset placement, scene ownership, Git and checks. The [technical overview](docs/technical/README.md) explains the project structure, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how we work together.

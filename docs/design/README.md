@@ -9,8 +9,7 @@ From taking the first order to serving the finished wrap, these screens show how
 ## High-fidelity cooking steps / 高保真料理步骤
 
 | Step 1 / 第一步 | Step 2 / 第二步 |
-| --- | --- |
-| ![Cooking step 1](../../game/assets/ui/cooking_station/cooking_step_1.png) | ![Cooking step 2](../../game/assets/ui/cooking_station/cooking_step_2.png) |
+| --- | --- | | ![Cooking step 1](../../game/assets/ui/cooking_station/cooking_step_1.png) | ![Cooking step 2](../../game/assets/ui/cooking_station/cooking_step_2.png) |
 
 | Step 3 / 第三步 | Step 4 / 第四步 |
 | --- | --- |
