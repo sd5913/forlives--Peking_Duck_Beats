@@ -6,6 +6,7 @@ const PreparationScene = preload("res://scenes/preparation_handoff/preparation_s
 const RoastingScene = preload("res://scenes/roasting/roasting_station.tscn")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const DESIGN_SIZE := Vector2(1440, 900)
+@export_enum("order", "roast", "prepare") var preview_station := "order"
 const INK := Color("542c14")
 const PAPER := Color("ffedc0")
 const GOLD := Color("df9b3e")
@@ -41,6 +42,8 @@ func _ready() -> void:
 	_load_art()
 	session.name = "ShiftSession"
 	add_child(session)
+	if preview_station in ["roast", "prepare"]:
+		session.station = preview_station
 	receiver.name = "GestureReceiver"
 	add_child(receiver)
 	receiver.gate.stable_seconds = float(session.rules.gesture_stable_seconds)
@@ -78,6 +81,11 @@ func _fit() -> void:
 	if is_instance_valid(_popup):
 		_popup.scale = Vector2.ONE * factor
 		_popup.position = (size - _popup.size * factor) / 2.0
+
+
+func _fit_source_view(view: Control, source_size: Vector2) -> void:
+	view.pivot_offset = Vector2.ZERO
+	view.scale = Vector2(DESIGN_SIZE.x / source_size.x, DESIGN_SIZE.y / source_size.y)
 
 
 func _process(delta: float) -> void:
@@ -225,17 +233,17 @@ func _refresh() -> void:
 		child.queue_free()
 	_canvas.size = DESIGN_SIZE
 	if session.station == "roast" and session.rating.is_empty() and not session.summary_visible:
-		_canvas.size = Vector2(1536, 1024)
 		_roasting_view = RoastingScene.instantiate()
 		_canvas.add_child(_roasting_view)
 		_roasting_view.initialize(self)
+		_fit_source_view(_roasting_view, Vector2(1536, 1024))
 		_fit()
 		return
 	if session.station == "order" and session.rating.is_empty() and not session.summary_visible:
-		_canvas.size = ApprovedOrderView.CANVAS_SIZE
 		_order_view = ApprovedOrderView.new()
 		_canvas.add_child(_order_view)
 		_order_view.initialize(self)
+		_fit_source_view(_order_view, ApprovedOrderView.CANVAS_SIZE)
 		if overlay_mode in ["all", "detail"] and not session.paused:
 			_order_view.show_overlay(overlay_mode)
 		_fit()

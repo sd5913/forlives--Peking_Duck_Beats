@@ -36,4 +36,6 @@ These rules do not remove files already tracked by Git. I will review changes be
 
 I selected Godot 4.7.2 Standard with GDScript and Compatibility rendering. Install the pinned [official build](https://godotengine.org/download/archive/4.7.2-stable/) for your OS. Import [game/project.godot](../game/project.godot) and run the project to open the workbench scaffold. See the [technical module](technical/README.md) for the input check and scene ownership. Python remains development tooling only.
 
+The game viewport is 1440×900. To inspect an individual order, roasting or cooking station, open its corresponding `game/scenes/shift/*_preview.tscn` and use **Run Current Scene** (F6). The underlying station scenes are integration components and require the shared game session, so running those source scenes directly will not initialize their UI.
+
 See [shared status and handoff](PROJECT-STATUS.md) before working from another computer.

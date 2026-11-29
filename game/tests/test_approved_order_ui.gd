@@ -17,15 +17,17 @@ func verify(value: bool, description: String) -> void:
 
 
 func _run() -> void:
-	root.content_scale_size = Vector2i(1536, 1024)
-	root.size = Vector2i(1536, 1024)
+	root.content_scale_size = Vector2i(1440, 900)
+	root.size = Vector2i(1440, 900)
 	game = Game.instantiate()
 	root.add_child(game)
 	game.set_process(false)
 	game.receiver.set_process(false)
 	root.focus_exited.disconnect(game._on_focus_lost)
 	verify(game._order_view != null, "approved counter is default")
-	verify(game._canvas.size == Vector2(1536, 1024), "approved canvas dimensions")
+	verify(game._canvas.size == Vector2(1440, 900), "approved canvas dimensions")
+	verify(is_equal_approx(game._order_view.scale.x, 1440.0 / 1536.0), "approved canvas fits screen width")
+	verify(is_equal_approx(game._order_view.scale.y, 900.0 / 1024.0), "approved canvas fits screen height")
 	verify(game._order_view.font.resource_path.ends_with("bree_serif_regular.ttf"), "exact design font")
 	verify(game._order_view.buttons.nav_order.position == Vector2(362, 8), "source navigation position")
 	verify(game._order_view.buttons.accept.position == Vector2(1192, 682), "source confirmation position")

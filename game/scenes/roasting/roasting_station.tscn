@@ -1,9 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bswpgt7xvt1gd"]
 
-[ext_resource type="Script" path="res://scenes/roasting/roasting_station.gd" id="1"]
+[ext_resource type="Script" uid="uid://c40lm4d8kh34w" path="res://scenes/roasting/roasting_station.gd" id="1"]
 
-[node name="RoastingStation" type="Control"]
-layout_mode = 0
-offset_right = 1536.0
-offset_bottom = 1024.0
+[node name="RoastingStation" type="Control" unique_id=149165117]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1440.0
+offset_bottom = 900.0
 script = ExtResource("1")
