@@ -256,3 +256,13 @@ I reviewed the latest team submissions and connected the supplied serving artwor
 On macOS / Godot 4.7.2, all twelve game suites passed in a serial run, including the previously unlisted roasting suite and the new shared-serving suite. Four serving states were rendered and inspected. I preserved the cooking branch's new recommendation PDF and separated its proposed features from implemented behavior in the [integration review](technical/INTEGRATION-REVIEW-1130.md). This is assistant-operated verification; current camera accuracy, Windows gameplay and a new human trial are not established.
 
 macOS／Godot 4.7.2 下，顺序运行的十二组游戏检查全部通过，纳入此前未列入统一入口的烤炉检查及新增共享结算检查；四种结算状态实际渲染并自查。料理分支新增建议 PDF 保留原件，建议与实现分开写入[整合复查](technical/INTEGRATION-REVIEW-1130.md)。本轮属于助手操作验证，不代表当前相机准确率、Windows 实机或新增真人试玩。
+
+## 1 December 2026 / 2026 年 12 月 1 日
+
+I integrated Enmin Wu's editable station layout branch while preserving its original commits. Ordering and roasting now have saved scene controls, and live session binding retains editor geometry. All thirteen game suites passed on macOS / Godot 4.7.2. I also clicked through one complete order in the running window, including ticket details, station navigation, roasting, preparation, serving and return; the result was 79 and waiting orders were preserved. Pause/resume and the roasting ticket list worked. The log showed no script errors.
+
+我保留恩敏原提交记录，将可编辑工作区布局分支整合进现有 Demo。点单和烤炉拥有已保存的场景控件，接入真实状态时保留编辑器几何调整。macOS／Godot 4.7.2 十三组检查通过；另在实际窗口点击完成一单，涵盖小票详情、换站、烤制、料理、交付和返回，得分 79，其他订单保留。暂停／继续和烤炉列表可用，日志无脚本错误。
+
+The [editing guide](../game/scenes/shift/EDITING.md) identifies source scenes, preview entries and layout boundaries. Current desktop gameplay and artwork remain shared; no web version was added. This is assistant-operated verification, not a new classmate or camera trial.
+
+[编辑说明](../game/scenes/shift/EDITING.md)列明源场景、预览入口与调整边界，继续使用同一桌面游戏和原美术，没有新增网页版。本轮为助手验证，不作为新增同学或相机试玩。

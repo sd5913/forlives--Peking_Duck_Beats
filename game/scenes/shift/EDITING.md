@@ -18,3 +18,11 @@ The existing preparation and serving scenes already contain editable controls an
 `res://tools/bake_station_layouts.gd` exports the baseline controls from the approved builders. It is a maintenance tool, not needed for normal editing or play. Back up scene changes before using it, since it rewrites both baseline scenes. `layout_key` and `layout_rect` metadata bind saved geometry to live controls; keep them when renaming nodes.
 
 Verified on Windows with Godot 4.7.2 Standard: both saved source scenes contain editable controls before initialization; a moved node survives PackedScene serialization and live initialization; no duplicate editor preview remains during play; action callbacks and existing gameplay regressions pass. This is not a camera hardware or human playtest claim.
+
+## 1 December integration check / 12 月 1 日整合检查
+
+On macOS / Godot 4.7.2, all thirteen game suites passed after integration. In the actual game window, I used mouse controls to accept and expand a ticket, switch stations, load/remove/slice the duck, add duck/scallion/cucumber/sauce, roll, complete the order and return. The result was 79 (ordering 38, roasting 100, preparation 100); other waiting tickets remained after returning. Pause/resume and the roasting ticket list were also clicked. The runtime log contained no script errors. This was assistant-operated checking, not another person's playtest or live-camera validation.
+
+在 macOS／Godot 4.7.2 下，整合后十三组游戏检查通过。我在实际运行窗口用鼠标完成接单、展开展示、换站、放鸭／取鸭／片鸭、加入鸭肉／葱／黄瓜／酱、卷制、交付和返回，得分 79（点单 38、烤炉 100、料理 100），返回后仍保留其他待接订单。也实际点击暂停／继续及烤炉订单列表；运行日志无脚本错误。这是助手操作检查，不代替其他人试玩或真人摄像头验证。
+
+编辑入口：点单 `res://scenes/shift/order_station.tscn`，烤炉 `res://scenes/roasting/roasting_station.tscn`。在入口场景中看到的 `EditorLayout` 是预览实例；调整源场景，不在入口中单独覆盖。移动整张卡时应一同选择图像、文字和对应按钮点击区。保留 `layout_key`、`layout_rect` 元数据；示例文字与示例食物不改变真实规则。
