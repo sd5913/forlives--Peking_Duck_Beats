@@ -1,6 +1,7 @@
 extends Control
 ## Shared station shell; original contributor scenes remain independently editable.
 const Session = preload("res://scenes/shift/shift_session.gd")
+const ApprovedOrderScene = preload("res://scenes/shift/order_station.tscn")
 const ApprovedOrderView = preload("res://scenes/shift/approved_order_view.gd")
 const PreparationScene = preload("res://scenes/preparation_handoff/preparation_station.tscn")
 const RoastingScene = preload("res://scenes/roasting/roasting_station.tscn")
@@ -40,6 +41,11 @@ var _ticket_clock: Label
 
 
 func _ready() -> void:
+	# Static editor nodes are layout templates; live controls bind the shared session.
+	var editor_layout := get_node_or_null("EditorLayout")
+	if editor_layout != null:
+		remove_child(editor_layout)
+		editor_layout.free()
 	_font.font_names = PackedStringArray(["Arial Unicode MS", "Noto Sans CJK SC", "Microsoft YaHei", "Arial"])
 	_font.allow_system_fallback = OS.get_name() != "macOS"
 	_load_art()
@@ -257,7 +263,7 @@ func _refresh() -> void:
 		_fit()
 		return
 	if session.station == "order" and session.rating.is_empty() and not session.summary_visible:
-		_order_view = ApprovedOrderView.new()
+		_order_view = ApprovedOrderScene.instantiate()
 		_canvas.add_child(_order_view)
 		_order_view.initialize(self)
 		_fit_source_view(_order_view, ApprovedOrderView.CANVAS_SIZE)

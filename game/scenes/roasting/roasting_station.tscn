@@ -1,10 +1,1561 @@
-[gd_scene format=3 uid="uid://bswpgt7xvt1gd"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://c40lm4d8kh34w" path="res://scenes/roasting/roasting_station.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/roasting/roasting_station.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/roasting/art/scene_empty.png" id="2_cw27f"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/header.png" id="3_ss0le"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/gesture_card_base.png" id="4_ry0fn"]
+[ext_resource type="FontFile" path="res://assets/fonts/bree_serif_regular.ttf" id="5_wpjno"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/order_rope.png" id="6_annu4"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/order_ticket_main_skin.png" id="7_jci8j"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/order_ticket_main_frame.png" id="8_okjma"]
+[ext_resource type="Texture2D" path="res://assets/ui/food/duck_wrap.png" id="9_p8cko"]
+[ext_resource type="Texture2D" path="res://assets/ui/food/sliced_duck.png" id="10_k1rat"]
+[ext_resource type="Texture2D" path="res://assets/ui/food/sweet_bean_sauce.png" id="11_jfv8c"]
+[ext_resource type="Texture2D" path="res://assets/ui/food/cucumber.png" id="12_d4p7i"]
+[ext_resource type="Texture2D" path="res://assets/ui/food/scallions.png" id="13_eewsp"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/order_ticket_small_skin.png" id="14_c7sw7"]
+[ext_resource type="Texture2D" path="res://assets/ui/food/hawthorn_strips.png" id="15_5jsf6"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/tray_label_to_roast.png" id="16_ryau1"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/tray_label_cooling.png" id="17_d5jqr"]
+[ext_resource type="Texture2D" path="res://assets/roasting/art/sprites/duck_raw.png" id="18_5v5ax"]
+[ext_resource type="Texture2D" path="res://assets/roasting/art/sprites/duck_ready.png" id="19_ss0le"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/doneness_track.png" id="19_ywrcn"]
+[ext_resource type="Texture2D" path="res://assets/roasting/ui/doneness_pointer.png" id="20_nihgx"]
+[ext_resource type="Texture2D" path="res://assets/ui/gestures/number_1.png" id="21_1eeea"]
+[ext_resource type="Texture2D" path="res://assets/ui/gestures/number_2.png" id="22_qwcqb"]
+[ext_resource type="Texture2D" path="res://assets/ui/gestures/number_3.png" id="23_wb34j"]
 
-[node name="RoastingStation" type="Control" unique_id=149165117]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ss0le"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ry0fn"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wpjno"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_annu4"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jci8j"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_okjma"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p8cko"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k1rat"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jfv8c"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d4p7i"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eewsp"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c7sw7"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5jsf6"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryau1"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d5jqr"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5v5ax"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ywrcn"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nihgx"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1eeea"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qwcqb"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wb34j"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8xwd6"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_alcs7"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7re47"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yl55d"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kl3ts"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bvxx2"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s14mm"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lfdx3"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_njiyw"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x5vw6"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5374l"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7y1lj"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r3ben"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m2xgn"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2gigl"]
+atlas = ExtResource("8_okjma")
+region = Rect2(148, 0, 22, 36)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_delna"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ncgje"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7fj7j"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rq88g"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s7w3n"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_puo3m"]
+atlas = ExtResource("8_okjma")
+region = Rect2(148, 0, 22, 36)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wkpcu"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_irieb"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8q8ju"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xd0eg"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sdha8"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5f0oo"]
+atlas = ExtResource("8_okjma")
+region = Rect2(148, 0, 22, 36)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1iy07"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_736ns"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e6o7p"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_epv5i"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jl8um"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_doc6x"]
+atlas = ExtResource("8_okjma")
+region = Rect2(148, 0, 22, 36)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uttl6"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r0b0r"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i1x1s"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lhihj"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmot0"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_x2hxt"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rqxe1"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mr6hd"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fpg61"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v1ytm"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ksh80"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_76531"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2r18c"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mmu6x"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qemny"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d607u"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2nlk3"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bijsl"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jrcln"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lk3e8"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s47nl"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b6wrc"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hvunc"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wsnq1"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i47tu"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_asr1u"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_j7hpt"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pykv2"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hfth0"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wmp4m"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2t7lw"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_to4lc"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dplsa"]
+bg_color = Color(1, 0.87, 0.5, 0.12)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ib7te"]
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dg8ew"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7176471, 0.47843137, 0.19215687, 1)
+
+[node name="RoastingStation" type="Control" unique_id=1902802050]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 1440.0
-offset_bottom = 900.0
+offset_right = 1536.0
+offset_bottom = 1024.0
 script = ExtResource("1")
+
+[node name="Image_0_0" type="TextureRect" parent="." unique_id=986303784]
+layout_mode = 0
+offset_right = 1536.0
+offset_bottom = 1024.0
+mouse_filter = 2
+texture = ExtResource("2_cw27f")
+expand_mode = 1
+metadata/layout_key = "/Image_0_0_1536_1024"
+metadata/layout_rect = Rect2(0, 0, 1536, 1024)
+
+[node name="Image_2_0" type="TextureRect" parent="." unique_id=1884195367]
+layout_mode = 0
+offset_left = 2.0
+offset_right = 1516.0
+offset_bottom = 114.0
+mouse_filter = 2
+texture = ExtResource("3_ss0le")
+expand_mode = 1
+metadata/layout_key = "/Image_2_0_1514_114"
+metadata/layout_rect = Rect2(2, 0, 1514, 114)
+
+[node name="Action_362_8" type="Button" parent="." unique_id=342446720]
+layout_mode = 0
+offset_left = 362.0
+offset_top = 8.0
+offset_right = 610.0
+offset_bottom = 80.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_ss0le")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ry0fn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_wpjno")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_annu4")
+theme_override_styles/focus = SubResource("StyleBoxFlat_jci8j")
+metadata/layout_key = "/Action_362_8_248_72"
+metadata/layout_rect = Rect2(362, 8, 248, 72)
+
+[node name="Action_634_8" type="Button" parent="." unique_id=2055385918]
+layout_mode = 0
+offset_left = 634.0
+offset_top = 8.0
+offset_right = 882.0
+offset_bottom = 80.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_okjma")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_p8cko")
+theme_override_styles/hover = SubResource("StyleBoxFlat_k1rat")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_jfv8c")
+theme_override_styles/focus = SubResource("StyleBoxFlat_d4p7i")
+metadata/layout_key = "/Action_634_8_248_72"
+metadata/layout_rect = Rect2(634, 8, 248, 72)
+
+[node name="Action_910_8" type="Button" parent="." unique_id=725682710]
+layout_mode = 0
+offset_left = 910.0
+offset_top = 8.0
+offset_right = 1158.0
+offset_bottom = 80.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_eewsp")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_c7sw7")
+theme_override_styles/hover = SubResource("StyleBoxFlat_5jsf6")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ryau1")
+theme_override_styles/focus = SubResource("StyleBoxFlat_d5jqr")
+metadata/layout_key = "/Action_910_8_248_72"
+metadata/layout_rect = Rect2(910, 8, 248, 72)
+
+[node name="Action_1452_14" type="Button" parent="." unique_id=1323372875]
+layout_mode = 0
+offset_left = 1452.0
+offset_top = 14.0
+offset_right = 1516.0
+offset_bottom = 78.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_5v5ax")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ywrcn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_nihgx")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_1eeea")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qwcqb")
+metadata/layout_key = "/Action_1452_14_64_64"
+metadata/layout_rect = Rect2(1452, 14, 64, 64)
+
+[node name="Image_1192_15" type="TextureRect" parent="." unique_id=1656569638]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 15.0
+offset_right = 1332.0
+offset_bottom = 49.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_1192_15_140_34"
+metadata/layout_rect = Rect2(1192, 15, 140, 34)
+
+[node name="Action_1192_15" type="Button" parent="." unique_id=747485226]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 15.0
+offset_right = 1332.0
+offset_bottom = 49.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_wb34j")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_8xwd6")
+theme_override_styles/hover = SubResource("StyleBoxFlat_alcs7")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_7re47")
+theme_override_styles/focus = SubResource("StyleBoxFlat_yl55d")
+metadata/layout_key = "/Action_1192_15_140_34"
+metadata/layout_rect = Rect2(1192, 15, 140, 34)
+
+[node name="Text_1192_15" type="Label" parent="." unique_id=358922340]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 15.0
+offset_right = 1332.0
+offset_bottom = 49.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "EN / 中文"
+horizontal_alignment = 1
+metadata/layout_key = "/Text_1192_15_140_34"
+metadata/layout_rect = Rect2(1192, 15, 140, 34)
+metadata/layout_font_size = 18
+
+[node name="Image_1192_57" type="TextureRect" parent="." unique_id=767473766]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 57.0
+offset_right = 1332.0
+offset_bottom = 91.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_1192_57_140_34"
+metadata/layout_rect = Rect2(1192, 57, 140, 34)
+
+[node name="Action_1192_57" type="Button" parent="." unique_id=1902196803]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 57.0
+offset_right = 1332.0
+offset_bottom = 91.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_kl3ts")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_bvxx2")
+theme_override_styles/hover = SubResource("StyleBoxFlat_s14mm")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_lfdx3")
+theme_override_styles/focus = SubResource("StyleBoxFlat_njiyw")
+metadata/layout_key = "/Action_1192_57_140_34"
+metadata/layout_rect = Rect2(1192, 57, 140, 34)
+
+[node name="Text_1192_57" type="Label" parent="." unique_id=62106957]
+layout_mode = 0
+offset_left = 1192.0
+offset_top = 57.0
+offset_right = 1332.0
+offset_bottom = 91.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "All tickets"
+horizontal_alignment = 1
+metadata/layout_key = "/Text_1192_57_140_34"
+metadata/layout_rect = Rect2(1192, 57, 140, 34)
+metadata/layout_font_size = 18
+
+[node name="Image_1340_57" type="TextureRect" parent="." unique_id=705566659]
+layout_mode = 0
+offset_left = 1340.0
+offset_top = 57.0
+offset_right = 1444.0
+offset_bottom = 91.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_1340_57_104_34"
+metadata/layout_rect = Rect2(1340, 57, 104, 34)
+
+[node name="Action_1340_57" type="Button" parent="." unique_id=1808008577]
+layout_mode = 0
+offset_left = 1340.0
+offset_top = 57.0
+offset_right = 1444.0
+offset_bottom = 91.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_x5vw6")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_5374l")
+theme_override_styles/hover = SubResource("StyleBoxFlat_7y1lj")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_r3ben")
+theme_override_styles/focus = SubResource("StyleBoxFlat_m2xgn")
+metadata/layout_key = "/Action_1340_57_104_34"
+metadata/layout_rect = Rect2(1340, 57, 104, 34)
+
+[node name="Text_1340_57" type="Label" parent="." unique_id=2122372176]
+layout_mode = 0
+offset_left = 1340.0
+offset_top = 57.0
+offset_right = 1444.0
+offset_bottom = 91.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "Camera"
+horizontal_alignment = 1
+metadata/layout_key = "/Text_1340_57_104_34"
+metadata/layout_rect = Rect2(1340, 57, 104, 34)
+metadata/layout_font_size = 18
+
+[node name="Image_26_106" type="TextureRect" parent="." unique_id=1236238576]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 106.0
+offset_right = 984.0
+offset_bottom = 148.0
+mouse_filter = 2
+texture = ExtResource("6_annu4")
+expand_mode = 1
+metadata/layout_key = "/Image_26_106_958_42"
+metadata/layout_rect = Rect2(26, 106, 958, 42)
+
+[node name="Image_32_144" type="TextureRect" parent="." unique_id=1253474500]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 144.0
+offset_right = 352.0
+offset_bottom = 692.0
+mouse_filter = 2
+texture = ExtResource("7_jci8j")
+expand_mode = 1
+metadata/layout_key = "/Image_32_144_320_548"
+metadata/layout_rect = Rect2(32, 144, 320, 548)
+
+[node name="Image_180_132" type="TextureRect" parent="." unique_id=2004350252]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 132.0
+offset_right = 202.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_2gigl")
+expand_mode = 1
+metadata/layout_key = "/Image_180_132_22_36"
+metadata/layout_rect = Rect2(180, 132, 22, 36)
+
+[node name="Text_57_168" type="Label" parent="." unique_id=677422646]
+layout_mode = 0
+offset_left = 57.0
+offset_top = 168.0
+offset_right = 337.0
+offset_bottom = 210.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 30
+text = "Order 01"
+metadata/layout_key = "/Text_57_168_280_42"
+metadata/layout_rect = Rect2(57, 168, 280, 42)
+metadata/layout_font_size = 30
+
+[node name="Image_50_224" type="TextureRect" parent="." unique_id=338050179]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 224.0
+offset_right = 130.0
+offset_bottom = 304.0
+mouse_filter = 2
+texture = ExtResource("9_p8cko")
+expand_mode = 1
+metadata/layout_key = "/Image_50_224_80_80"
+metadata/layout_rect = Rect2(50, 224, 80, 80)
+
+[node name="Text_137_229" type="Label" parent="." unique_id=21884177]
+layout_mode = 0
+offset_left = 137.0
+offset_top = 229.0
+offset_right = 337.0
+offset_bottom = 296.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 24
+text = "Peking Duck
+Wrap × 1"
+metadata/layout_key = "/Text_137_229_200_67"
+metadata/layout_rect = Rect2(137, 229, 200, 67)
+metadata/layout_font_size = 24
+
+[node name="Image_52_320" type="TextureRect" parent="." unique_id=1506751458]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 320.0
+offset_right = 118.0
+offset_bottom = 368.0
+mouse_filter = 2
+texture = ExtResource("10_k1rat")
+expand_mode = 1
+metadata/layout_key = "/Image_52_320_66_48"
+metadata/layout_rect = Rect2(52, 320, 66, 48)
+
+[node name="Text_126_323" type="Label" parent="." unique_id=577948353]
+layout_mode = 0
+offset_left = 126.0
+offset_top = 323.0
+offset_right = 320.0
+offset_bottom = 367.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 20
+text = "Roast duck"
+metadata/layout_key = "/Text_126_323_194_44"
+metadata/layout_rect = Rect2(126, 323, 194, 44)
+metadata/layout_font_size = 20
+
+[node name="Image_52_373" type="TextureRect" parent="." unique_id=59498527]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 373.0
+offset_right = 118.0
+offset_bottom = 421.0
+mouse_filter = 2
+texture = ExtResource("11_jfv8c")
+expand_mode = 1
+metadata/layout_key = "/Image_52_373_66_48"
+metadata/layout_rect = Rect2(52, 373, 66, 48)
+
+[node name="Text_126_376" type="Label" parent="." unique_id=1431270724]
+layout_mode = 0
+offset_left = 126.0
+offset_top = 376.0
+offset_right = 320.0
+offset_bottom = 420.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 20
+text = "Sweet bean sauce"
+metadata/layout_key = "/Text_126_376_194_44"
+metadata/layout_rect = Rect2(126, 376, 194, 44)
+metadata/layout_font_size = 20
+
+[node name="Image_52_426" type="TextureRect" parent="." unique_id=1436052086]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 426.0
+offset_right = 118.0
+offset_bottom = 474.0
+mouse_filter = 2
+texture = ExtResource("12_d4p7i")
+expand_mode = 1
+metadata/layout_key = "/Image_52_426_66_48"
+metadata/layout_rect = Rect2(52, 426, 66, 48)
+
+[node name="Text_126_429" type="Label" parent="." unique_id=378952188]
+layout_mode = 0
+offset_left = 126.0
+offset_top = 429.0
+offset_right = 320.0
+offset_bottom = 473.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 20
+text = "Cucumber"
+metadata/layout_key = "/Text_126_429_194_44"
+metadata/layout_rect = Rect2(126, 429, 194, 44)
+metadata/layout_font_size = 20
+
+[node name="Image_52_479" type="TextureRect" parent="." unique_id=100521430]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 479.0
+offset_right = 118.0
+offset_bottom = 527.0
+mouse_filter = 2
+texture = ExtResource("13_eewsp")
+expand_mode = 1
+metadata/layout_key = "/Image_52_479_66_48"
+metadata/layout_rect = Rect2(52, 479, 66, 48)
+
+[node name="Text_126_482" type="Label" parent="." unique_id=237550879]
+layout_mode = 0
+offset_left = 126.0
+offset_top = 482.0
+offset_right = 320.0
+offset_bottom = 526.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 20
+text = "Scallion"
+metadata/layout_key = "/Text_126_482_194_44"
+metadata/layout_rect = Rect2(126, 482, 194, 44)
+metadata/layout_font_size = 20
+
+[node name="Text_58_611" type="Label" parent="." unique_id=2060457816]
+layout_mode = 0
+offset_left = 58.0
+offset_top = 611.0
+offset_right = 334.0
+offset_bottom = 639.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "Patience: 108s"
+metadata/layout_key = "/Text_58_611_276_28"
+metadata/layout_rect = Rect2(58, 611, 276, 28)
+metadata/layout_font_size = 18
+
+[node name="Action_32_144" type="Button" parent="." unique_id=1601445140]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 144.0
+offset_right = 352.0
+offset_bottom = 692.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_delna")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_ncgje")
+theme_override_styles/hover = SubResource("StyleBoxFlat_7fj7j")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_rq88g")
+theme_override_styles/focus = SubResource("StyleBoxFlat_s7w3n")
+metadata/layout_key = "/Action_32_144_320_548"
+metadata/layout_rect = Rect2(32, 144, 320, 548)
+
+[node name="Image_376_144" type="TextureRect" parent="." unique_id=222611750]
+layout_mode = 0
+offset_left = 376.0
+offset_top = 144.0
+offset_right = 552.0
+offset_bottom = 324.0
+mouse_filter = 2
+texture = ExtResource("14_c7sw7")
+expand_mode = 1
+metadata/layout_key = "/Image_376_144_176_180"
+metadata/layout_rect = Rect2(376, 144, 176, 180)
+
+[node name="Image_453_132" type="TextureRect" parent="." unique_id=1356693864]
+layout_mode = 0
+offset_left = 453.0
+offset_top = 132.0
+offset_right = 475.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_puo3m")
+expand_mode = 1
+metadata/layout_key = "/Image_453_132_22_36"
+metadata/layout_rect = Rect2(453, 132, 22, 36)
+
+[node name="Text_392_167" type="Label" parent="." unique_id=292872760]
+layout_mode = 0
+offset_left = 392.0
+offset_top = 167.0
+offset_right = 542.0
+offset_bottom = 197.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 22
+text = "Order 02"
+metadata/layout_key = "/Text_392_167_150_30"
+metadata/layout_rect = Rect2(392, 167, 150, 30)
+metadata/layout_font_size = 22
+
+[node name="Image_390_205" type="TextureRect" parent="." unique_id=966673382]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 205.0
+offset_right = 422.0
+offset_bottom = 232.0
+mouse_filter = 2
+texture = ExtResource("11_jfv8c")
+expand_mode = 1
+metadata/layout_key = "/Image_390_205_32_27"
+metadata/layout_rect = Rect2(390, 205, 32, 27)
+
+[node name="Text_425_204" type="Label" parent="." unique_id=1583534154]
+layout_mode = 0
+offset_left = 425.0
+offset_top = 204.0
+offset_right = 540.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Sweet bean sauce"
+metadata/layout_key = "/Text_425_204_115_30"
+metadata/layout_rect = Rect2(425, 204, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Image_390_235" type="TextureRect" parent="." unique_id=499215745]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 235.0
+offset_right = 422.0
+offset_bottom = 262.0
+mouse_filter = 2
+texture = ExtResource("12_d4p7i")
+expand_mode = 1
+metadata/layout_key = "/Image_390_235_32_27"
+metadata/layout_rect = Rect2(390, 235, 32, 27)
+
+[node name="Text_425_234" type="Label" parent="." unique_id=233607313]
+layout_mode = 0
+offset_left = 425.0
+offset_top = 234.0
+offset_right = 540.0
+offset_bottom = 264.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Cucumber"
+metadata/layout_key = "/Text_425_234_115_30"
+metadata/layout_rect = Rect2(425, 234, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Action_376_144" type="Button" parent="." unique_id=873195078]
+layout_mode = 0
+offset_left = 376.0
+offset_top = 144.0
+offset_right = 552.0
+offset_bottom = 324.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_wkpcu")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_irieb")
+theme_override_styles/hover = SubResource("StyleBoxFlat_8q8ju")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_xd0eg")
+theme_override_styles/focus = SubResource("StyleBoxFlat_sdha8")
+metadata/layout_key = "/Action_376_144_176_180"
+metadata/layout_rect = Rect2(376, 144, 176, 180)
+
+[node name="Image_568_144" type="TextureRect" parent="." unique_id=1294443132]
+layout_mode = 0
+offset_left = 568.0
+offset_top = 144.0
+offset_right = 744.0
+offset_bottom = 324.0
+mouse_filter = 2
+texture = ExtResource("14_c7sw7")
+expand_mode = 1
+metadata/layout_key = "/Image_568_144_176_180"
+metadata/layout_rect = Rect2(568, 144, 176, 180)
+
+[node name="Image_645_132" type="TextureRect" parent="." unique_id=1385115285]
+layout_mode = 0
+offset_left = 645.0
+offset_top = 132.0
+offset_right = 667.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_5f0oo")
+expand_mode = 1
+metadata/layout_key = "/Image_645_132_22_36"
+metadata/layout_rect = Rect2(645, 132, 22, 36)
+
+[node name="Text_584_167" type="Label" parent="." unique_id=782386482]
+layout_mode = 0
+offset_left = 584.0
+offset_top = 167.0
+offset_right = 734.0
+offset_bottom = 197.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 22
+text = "Order 03"
+metadata/layout_key = "/Text_584_167_150_30"
+metadata/layout_rect = Rect2(584, 167, 150, 30)
+metadata/layout_font_size = 22
+
+[node name="Image_582_205" type="TextureRect" parent="." unique_id=803572586]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 205.0
+offset_right = 614.0
+offset_bottom = 232.0
+mouse_filter = 2
+texture = ExtResource("11_jfv8c")
+expand_mode = 1
+metadata/layout_key = "/Image_582_205_32_27"
+metadata/layout_rect = Rect2(582, 205, 32, 27)
+
+[node name="Text_617_204" type="Label" parent="." unique_id=757456686]
+layout_mode = 0
+offset_left = 617.0
+offset_top = 204.0
+offset_right = 732.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Sweet bean sauce"
+metadata/layout_key = "/Text_617_204_115_30"
+metadata/layout_rect = Rect2(617, 204, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Image_582_235" type="TextureRect" parent="." unique_id=1636582973]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 235.0
+offset_right = 614.0
+offset_bottom = 262.0
+mouse_filter = 2
+texture = ExtResource("15_5jsf6")
+expand_mode = 1
+metadata/layout_key = "/Image_582_235_32_27"
+metadata/layout_rect = Rect2(582, 235, 32, 27)
+
+[node name="Text_617_234" type="Label" parent="." unique_id=434840636]
+layout_mode = 0
+offset_left = 617.0
+offset_top = 234.0
+offset_right = 732.0
+offset_bottom = 264.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Hawthorn strips"
+metadata/layout_key = "/Text_617_234_115_30"
+metadata/layout_rect = Rect2(617, 234, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Image_582_265" type="TextureRect" parent="." unique_id=697818671]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 265.0
+offset_right = 614.0
+offset_bottom = 292.0
+mouse_filter = 2
+texture = ExtResource("12_d4p7i")
+expand_mode = 1
+metadata/layout_key = "/Image_582_265_32_27"
+metadata/layout_rect = Rect2(582, 265, 32, 27)
+
+[node name="Text_617_264" type="Label" parent="." unique_id=1209220863]
+layout_mode = 0
+offset_left = 617.0
+offset_top = 264.0
+offset_right = 732.0
+offset_bottom = 294.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Cucumber"
+metadata/layout_key = "/Text_617_264_115_30"
+metadata/layout_rect = Rect2(617, 264, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Action_568_144" type="Button" parent="." unique_id=960547416]
+layout_mode = 0
+offset_left = 568.0
+offset_top = 144.0
+offset_right = 744.0
+offset_bottom = 324.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_1iy07")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_736ns")
+theme_override_styles/hover = SubResource("StyleBoxFlat_e6o7p")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_epv5i")
+theme_override_styles/focus = SubResource("StyleBoxFlat_jl8um")
+metadata/layout_key = "/Action_568_144_176_180"
+metadata/layout_rect = Rect2(568, 144, 176, 180)
+
+[node name="Image_760_144" type="TextureRect" parent="." unique_id=1579368380]
+layout_mode = 0
+offset_left = 760.0
+offset_top = 144.0
+offset_right = 936.0
+offset_bottom = 324.0
+mouse_filter = 2
+texture = ExtResource("14_c7sw7")
+expand_mode = 1
+metadata/layout_key = "/Image_760_144_176_180"
+metadata/layout_rect = Rect2(760, 144, 176, 180)
+
+[node name="Image_837_132" type="TextureRect" parent="." unique_id=1386068822]
+layout_mode = 0
+offset_left = 837.0
+offset_top = 132.0
+offset_right = 859.0
+offset_bottom = 168.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_doc6x")
+expand_mode = 1
+metadata/layout_key = "/Image_837_132_22_36"
+metadata/layout_rect = Rect2(837, 132, 22, 36)
+
+[node name="Text_776_167" type="Label" parent="." unique_id=856451073]
+layout_mode = 0
+offset_left = 776.0
+offset_top = 167.0
+offset_right = 926.0
+offset_bottom = 197.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 22
+text = "Order 04"
+metadata/layout_key = "/Text_776_167_150_30"
+metadata/layout_rect = Rect2(776, 167, 150, 30)
+metadata/layout_font_size = 22
+
+[node name="Image_774_205" type="TextureRect" parent="." unique_id=852579649]
+layout_mode = 0
+offset_left = 774.0
+offset_top = 205.0
+offset_right = 806.0
+offset_bottom = 232.0
+mouse_filter = 2
+texture = ExtResource("11_jfv8c")
+expand_mode = 1
+metadata/layout_key = "/Image_774_205_32_27"
+metadata/layout_rect = Rect2(774, 205, 32, 27)
+
+[node name="Text_809_204" type="Label" parent="." unique_id=1237601636]
+layout_mode = 0
+offset_left = 809.0
+offset_top = 204.0
+offset_right = 924.0
+offset_bottom = 234.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Sweet bean sauce"
+metadata/layout_key = "/Text_809_204_115_30"
+metadata/layout_rect = Rect2(809, 204, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Image_774_235" type="TextureRect" parent="." unique_id=2100178667]
+layout_mode = 0
+offset_left = 774.0
+offset_top = 235.0
+offset_right = 806.0
+offset_bottom = 262.0
+mouse_filter = 2
+texture = ExtResource("12_d4p7i")
+expand_mode = 1
+metadata/layout_key = "/Image_774_235_32_27"
+metadata/layout_rect = Rect2(774, 235, 32, 27)
+
+[node name="Text_809_234" type="Label" parent="." unique_id=742864084]
+layout_mode = 0
+offset_left = 809.0
+offset_top = 234.0
+offset_right = 924.0
+offset_bottom = 264.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Cucumber"
+metadata/layout_key = "/Text_809_234_115_30"
+metadata/layout_rect = Rect2(809, 234, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Image_774_265" type="TextureRect" parent="." unique_id=277766098]
+layout_mode = 0
+offset_left = 774.0
+offset_top = 265.0
+offset_right = 806.0
+offset_bottom = 292.0
+mouse_filter = 2
+texture = ExtResource("13_eewsp")
+expand_mode = 1
+metadata/layout_key = "/Image_774_265_32_27"
+metadata/layout_rect = Rect2(774, 265, 32, 27)
+
+[node name="Text_809_264" type="Label" parent="." unique_id=2061591943]
+layout_mode = 0
+offset_left = 809.0
+offset_top = 264.0
+offset_right = 924.0
+offset_bottom = 294.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 14
+text = "Scallion"
+metadata/layout_key = "/Text_809_264_115_30"
+metadata/layout_rect = Rect2(809, 264, 115, 30)
+metadata/layout_font_size = 14
+
+[node name="Action_760_144" type="Button" parent="." unique_id=625891617]
+layout_mode = 0
+offset_left = 760.0
+offset_top = 144.0
+offset_right = 936.0
+offset_bottom = 324.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_uttl6")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_r0b0r")
+theme_override_styles/hover = SubResource("StyleBoxFlat_i1x1s")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_lhihj")
+theme_override_styles/focus = SubResource("StyleBoxFlat_bmot0")
+metadata/layout_key = "/Action_760_144_176_180"
+metadata/layout_rect = Rect2(760, 144, 176, 180)
+
+[node name="Image_540_542" type="TextureRect" parent="." unique_id=1098231863]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 542.0
+offset_right = 746.0
+offset_bottom = 592.0
+mouse_filter = 2
+texture = ExtResource("16_ryau1")
+expand_mode = 1
+metadata/layout_key = "/Image_540_542_206_50"
+metadata/layout_rect = Rect2(540, 542, 206, 50)
+
+[node name="Image_540_723" type="TextureRect" parent="." unique_id=1516347441]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 723.0
+offset_right = 746.0
+offset_bottom = 773.0
+mouse_filter = 2
+texture = ExtResource("17_d5jqr")
+expand_mode = 1
+metadata/layout_key = "/Image_540_723_206_50"
+metadata/layout_rect = Rect2(540, 723, 206, 50)
+
+[node name="Image_470_421" type="TextureRect" parent="." unique_id=1056114654]
+layout_mode = 0
+offset_left = 470.0
+offset_top = 421.0
+offset_right = 852.0
+offset_bottom = 548.0
+mouse_filter = 2
+texture = ExtResource("18_5v5ax")
+expand_mode = 1
+metadata/layout_key = "/Image_470_421_382_127"
+metadata/layout_rect = Rect2(470, 421, 382, 127)
+
+[node name="Image_1095_438" type="TextureRect" parent="." unique_id=357740486]
+layout_mode = 0
+offset_left = 1095.0
+offset_top = 438.0
+offset_right = 1250.0
+offset_bottom = 670.0
+mouse_filter = 2
+texture = ExtResource("19_ss0le")
+expand_mode = 1
+metadata/layout_key = "/Image_1095_438_155_232"
+metadata/layout_rect = Rect2(1095, 438, 155, 232)
+
+[node name="Action_1095_438" type="Button" parent="." unique_id=1274263203]
+layout_mode = 0
+offset_left = 1095.0
+offset_top = 438.0
+offset_right = 1250.0
+offset_bottom = 670.0
+tooltip_text = "Select this duck's ticket"
+theme_override_styles/normal = SubResource("StyleBoxFlat_x2hxt")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_rqxe1")
+theme_override_styles/hover = SubResource("StyleBoxFlat_mr6hd")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_fpg61")
+theme_override_styles/focus = SubResource("StyleBoxFlat_v1ytm")
+metadata/layout_key = "/Action_1095_438_155_232"
+metadata/layout_rect = Rect2(1095, 438, 155, 232)
+
+[node name="Image_1265_438" type="TextureRect" parent="." unique_id=1847519405]
+layout_mode = 0
+offset_left = 1265.0
+offset_top = 438.0
+offset_right = 1420.0
+offset_bottom = 670.0
+mouse_filter = 2
+texture = ExtResource("19_ss0le")
+expand_mode = 1
+metadata/layout_key = "/Image_1265_438_155_232"
+metadata/layout_rect = Rect2(1265, 438, 155, 232)
+
+[node name="Action_1265_438" type="Button" parent="." unique_id=1721403446]
+layout_mode = 0
+offset_left = 1265.0
+offset_top = 438.0
+offset_right = 1420.0
+offset_bottom = 670.0
+tooltip_text = "Select this duck's ticket"
+theme_override_styles/normal = SubResource("StyleBoxFlat_ksh80")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_76531")
+theme_override_styles/hover = SubResource("StyleBoxFlat_2r18c")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_mmu6x")
+theme_override_styles/focus = SubResource("StyleBoxFlat_qemny")
+metadata/layout_key = "/Action_1265_438_155_232"
+metadata/layout_rect = Rect2(1265, 438, 155, 232)
+
+[node name="Image_946_716" type="TextureRect" parent="." unique_id=1886824866]
+layout_mode = 0
+offset_left = 946.0
+offset_top = 716.0
+offset_right = 1502.0
+offset_bottom = 764.0
+mouse_filter = 2
+texture = ExtResource("19_ywrcn")
+expand_mode = 1
+metadata/layout_key = "/Image_946_716_556_48"
+metadata/layout_rect = Rect2(946, 716, 556, 48)
+
+[node name="Image_946_701" type="TextureRect" parent="." unique_id=1220421715]
+visible = false
+layout_mode = 0
+offset_left = 946.0
+offset_top = 701.0
+offset_right = 966.0
+offset_bottom = 716.0
+mouse_filter = 2
+texture = ExtResource("20_nihgx")
+expand_mode = 1
+metadata/layout_key = "/Image_946_701_20_15"
+metadata/layout_rect = Rect2(946, 701, 20, 15)
+
+[node name="Text_40_691" type="Label" parent="." unique_id=1017023245]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 691.0
+offset_right = 370.0
+offset_bottom = 721.0
+theme_override_colors/font_color = Color(1, 0.92941177, 0.7529412, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "Progress: Accepted"
+metadata/layout_key = "/Text_40_691_330_30"
+metadata/layout_rect = Rect2(40, 691, 330, 30)
+metadata/layout_font_size = 18
+
+[node name="Text_40_760" type="Label" parent="." unique_id=705817545]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 760.0
+offset_right = 490.0
+offset_bottom = 795.0
+theme_override_colors/font_color = Color(1, 0.92941177, 0.7529412, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 16
+text = "Camera off · use action cards or keyboard"
+metadata/layout_key = "/Text_40_760_450_35"
+metadata/layout_rect = Rect2(40, 760, 450, 35)
+metadata/layout_font_size = 16
+
+[node name="Image_32_824" type="TextureRect" parent="." unique_id=1297920304]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 824.0
+offset_right = 512.0
+offset_bottom = 984.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_32_824_480_160"
+metadata/layout_rect = Rect2(32, 824, 480, 160)
+
+[node name="Image_64_840" type="TextureRect" parent="." unique_id=309235816]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 840.0
+offset_right = 176.0
+offset_bottom = 965.0
+mouse_filter = 2
+texture = ExtResource("21_1eeea")
+expand_mode = 1
+metadata/layout_key = "/Image_64_840_112_125"
+metadata/layout_rect = Rect2(64, 840, 112, 125)
+
+[node name="Text_192_857" type="Label" parent="." unique_id=1037175907]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 857.0
+offset_right = 502.0
+offset_bottom = 897.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 27
+text = "1 · Load Duck"
+metadata/layout_key = "/Text_192_857_310_40"
+metadata/layout_rect = Rect2(192, 857, 310, 40)
+metadata/layout_font_size = 27
+
+[node name="Text_192_905" type="Label" parent="." unique_id=1363204304]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 905.0
+offset_right = 502.0
+offset_bottom = 947.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 21
+text = "Not available yet"
+metadata/layout_key = "/Text_192_905_310_42"
+metadata/layout_rect = Rect2(192, 905, 310, 42)
+metadata/layout_font_size = 21
+
+[node name="Action_32_824" type="Button" parent="." unique_id=1074291217]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 824.0
+offset_right = 512.0
+offset_bottom = 984.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_d607u")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_2nlk3")
+theme_override_styles/hover = SubResource("StyleBoxFlat_bijsl")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_jrcln")
+theme_override_styles/focus = SubResource("StyleBoxFlat_lk3e8")
+disabled = true
+metadata/layout_key = "/Action_32_824_480_160"
+metadata/layout_rect = Rect2(32, 824, 480, 160)
+
+[node name="Image_528_824" type="TextureRect" parent="." unique_id=725066274]
+layout_mode = 0
+offset_left = 528.0
+offset_top = 824.0
+offset_right = 1008.0
+offset_bottom = 984.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_528_824_480_160"
+metadata/layout_rect = Rect2(528, 824, 480, 160)
+
+[node name="Image_560_840" type="TextureRect" parent="." unique_id=444059664]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 840.0
+offset_right = 672.0
+offset_bottom = 965.0
+mouse_filter = 2
+texture = ExtResource("22_qwcqb")
+expand_mode = 1
+metadata/layout_key = "/Image_560_840_112_125"
+metadata/layout_rect = Rect2(560, 840, 112, 125)
+
+[node name="Text_688_857" type="Label" parent="." unique_id=1195609696]
+layout_mode = 0
+offset_left = 688.0
+offset_top = 857.0
+offset_right = 998.0
+offset_bottom = 897.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 27
+text = "2 · Remove Duck"
+metadata/layout_key = "/Text_688_857_310_40"
+metadata/layout_rect = Rect2(688, 857, 310, 40)
+metadata/layout_font_size = 27
+
+[node name="Text_688_905" type="Label" parent="." unique_id=673543600]
+layout_mode = 0
+offset_left = 688.0
+offset_top = 905.0
+offset_right = 998.0
+offset_bottom = 947.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 21
+text = "Not available yet"
+metadata/layout_key = "/Text_688_905_310_42"
+metadata/layout_rect = Rect2(688, 905, 310, 42)
+metadata/layout_font_size = 21
+
+[node name="Action_528_824" type="Button" parent="." unique_id=212238389]
+layout_mode = 0
+offset_left = 528.0
+offset_top = 824.0
+offset_right = 1008.0
+offset_bottom = 984.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_s47nl")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_b6wrc")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hvunc")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_wsnq1")
+theme_override_styles/focus = SubResource("StyleBoxFlat_i47tu")
+disabled = true
+metadata/layout_key = "/Action_528_824_480_160"
+metadata/layout_rect = Rect2(528, 824, 480, 160)
+
+[node name="Image_1024_824" type="TextureRect" parent="." unique_id=455127402]
+layout_mode = 0
+offset_left = 1024.0
+offset_top = 824.0
+offset_right = 1504.0
+offset_bottom = 984.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_1024_824_480_160"
+metadata/layout_rect = Rect2(1024, 824, 480, 160)
+
+[node name="Image_1056_840" type="TextureRect" parent="." unique_id=1930295471]
+layout_mode = 0
+offset_left = 1056.0
+offset_top = 840.0
+offset_right = 1168.0
+offset_bottom = 965.0
+mouse_filter = 2
+texture = ExtResource("23_wb34j")
+expand_mode = 1
+metadata/layout_key = "/Image_1056_840_112_125"
+metadata/layout_rect = Rect2(1056, 840, 112, 125)
+
+[node name="Text_1184_857" type="Label" parent="." unique_id=1434364365]
+layout_mode = 0
+offset_left = 1184.0
+offset_top = 857.0
+offset_right = 1494.0
+offset_bottom = 897.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 27
+text = "3 · Slice Duck"
+metadata/layout_key = "/Text_1184_857_310_40"
+metadata/layout_rect = Rect2(1184, 857, 310, 40)
+metadata/layout_font_size = 27
+
+[node name="Text_1184_905" type="Label" parent="." unique_id=402563414]
+layout_mode = 0
+offset_left = 1184.0
+offset_top = 905.0
+offset_right = 1494.0
+offset_bottom = 947.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 21
+text = "Not available yet"
+metadata/layout_key = "/Text_1184_905_310_42"
+metadata/layout_rect = Rect2(1184, 905, 310, 42)
+metadata/layout_font_size = 21
+
+[node name="Action_1024_824" type="Button" parent="." unique_id=27188596]
+layout_mode = 0
+offset_left = 1024.0
+offset_top = 824.0
+offset_right = 1504.0
+offset_bottom = 984.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_asr1u")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_j7hpt")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pykv2")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_hfth0")
+theme_override_styles/focus = SubResource("StyleBoxFlat_wmp4m")
+disabled = true
+metadata/layout_key = "/Action_1024_824_480_160"
+metadata/layout_rect = Rect2(1024, 824, 480, 160)
+
+[node name="Image_1160_780" type="TextureRect" parent="." unique_id=789837633]
+layout_mode = 0
+offset_left = 1160.0
+offset_top = 780.0
+offset_right = 1500.0
+offset_bottom = 816.0
+mouse_filter = 2
+texture = ExtResource("4_ry0fn")
+expand_mode = 1
+metadata/layout_key = "/Image_1160_780_340_36"
+metadata/layout_rect = Rect2(1160, 780, 340, 36)
+
+[node name="Action_1160_780" type="Button" parent="." unique_id=255410973]
+layout_mode = 0
+offset_left = 1160.0
+offset_top = 780.0
+offset_right = 1500.0
+offset_bottom = 816.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_2t7lw")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_to4lc")
+theme_override_styles/hover = SubResource("StyleBoxFlat_dplsa")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_ib7te")
+theme_override_styles/focus = SubResource("StyleBoxFlat_dg8ew")
+metadata/layout_key = "/Action_1160_780_340_36"
+metadata/layout_rect = Rect2(1160, 780, 340, 36)
+
+[node name="Text_1160_780" type="Label" parent="." unique_id=1905070452]
+layout_mode = 0
+offset_left = 1160.0
+offset_top = 780.0
+offset_right = 1500.0
+offset_bottom = 816.0
+theme_override_colors/font_color = Color(0.26666668, 0.15294118, 0.05882353, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "Go to Cooking"
+horizontal_alignment = 1
+metadata/layout_key = "/Text_1160_780_340_36"
+metadata/layout_rect = Rect2(1160, 780, 340, 36)
+metadata/layout_font_size = 18
+
+[node name="Text_40_988" type="Label" parent="." unique_id=1306691269]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 988.0
+offset_right = 1490.0
+offset_bottom = 1018.0
+theme_override_colors/font_color = Color(1, 0.92941177, 0.7529412, 1)
+theme_override_fonts/font = ExtResource("5_wpjno")
+theme_override_font_sizes/font_size = 18
+text = "Duck placed in the oven. Take it out at 12–18 seconds."
+metadata/layout_key = "/Text_40_988_1450_30"
+metadata/layout_rect = Rect2(40, 988, 1450, 30)
+metadata/layout_font_size = 18

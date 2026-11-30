@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/shift/shift_game.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/roasting/roasting_station.tscn" id="2_layout"]
 
 [node name="roasting_station_preview" type="Control"]
 layout_mode = 3
@@ -11,3 +13,6 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 preview_station = "roast"
+
+[node name="EditorLayout" parent="." instance=ExtResource("2_layout")]
+scale = Vector2(0.9375, 0.87890625)
