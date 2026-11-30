@@ -266,3 +266,13 @@ I integrated Enmin Wu's editable station layout branch while preserving its orig
 The [editing guide](../game/scenes/shift/EDITING.md) identifies source scenes, preview entries and layout boundaries. Current desktop gameplay and artwork remain shared; no web version was added. This is assistant-operated verification, not a new classmate or camera trial.
 
 [编辑说明](../game/scenes/shift/EDITING.md)列明源场景、预览入口与调整边界，继续使用同一桌面游戏和原美术，没有新增网页版。本轮为助手验证，不作为新增同学或相机试玩。
+
+### Shared audio / 公共音频
+
+I connected the seven team-supplied audio files to the shared desktop demo. One persistent controller carries music across station redraws; successful ingredient additions, sauce, new arrivals and the final score use separate cues. Fire ambience follows active roasting on that station. Pause suspends playback and M toggles mute. I retained the native RAR and mapped the converted filenames.
+
+我把组员提供的七段音频接入同一桌面 Demo。独立公共控制器保持跨站音乐，成功加料、涂酱、新订单与最终评分各有提示，炉火声随烤炉台的实际烤制状态播放。暂停停止播放，M 切换静音。原 RAR 留档，转换后的文件名有映射。
+
+All fourteen Godot suites passed on macOS / Godot 4.7.2. Headless checks verify decoding and routing without opening an audio output; a separate graphical test verifies actual player states. These checks do not establish subjective volume balance, camera accuracy or a teammate's acceptance. The scrolling-ingredient and rhythm-roasting screenshots remain discussion material, not implemented rules.
+
+macOS／Godot 4.7.2 十四组检查通过。无窗口检查验证解码和触发而不开启音频输出；另用图形模式验证实际播放状态，不作为主观音量平衡、相机准确率或组员验收。滚动配料和节奏烤制截图仍属讨论材料，没有改成现有规则。

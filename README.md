@@ -45,6 +45,10 @@ Two oven slots and up to four active tickets share one clock. Switching stations
 
 两个炉位和最多四张活动订单共享时间。切换保留进度，**Esc** 暂停；失焦后手动继续。卷制前可移除误加配菜，配错的卷仍可评分交付，让一次失误成为营业中的一部分。
 
+The team's music and sound effects now accompany the shared demo: music continues across stations, while orders, ingredients, sauce and the final score have separate cues. Oven ambience plays while roasting at that station. Pause stops the audio; press **M** to mute or restore it.
+
+组员提供的音乐与音效已接入共享 Demo：背景音乐跨工作区连续播放，新订单、加料、涂酱和最终评分各有提示，烤炉台有烤制中的炉火声。暂停会暂停声音，按 **M** 可静音或恢复。
+
 The integrated flow has been checked on macOS with Godot 4.7.2. Windows gameplay and live-camera verification of the current integrated version remain pending. Earlier teammate feedback and two tutor showings are recorded from team recollection in the [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md); original dates and versions still need confirmation. Keyboard and mouse need no camera or API key. Optional camera setup and the trial rule values are in the [flow guide](docs/technical/SHIFT-FLOW.md); [integration handoff](docs/technical/INTEGRATION-HANDOFF.md) lists the remaining team decisions and assets.
 
 整合流程已在 macOS、Godot 4.7.2 下检查。当前整合版的 Windows 实机和真人相机识别仍待验证。此前同学反馈、两次 tutor 展示已根据组内回忆写入[反馈记录](docs/assessment/FEEDBACK-AND-CHANGES.md)，原日期与版本待补。键鼠运行不需要摄像头或 API 密钥。可选相机配置与试运行规则见[流程说明](docs/technical/SHIFT-FLOW.md)，待对接的决策与素材见[对接清单](docs/technical/INTEGRATION-HANDOFF.md)。
