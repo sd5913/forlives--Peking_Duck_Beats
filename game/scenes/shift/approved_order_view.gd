@@ -1,5 +1,7 @@
 extends Control
 ## Runtime binding of the approved Figma counter, node 217:1122. No alternate artwork.
+const EditableLayout = preload("res://scenes/shift/editable_layout.gd")
+var layout_edits: Dictionary = {}
 const CANVAS_SIZE := Vector2(1536, 1024)
 const INK := Color("321c0d")
 const MUTED := Color("765131")
@@ -19,6 +21,7 @@ var _overlay_clocks: Dictionary = {}
 
 
 func initialize(owner_host: Control) -> void:
+	layout_edits = EditableLayout.take(self)
 	host = owner_host
 	session = host.session
 	size = CANVAS_SIZE
@@ -291,6 +294,7 @@ func _picture(parent: Control, texture: Texture2D, rect: Rect2) -> void:
 	picture.texture = texture
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(picture)
+	EditableLayout.bind(self, picture, rect, layout_edits, "Image")
 
 
 func _plain_button(parent: Control, rect: Rect2, id: String, callback: Callable, disabled: bool = false) -> Button:
@@ -303,6 +307,7 @@ func _plain_button(parent: Control, rect: Rect2, id: String, callback: Callable,
 		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	button.pressed.connect(callback)
 	parent.add_child(button)
+	EditableLayout.bind(self, button, rect, layout_edits, "Action")
 	buttons[id] = button
 	return button
 
@@ -332,6 +337,7 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: C
 	parent.add_child(label)
 	# Theme/font minima settle after entering the tree; restore the Figma width then.
 	label.set_deferred("size", rect.size)
+	EditableLayout.bind(self, label, rect, layout_edits, "Text")
 	return label
 
 

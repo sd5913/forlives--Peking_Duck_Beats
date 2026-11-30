@@ -127,6 +127,12 @@ The [order counter high-fidelity prototype](docs/design/ORDER-STATION.md) shows 
 
 [High-fidelity cooking station](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ/forlives--magic_kitchen?node-id=292-7590&t=BEjKqzKKbmWPvlqU-0) / [高保真料理台](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ/forlives--magic_kitchen?node-id=292-7590&t=BEjKqzKKbmWPvlqU-0)
 
+## Editing the scenes / 调整场景布局
+
+The order and roasting stations now have saved, editable controls in Godot's 2D workspace. Layout changes are preserved when the shared game runs. See the [scene editing guide](game/scenes/shift/EDITING.md) for the source scenes and preview entries; F5 runs the complete shared demo.
+
+点单与烤炉台现在可以在 Godot 的 2D 工作区直接调整已保存的控件，运行共享游戏时保留布局修改。源场景及预览入口见[场景编辑说明](game/scenes/shift/EDITING.md)，F5 运行完整共享 Demo。
+
 ## Development / 开发
 
 We use Godot and GDScript. Scenes live in `game/scenes/`, runtime art belongs in `game/assets/`, and design files and notes live in `docs/design/`. The shared shift host owns gameplay state; contributor scenes remain available for independent editing. Game files use `snake_case`, and Godot nodes use `PascalCase`; Python development tools stay in their own directories at the repository root. The [engineering guide](docs/technical/ENGINEERING-STANDARDS.md) covers asset placement, scene ownership, Git and checks. The [technical overview](docs/technical/README.md) explains the project structure, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how we work together.
