@@ -1,5 +1,8 @@
 extends Control
 ## Approved roasting layers; all food, clock and input rules remain in ShiftSession.
+const EditableLayout = preload("res://scenes/shift/editable_layout.gd")
+var layout_edits: Dictionary = {}
+var heat_track: TextureRect
 const CANVAS_SIZE := Vector2(1536, 1024)
 const SOURCE := "res://assets/roasting/"
 const INK := Color("44270f")
@@ -17,6 +20,7 @@ var texture_cache: Dictionary = {}
 
 
 func initialize(owner_host: Control) -> void:
+	layout_edits = EditableLayout.take(self)
 	host = owner_host
 	session = host.session
 	size = CANVAS_SIZE
@@ -64,7 +68,7 @@ func build() -> void:
 		ducks[id] = _picture(self, _texture("art/sprites/duck_undercooked.png"), Rect2(1095 + i * 170, 438, 155, 232))
 		var select_duck := _hit(Rect2(1095 + i * 170, 438, 155, 232), func(): host._select(id), not session.can_interact())
 		select_duck.tooltip_text = _t("Select this duck's ticket", "选择这只鸭对应的订单")
-	_picture(self, _texture("ui/doneness_track.png"), Rect2(946, 716, 556, 48))
+	heat_track = _picture(self, _texture("ui/doneness_track.png"), Rect2(946, 716, 556, 48))
 	pointer = _picture(self, _texture("ui/doneness_pointer.png"), Rect2(946, 701, 20, 15))
 	progress = _label(self, "", Rect2(40, 691, 330, 30), 18, PAPER)
 	status_line = _label(self, "", Rect2(40, 760, 450, 35), 16, PAPER)
@@ -147,7 +151,7 @@ func refresh_times() -> void:
 	var cooked: float = session.rules.cooked_seconds
 	var burnt: float = session.rules.burnt_seconds
 	var fraction := seconds / cooked / 3.0 if seconds < cooked else (1.0 / 3.0 + (seconds - cooked) / (burnt - cooked) / 3.0 if seconds < burnt else 2.0 / 3.0 + minf((seconds - burnt) / (burnt - cooked), 1.0) / 3.0)
-	pointer.position.x = 946 + clampf(fraction, 0.0, 1.0) * 536
+	pointer.position.x = heat_track.position.x + clampf(fraction, 0.0, 1.0) * (heat_track.size.x - pointer.size.x)
 	pointer.visible = entry.get("stage", "waiting") != "waiting"
 	progress.text = _t("Progress: ", "进度：") + host._status(order.get("status", "pending"))
 	status_line.text = host.receiver.status
@@ -175,6 +179,7 @@ func _picture(parent: Control, texture: Texture2D, rect: Rect2) -> TextureRect:
 	node.stretch_mode = TextureRect.STRETCH_SCALE
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(node)
+	EditableLayout.bind(self, node, rect, layout_edits, "Image")
 	return node
 
 
@@ -188,6 +193,7 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: C
 	node.add_theme_color_override("font_color", color)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(node)
+	EditableLayout.bind(self, node, rect, layout_edits, "Text")
 	return node
 
 
@@ -205,6 +211,7 @@ func _hit(rect: Rect2, callback: Callable, disabled: bool = false) -> Button:
 		node.add_theme_stylebox_override(state, style)
 	node.pressed.connect(callback)
 	add_child(node)
+	EditableLayout.bind(self, node, rect, layout_edits, "Action")
 	return node
 
 
