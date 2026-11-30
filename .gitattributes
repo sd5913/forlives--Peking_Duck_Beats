@@ -13,4 +13,5 @@
 *.jpg binary
 *.wav binary
 *.ogg binary
+*.rar binary
 docs/design/source/*.fig binary

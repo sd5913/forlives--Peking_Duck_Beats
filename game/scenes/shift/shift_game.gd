@@ -7,6 +7,7 @@ const PreparationScene = preload("res://scenes/preparation_handoff/preparation_s
 const RoastingScene = preload("res://scenes/roasting/roasting_station.tscn")
 const ServeScene = preload("res://scenes/serve_station/serve_station.tscn")
 const SharedServe = preload("res://scenes/serve_station/shared_serve.gd")
+const ShiftAudio = preload("res://scenes/shift/shift_audio.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const DESIGN_SIZE := Vector2(1440, 900)
 @export_enum("order", "roast", "prepare") var preview_station := "order"
@@ -16,6 +17,7 @@ const GOLD := Color("df9b3e")
 const FOOD_FILES := {"duck_meat": "sliced_duck", "hawthorn": "hawthorn_strips", "scallion": "scallions", "cucumber": "cucumber", "sweet_sauce": "sweet_bean_sauce"}
 var session := Session.new()
 var receiver := Receiver.new()
+var audio := ShiftAudio.new()
 var language := "en"
 var _canvas: Control
 var _body: Control
@@ -60,6 +62,9 @@ func _ready() -> void:
 	receiver.gesture_triggered.connect(_receive_gesture)
 	receiver.status_changed.connect(func(_status): _dirty = true)
 	session.changed.connect(func(): _dirty = true)
+	audio.name = "ShiftAudio"
+	add_child(audio)
+	audio.initialize(self)
 	_canvas = Control.new()
 	_canvas.size = DESIGN_SIZE
 	add_child(_canvas)
@@ -198,6 +203,10 @@ func _input(event: InputEvent) -> void:
 	var key := int(event.keycode)
 	if not event.pressed:
 		_key_holds.erase(key)
+		return
+	if key == KEY_M and not event.echo:
+		audio.toggle_mute()
+		get_viewport().set_input_as_handled()
 		return
 	if _popup_open():
 		if key == KEY_ESCAPE:

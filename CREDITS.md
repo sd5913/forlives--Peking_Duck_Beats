@@ -92,3 +92,9 @@ The integrated preparation view reuses the team-supplied cooking asset review pa
 I reused the team-supplied serving scene, customer expressions, comment panels and coin images already committed to this repository. Codex assisted with binding the scene to actual shift results, preserving pause and return behavior, and running integration checks. No new artwork was generated. The original standalone scene and its authorship remain intact.
 
 我复用组员已提交的结算场景、顾客表情、评价框及铜钱素材。Codex 协助连接真实营业结果、保持暂停和返回行为，并执行整合检查；没有新增美术，原独立场景与贡献记录保留。
+
+## Team audio / 组内音频
+
+The seven music and sound-effect files were supplied by a group member. JIN Minyi confirmed that they were made by a teammate; the individual author and production tools were not specified. I preserved the [original package and filename map](docs/design/sources/audio_1201/) and converted the MP3s to Ogg Vorbis for runtime use. Codex assisted with conversion, persistent audio routing, pause/mute behavior and regression checks; no new audio was generated.
+
+七段音乐及音效由组员提供，JIN Minyi 确认由小组成员制作，具体作者和工具未指定。我保留[原包与文件映射](docs/design/sources/audio_1201/)，并将 MP3 转为运行使用的 Ogg Vorbis。Codex 协助格式转换、持续播放、事件触发、暂停／静音与回归检查，没有新增生成音频。

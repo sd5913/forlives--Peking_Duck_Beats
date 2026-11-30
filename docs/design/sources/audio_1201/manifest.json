@@ -1,0 +1,14 @@
+{
+  "source": "team_audio.rar",
+  "origin": "Team-made audio supplied by a group member, as confirmed by JIN Minyi. Individual author and production tools not specified.",
+  "runtime_files": {
+    "古风轻快背景音乐.mp3": "kitchen_music.ogg",
+    "打分音效.mp3": "score_reveal.ogg",
+    "放置小料音效.mp3": "ingredient_add.ogg",
+    "新订单通知音.mp3": "order_arrival.ogg",
+    "涂抹甜面酱音效.mp3": "sauce_spread.ogg",
+    "点击ui音效.mp3": "ui_click.ogg",
+    "烤炉火声.mp3": "oven_fire.ogg"
+  },
+  "conversion": "Original MP3 files preserved in team_audio.rar; runtime Ogg Vorbis quality 4, filenames normalized. No new audio generated."
+}
