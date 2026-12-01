@@ -29,6 +29,7 @@ func _run() -> void:
 			assert(trial.strike(note.ingredient))
 	assert(trial.completed and trial.mistakes == penalties and trial.score() < 100, "a missed round can finish without erasing mistakes")
 	game = Game.instantiate()
+	game.roast_rhythm_enabled = false # Isolate cooking rules; full-chain suite covers both modes.
 	root.add_child(game)
 	game.set_process(false)
 	game.receiver.set_process(false)

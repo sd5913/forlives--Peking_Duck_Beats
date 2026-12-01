@@ -13,6 +13,7 @@ func _run() -> void:
 		quit()
 		return
 	game = Game.instantiate()
+	game.roast_rhythm_enabled = false # Isolate the cooking music clock.
 	root.add_child(game)
 	var session = game.session
 	assert(session.accept_current())

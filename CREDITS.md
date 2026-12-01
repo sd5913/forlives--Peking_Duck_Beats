@@ -2,6 +2,10 @@
 
 ## Rhythm cooking handoff / 音游料理交接
 
+The subsequent [roasting and slicing handoff](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/roasting_playtest_readme.md) by Enmin Wu supplies eight roasting/carving PNGs, the approach-ring and board rendering, and the roasting music. The shared adapter binds these to accepted tickets, replaces the prototype's fixed three-duck batch with each actual order, and retains the original timing grades and overcooking deadline. The source package discloses art-generation and coding assistance. Codex assisted with the adaptation, input/state isolation, audio-clock handoff and regression checks; this integration generated no new artwork or music. Runtime Ogg audio loops at the supplied 38.4-second musical boundary.
+
+恩敏随后提供的[烤鸭与片鸭交接](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/roasting_playtest_readme.md)包含八张烤制／切片 PNG、接近圆环与案板绘制，以及烤制音乐。共享适配将它们绑定已接小票，以实际订单替代固定三鸭批次，保留原时序评分与烤焦时限。来源包说明使用了美术生成与编码辅助；Codex 协助适配、隔离输入与状态、衔接音乐时钟并做回归检查，本轮没有新生成美术或音乐。运行音频转换为 Ogg，按原定 38.4 秒音乐边界循环。
+
 Enmin Wu supplied the rhythm playtest and its updated components on the [roasting-station branch](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md). The integrated worktop reuses its seven new PNGs, component scripts, 100 BPM groove and three feedback sounds. Identical existing food, gesture and font assets are referenced rather than copied. The supplied notes disclose AI assistance for scripting, synthetic music and checks. `make_groove_v4.py` and `make_sfx.py` are retained with the components; runtime audio is converted to Ogg Vorbis. This is a fixed-tempo chart, not automatic beat extraction from arbitrary music.
 
 恩敏通过[烤炉分支](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md)提供音游试玩及新版组件。整合料理台复用其中七张新增 PNG、组件脚本、100 BPM 节奏曲和三段反馈音效；与现有文件相同的食物、手势和字体直接引用。交付说明记录脚本、合成音乐与检查使用 AI 辅助，`make_groove_v4.py` 与 `make_sfx.py` 随组件保留，运行音频转换为 Ogg Vorbis。本版本使用固定速度谱面，不自动提取任意音乐节拍。

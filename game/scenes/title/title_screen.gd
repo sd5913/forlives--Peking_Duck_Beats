@@ -130,7 +130,7 @@ func _guide_lines() -> Array[String]:
 		return [
 			"01  接单：顾客走到柜台前说出诉求，点鼠标读完对话。",
 			"02  核对：左侧小票列出配料与忌口，看清再接单。",
-			"03  烤炉：放入烤鸭，12–18 秒出炉，别烤焦。",
+			"03  烤炉：开始烤制，在两次提示点按 1 翻面／出炉；圆环对齐时按 1 切三刀，按 2 送盘。",
 			"04  料理：开始节奏，在判定圈按 1–5 接所需配料，放过多余配料，卷制提示时握拳／空格。",
 			"05  交付：完成后交付；三站评分取平均。",
 			"暂停：右上角按钮或 Esc 才会暂停，切走窗口不会暂停。",
@@ -138,7 +138,7 @@ func _guide_lines() -> Array[String]:
 	return [
 		"01  Orders: the guest walks up and speaks. Click to read on.",
 		"02  Check the ticket on the left: ingredients and exclusions.",
-		"03  Roast: place the duck; take it out at 12–18 s, before it burns.",
+		"03  Roast: start; 1 turns/removes on cue. Slice three times with 1 when rings meet; 2 sends the plate.",
 		"04  Cook: start rhythm; catch needed food at HIT TARGET with 1–5. Skip extras; fist / Space on ROLL.",
 		"05  Serve: deliver the wrap; the three station scores are averaged.",
 		"Pause: only the top-right button or Esc pauses. Switching windows does not pause.",

@@ -76,7 +76,8 @@ func sync() -> void:
 	if not session.rating.is_empty() and host._rating_stage() == 4 and _scored_order != str(session.rating.order_id):
 		_scored_order = str(session.rating.order_id)
 		play_cue("score")
-	var rhythm_active: bool = session.rhythm_enabled and session.station == "prepare" and session.current_food().get("stage") == "preparing" and session.rhythm_round().started
+	var active_round = session.active_rhythm_round()
+	var rhythm_active: bool = active_round != null and active_round.started and not active_round.completed
 	players.music.stream_paused = session.paused or muted or rhythm_active
 	players.fire.stream_paused = session.paused or muted or session.station != "roast" or session.oven_count() == 0 or not session.rating.is_empty() or session.summary_visible
 	for cue in ["ingredient", "sauce", "arrival", "score", "ui"]:

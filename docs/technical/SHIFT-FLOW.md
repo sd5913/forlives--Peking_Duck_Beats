@@ -3,11 +3,17 @@
 
 # Shared shift flow / 统一营业流程
 
+## Current rhythm flow / 当前音游流程
+
+The main game now uses both rhythm handoffs: accept a real ticket, start roasting, use 1 for turn/remove cues, then make three timed cuts with 1 and send the full plate with 2. The same ticket continues into ingredient rhythm and serving. [Roasting/slicing details](ROAST-RHYTHM-INTEGRATION.md) and [ingredient rhythm details](RHYTHM-INTEGRATION.md) describe current timing, controls and checks. While a round is off-screen or a ticket overlay is open, its chart/music/heat freeze; patience continues. Esc pauses the whole shift. Gesture stability/release are 120 ms in both rhythm stations.
+
+主游戏现使用两份音游交接：接收实际小票，开始烤制，用 1 在提示点翻面／出炉，再用 1 对齐圆环切三刀、用 2 送出满盘，继续同一小票的配料音游和交付。[烤鸭／片鸭说明](ROAST-RHYTHM-INTEGRATION.md)与[配料音游说明](RHYTHM-INTEGRATION.md)记录当前判定、控制和检查。离开回合或打开小票弹窗时，该轮谱面、音乐和火候冻结，耐心继续计时；Esc 暂停整轮营业。两个音游工作区的手势稳定／释放均为 120 毫秒。
+
 We now play one shift across ordering, roasting, preparation and serving. The [six-part team flow](../design/sources/interaction_flow_six_parts.pdf), supplied on 23 November, is the implementation reference. The original order and cooking scenes remain available for independent editing; `shift_game.tscn` is the integrated entry.
 
 我们把点单、烤制、料理和交付接到同一轮营业中。实现依据是 11 月 23 日收到的[六部分流程图](../design/sources/interaction_flow_six_parts.pdf)。原点单和料理场景保留，可单独编辑；整合入口为 `shift_game.tscn`。
 
-## Play / 操作
+## Legacy free-roast/preparation flow / 旧版自由烤制与料理流程
 
 1. Read the ticket and click **Accept order**. Select **Roast**.
 2. In Roast, use **1** to place the duck, **2** to take it out, then **3** to slice it. Slicing takes one second. Two ducks can roast at once; switching tickets does not stop them.
@@ -21,9 +27,9 @@ We now play one shift across ordering, roasting, preparation and serving. The [s
 4. 按 **空格** 或点击握拳卡卷制，一秒后点击 **完成订单**。有鸭肉但漏加或多加配菜的卷仍可交付，错误会反映在料理分中。
 5. 查看三站评分，三秒后可返回。交付或过期共五单后进入营业汇总。
 
-Action cards and ingredient cards execute the same gameplay commands as keyboard input. **Esc** pauses; focus loss pauses until an explicit resume. Details and the order list keep the clock running. A new guest never steals the selected ticket.
+Action cards and ingredient cards execute the same gameplay commands as keyboard input. **Esc** pauses; focus loss clears held input without pausing. Details and the order list keep the kitchen clock running. A new guest never steals the selected ticket.
 
-动作卡、食材卡和键盘共用玩法入口。**Esc** 暂停；窗口失焦后需手动继续。查看详情和全部订单不停表。新顾客到达不会抢走正在查看的订单。
+动作卡、食材卡和键盘共用玩法入口。**Esc** 暂停；窗口失焦只清除按住的输入，不自动暂停。查看详情和全部订单时厨房计时继续。新顾客到达不会抢走正在查看的订单。
 
 ## Rules and state / 规则与状态
 
@@ -31,7 +37,7 @@ Action cards and ingredient cards execute the same gameplay commands as keyboard
 
 `game/data/shift_rules.json` 集中保存流程中带 † 的试运行数值，作为可调整的实现默认值；不代表组内已经确认最终平衡。
 
-| Rule / 规则 | Current default / 当前默认值 |
+| Rule / 规则 | Legacy free-mode value / 旧版自由模式数值 |
 | --- | --- |
 | Arrivals / 到达 | First guest at start, then every 20 gameplay seconds; delay while four tickets are active / 开始时首位顾客到店，之后每 20 秒；四单已满时延后 |
 | Patience / 耐心 | 120 seconds from arrival; accepting does not reset it / 到店起 120 秒，接单不重置 |

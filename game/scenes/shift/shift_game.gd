@@ -11,6 +11,8 @@ const ShiftAudio = preload("res://scenes/shift/shift_audio.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const HandPreview = preload("res://scenes/shift/hand_preview.gd")
 const SharedRhythm = preload("res://scenes/rhythm/shared_rhythm.gd")
+const SharedRoastRhythm = preload("res://scenes/rhythm/shared_roast.gd")
+@export var roast_rhythm_enabled := true
 const RhythmClock = preload("res://scenes/rhythm/rhythm_clock.gd")
 @export var rhythm_cooking_enabled := true
 var rhythm_clock := RhythmClock.new()
@@ -61,6 +63,7 @@ var _ticket_clock: Label
 
 func _ready() -> void:
 	session.rhythm_enabled = rhythm_cooking_enabled
+	session.roast_rhythm_enabled = rhythm_cooking_enabled and roast_rhythm_enabled
 	# Static editor nodes are layout templates; live controls bind the shared session.
 	var editor_layout := get_node_or_null("EditorLayout")
 	if editor_layout != null:
@@ -162,6 +165,10 @@ func _on_header_camera() -> void:
 	if _popup_open() or session.station not in ["roast", "prepare"]:
 		return
 	_roast_camera_hint_visible = false
+	var hint := _canvas.get_node_or_null("CameraFirstVisitHint")
+	if hint != null:
+		_canvas.remove_child(hint)
+		hint.queue_free()
 	if receiver.camera_pid > 0:
 		receiver.toggle_camera()
 	receiver.toggle_camera()
@@ -253,8 +260,9 @@ func _process(delta: float) -> void:
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
 	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open()
-	receiver.gate.stable_seconds = 0.12 if session.rhythm_enabled and session.station == "prepare" else float(session.rules.gesture_stable_seconds)
-	receiver.gate.release_seconds = 0.12 if session.rhythm_enabled and session.station == "prepare" else float(session.rules.gesture_release_seconds)
+	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
+	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
+	receiver.gate.release_seconds = 0.12 if rhythm_input else float(session.rules.gesture_release_seconds)
 	_refresh_timers()
 	if _dirty and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if _view_signature() != _last_signature:
@@ -292,8 +300,12 @@ func _receive_gesture(number: int) -> void:
 
 
 func _perform_action(number: int) -> void:
+	var before: String = session.station
 	if not _popup_open() and session.perform_action(number):
 		preparation_highlight = number if session.station == "prepare" else -1
+		if session.station != before:
+			receiver.invalidate()
+			_key_holds.clear()
 
 
 func _view_signature() -> String:
@@ -449,6 +461,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
+	if session.roast_rhythm_enabled and is_instance_valid(_roasting_view) and session.station == "roast" and session.rating.is_empty() and not session.summary_visible and _roasting_view.worktop.round == session.roast_round():
+		_roasting_view.refresh_times()
+		_header_buttons["camera"].text = "Restart Camera" if receiver.camera_pid > 0 else "Start Camera"
+		for key in _header_buttons:
+			_header_buttons[key].disabled = not session.can_interact()
+		_last_signature = _view_signature()
+		_dirty = false
+		sync_pause_overlay()
+		return
 	# Keep animated rhythm components alive as live ingredients/status change.
 	# Rebuild only when changing station or selecting another real ticket.
 	if session.rhythm_enabled and is_instance_valid(_preparation_view) and session.station == "prepare" and session.rating.is_empty() and not session.summary_visible and _preparation_view.order_id == session.manager.selected_order_id:
@@ -498,6 +519,8 @@ func _refresh() -> void:
 		return
 	if session.station == "roast" and session.rating.is_empty() and not session.summary_visible:
 		_roasting_view = RoastingScene.instantiate()
+		if session.roast_rhythm_enabled:
+			_roasting_view.set_script(SharedRoastRhythm)
 		_canvas.add_child(_roasting_view)
 		_roasting_view.initialize(self)
 		_fit_source_view(_roasting_view, Vector2(1536, 1024))
