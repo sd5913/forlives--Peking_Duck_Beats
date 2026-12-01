@@ -105,22 +105,34 @@ func _on_hand_changed(points: Array) -> void:
 
 func _add_shared_header_controls(with_station_actions: bool) -> void:
 	# English-only build: no language switch in the shared header.
+	# Result screens have no work actions. Ordering needs tickets, not a camera;
+	# reserve the camera slot so the remaining controls never move between views.
 	if not with_station_actions:
 		return
+	for entry in [["order", "Order Station", 362], ["roast", "Roasting Station", 634], ["prepare", "Cooking Station", 910]]:
+		var destination: String = entry[0]
+		var rect := _source_rect_to_canvas(Rect2(entry[2], 8, 248, 72))
+		var tab := _button(_canvas, entry[1], rect, func(): _navigate(destination), not session.can_interact(), session.station == destination)
+		tab.name = "HeaderNav" + destination.capitalize()
+		tab.add_theme_font_override("font", _serif_font)
+		_header_buttons["nav_" + destination] = tab
 	var camera_label := _t("Restart Camera", "重启摄像头") if receiver.camera_pid > 0 else _t("Start Camera", "开启摄像头")
 	# Two actions side by side, centred in the 88px header band. Camera gets the
 	# wider slot: "Restart Camera" is the longest caption and must fit fully.
 	# Nudged right so the pair clears the last nav tab (~1085 in canvas space).
 	# Kept 4px short of the shared pause plaque at ~1361 so hot areas never overlap.
 	var action_y := 25.0
-	_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1092, action_y, 140, 38), _on_header_camera)
-	_header_buttons["camera"].name = "HeaderStartCamera"
-	_header_buttons["camera"].add_theme_font_override("font", _serif_font)
-	_header_buttons["camera"].add_theme_font_size_override("font_size", 16)
+	if session.station in ["roast", "prepare"]:
+		_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1092, action_y, 140, 38), _on_header_camera)
+		_header_buttons["camera"].name = "HeaderStartCamera"
+		_header_buttons["camera"].add_theme_font_override("font", _serif_font)
+		_header_buttons["camera"].add_theme_font_size_override("font_size", 16)
+		_header_buttons["camera"].size = Vector2(140, 38)
 	_header_buttons["tickets"] = _button(_canvas, _t("All Tickets", "全部订单"), Rect2(1240, action_y, 120, 38), _show_orders, not session.can_interact())
 	_header_buttons["tickets"].name = "HeaderAllTickets"
 	_header_buttons["tickets"].add_theme_font_override("font", _serif_font)
 	_header_buttons["tickets"].add_theme_font_size_override("font_size", 16)
+	_header_buttons["tickets"].size = Vector2(120, 38)
 	if session.station == "roast" and _roast_camera_hint_visible:
 		_header_buttons["camera"].modulate = Color(1.20, 1.15, 0.72)
 		var hint_panel := Panel.new()
@@ -140,6 +152,8 @@ func _add_shared_header_controls(with_station_actions: bool) -> void:
 
 
 func _on_header_camera() -> void:
+	if _popup_open() or session.station not in ["roast", "prepare"]:
+		return
 	_roast_camera_hint_visible = false
 	if receiver.camera_pid > 0:
 		receiver.toggle_camera()
@@ -323,6 +337,8 @@ func _on_focus_lost() -> void:
 
 
 func _navigate(destination: String) -> void:
+	if _popup_open():
+		return
 	if session.navigate(destination):
 		if destination == "roast" and not _roast_camera_hint_seen:
 			_roast_camera_hint_seen = true
@@ -352,7 +368,7 @@ func _pause() -> void:
 ## Shared pause window for every station. The order view has its own overlay,
 ## so skip it there; roast / prepare / serve get this one on top of the canvas.
 func sync_pause_overlay() -> void:
-	var wanted: bool = session.paused and session.station != "order" and session.rating.is_empty() and not session.summary_visible
+	var wanted: bool = session.paused and (session.station != "order" or not session.rating.is_empty()) and not session.summary_visible
 	if not wanted:
 		if is_instance_valid(_pause_overlay):
 			if _pause_overlay.get_parent() == _canvas:
@@ -463,6 +479,8 @@ func _refresh() -> void:
 		_roasting_view.initialize(self)
 		_fit_source_view(_roasting_view, Vector2(1536, 1024))
 		_hide_own_pause(_roasting_view.buttons.get("pause"))
+		for destination in ["order", "roast", "prepare"]:
+			_hide_own_pause(_roasting_view.buttons.get("nav_" + destination))
 		_add_shared_header_controls(true)
 		_add_shared_pause_button()
 		_fit()
@@ -473,8 +491,11 @@ func _refresh() -> void:
 		_order_view.initialize(self)
 		_fit_source_view(_order_view, ApprovedOrderView.CANVAS_SIZE)
 		_hide_own_pause(_order_view.buttons.get("pause"))
+		for destination in ["order", "roast", "prepare"]:
+			_hide_own_pause(_order_view.buttons.get("nav_" + destination))
 		if overlay_mode in ["all", "detail"] and not session.paused:
 			_order_view.show_overlay(overlay_mode)
+		_add_shared_header_controls(true)
 		_add_shared_pause_button()
 		_fit()
 		return
@@ -484,6 +505,8 @@ func _refresh() -> void:
 		_preparation_view.initialize(self)
 		_preparation_view.view.camera_button.visible = false
 		_hide_own_pause(_preparation_view.view.pause_button)
+		for tab_name in ["Order", "Roasting", "Cooking"]:
+			_hide_own_pause(_preparation_view.view.get_node("Top/" + tab_name))
 		_hand_preview = HandPreview.new()
 		_hand_preview.name = "HandSkeletonPreview"
 		_hand_preview.position = Vector2(1095, 135)
@@ -700,6 +723,8 @@ func _confirm_restart() -> void:
 
 
 func _show_orders() -> void:
+	if _popup_open() or not session.can_interact():
+		return
 	if session.station == "order" and is_instance_valid(_order_view):
 		_order_view.show_overlay("all")
 	else:

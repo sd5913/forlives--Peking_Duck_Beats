@@ -32,12 +32,12 @@ The latest main branch defaults to sequential service. I completed the missing c
 - The fifteen supplied PNGs match the latest main assets exactly.
 - The regression completes five actual orders, checks all five states per guest, verifies identity through rating and tests expiry continuation and summary.
 - Rendered ordering/results confirm the new portraits fit the existing controls. Camera hardware and a new human trial are not claimed.
-- Language switching existed in the earlier integration and remains in the current cover/header. I kept it and changed the mixed-font label to `EN / ZH` to avoid missing glyphs.
+- The current build follows MiaJiao5's English-only cover and header update; the language switch has been removed.
 
 - 收到的十五张 PNG 与主线原件完全一致。
 - 回归实际完成五单，检查五态映射、点单到结算同人、超时接续及汇总。
 - 点单／结算实际渲染检查人物与控件关系，不作为真人摄像头或新增同学试玩。
-- 之前整合版已有语言切换，最新封面／页头仍保留；本轮保留功能，将混合字体标签改为 `EN / ZH` 避免缺字。
+- 当前版本跟随 MiaJiao5 的英文封面与页头更新，已移除语言切换。
 
 | Ordering / 点单 | Same guest at serving / 同人结算 |
 | --- | --- |

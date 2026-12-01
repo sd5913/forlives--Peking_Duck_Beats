@@ -33,7 +33,10 @@ func _run() -> void:
 	var clock: float = game.session.manager.elapsed_seconds
 	game._process(0.8)
 	assert(game._serving_view.order_score.text == str(roundi(float(result.wait_score))))
-	game._serving_view.get_node("Pause").pressed.emit()
+	assert(not game._header_buttons.has("camera") and not game._header_buttons.has("tickets"), "results do not accept kitchen actions")
+	game._pause_button.pressed.emit()
+	game.sync_pause_overlay()
+	assert(is_instance_valid(game._pause_overlay), "shared pause button opens a visible result pause window")
 	game._process(5.0)
 	assert(is_equal_approx(game.session.rating_elapsed, 0.8), "pause freezes shared reveal timer")
 	assert(game._serving_view.go_back_button.disabled)
