@@ -49,8 +49,9 @@ func _run() -> void:
 	check(session.perform_action(1), "duck added explicitly")
 	check(not session.perform_action(1), "no duplicate portions")
 	check(session.perform_action(2) and "hawthorn" in session.current_food().ingredients, "2 maps to hawthorn")
-	check(session.remove_ingredient("hawthorn"), "wrong side can be removed")
+	check(session.remove_ingredient("hawthorn"), "side ingredient can be removed before rolling")
 	check(not session.remove_ingredient("duck_meat"), "duck cannot be discarded")
+	check(session.perform_action(2) and "hawthorn" in session.current_food().ingredients, "hawthorn added back as a required side")
 	check(session.perform_action(4) and "cucumber" in session.current_food().ingredients, "4 maps to cucumber")
 	session.perform_action(3)
 	session.perform_action(5)
@@ -67,8 +68,9 @@ func _run() -> void:
 	check(session.manager.elapsed_seconds == elapsed, "rating freezes all kitchen timers")
 	check(session.can_return() and session.return_to_work(), "return unlocks after tasting")
 
-	# Arrivals continue in all stations, allow multiple pending guests, and never overwrite selection.
+	# Difficulty/timed mode adds guests across stations; selection is never stolen.
 	session.restart()
+	session.auto_arrivals = true
 	id = session.manager.selected_order_id
 	session.navigate("roast")
 	session.advance_time(60.0)
@@ -107,14 +109,15 @@ func _run() -> void:
 	session.advance_time(1.0)
 	session.navigate("prepare")
 	session.perform_action(1)
-	session.perform_action(2) # extra hawthorn, missing classic sides/sauce
+	session.perform_action(2) # duck + hawthorn match; cucumber/scallion/sauce still missing
 	session.perform_action(0)
 	session.advance_time(1.0)
-	check(session.serve_current() and session.rating.roast_score == 40 and session.rating.prep_score == 20, "raw imperfect wrap scores actual output")
+	check(session.serve_current() and session.rating.roast_score == 40 and session.rating.prep_score == 40, "raw imperfect wrap scores actual output")
 	check(not session.return_to_work(), "early return refused")
 
 	# Complete a whole successful shift using each real recipe, not just a forced summary.
 	session.restart()
+	session.auto_arrivals = true
 	for guest in range(5):
 		while session.manager.selected_order_id.is_empty():
 			session.advance_time(1.0)

@@ -5,7 +5,31 @@ signal feedback(message: String)
 
 const Manager = preload("res://scenes/orders/order_manager.gd")
 const RULES_PATH := "res://data/shift_rules.json"
+const GUEST_LIBRARY_PATH := "res://data/guest_library.json"
+## English templates mapped to their Chinese counterparts. Templates keep %s
+## placeholders so the substituted values can be localised separately.
+const MESSAGE_ZH := {
+	"Read the guest's request, then accept the order.": "查看顾客诉求，然后接单。",
+	"A new shift: guests arrive one at a time. Clear a ticket for the next.": "新的一轮营业：顾客依次到店，完成一单才会来下一位。",
+	"A guest is walking in.": "顾客正在走进店里。",
+	"Order accepted. The ticket is on the rail.": "已接单，小票已放到左侧。",
+	"This ticket cannot be accepted again.": "这张小票不能重复接单。",
+	"Order accepted. Go to Roast to begin.": "已接单，前往烤炉台开始制作。",
+	"Action unavailable. Check acceptance, the current station and the ticket's progress.": "操作不可用，请检查接单状态、当前工作区和小票进度。",
+	"Duck placed in the oven. Take it out at 12–18 seconds.": "烤鸭已放入炉中，12–18 秒出炉。",
+	"Duck removed: %s. Use action 3 to slice it.": "烤鸭出炉：%s。按 3 片鸭。",
+	"Slicing duck…": "正在片鸭…",
+	"Rolling the wrap. Ingredients are now locked.": "正在卷饼，配料已锁定。",
+	"Added %s.": "已加入%s。",
+	"Only side ingredients can be removed, before rolling.": "卷饼前只能移除配菜。",
+	"Ingredient removed. You can add it again.": "已移除配菜，可以重新添加。",
+	"Finish a valid wrap before serving.": "请先完成合格的饼卷再交付。",
+	"This ticket is no longer available.": "这张小票已不可交付。",
+	"Order served. Showing the three station scores.": "订单已交付，正在展示三站评分。",
+	"%s expired. Its oven slot, duck and wrap were cleared.": "%s 已超时，炉位、烤鸭和饼卷已清空。",
+}
 var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
+var guest_library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GUEST_LIBRARY_PATH))
 var manager := Manager.new()
 var food: Dictionary = {}
 var results: Array[Dictionary] = []
@@ -16,7 +40,40 @@ var rating_elapsed := 0.0
 var summary_visible := false
 var arrivals_elapsed := 0.0
 var created_count := 0
+var difficulty := 1
+## Orders follow guests: only an appearing guest creates a ticket. Scheduled
+## arrivals are disabled by default; raising difficulty enables later guests.
+var auto_arrivals := false
+var arrived_guest_ids: Array[String] = []
+## Guest arrival performance. Directly opening the shift keeps "off".
+## waiting(2s, invisible) -> fading_in(1.8s) -> gazing(1s) -> speaking(click lines)
+## -> await_confirm(Confirm Order) -> accepted_wait(2s) -> fading_out(0.8s)
+## -> plaque_hide_wait(1s, accept plaque lingers) -> done.
+const INTRO_WAIT_SECONDS := 2.0
+const INTRO_FADE_IN_SECONDS := 1.8
+const INTRO_GAZE_SECONDS := 1.0
+const INTRO_CONFIRM_DELAY_SECONDS := 2.0
+const INTRO_FADE_OUT_SECONDS := 0.8
+## The right-side accept plaque stays for one second after the reminder retracts.
+const INTRO_PLAQUE_HIDE_DELAY_SECONDS := 1.0
+var guest_intro_stage := "off"
+var guest_intro_line := 0
+var guest_stage_elapsed := 0.0
+var guest_alpha := 0.0
+## 0 = reminder resting at the speech spot; 1 = fully retracted into the ticket clock.
+var intro_reminder_progress := 0.0
+var guest_intro_order_id := ""
+var guest_intro_lines: Array[Dictionary] = []
+var language := "en"
+var message_template := "Read the guest's request, then accept the order."
+var message_args: Array = []
 var message := "Read the guest's request, then accept the order."
+
+
+func _intro_stage_next(next: String) -> void:
+	guest_intro_stage = next
+	guest_stage_elapsed = 0.0
+	changed.emit()
 
 
 func _ready() -> void:
@@ -33,6 +90,9 @@ func _ready() -> void:
 		copy.patience_seconds = float(rules.patience_seconds)
 		for item in copy.ingredients:
 			item.quantity = 1
+		if copy.id == "classic":
+			# Match the cooking station's first ticket: all five side ingredients.
+			copy.ingredients.append({"id": "hawthorn", "quantity": 1})
 		if copy.id == "no_scallion":
 			copy.note = {"en": "Cucumber and sauce, no scallion, please.", "zh": "要黄瓜和甜面酱，不要葱。"}
 		recipes.append(copy)
@@ -52,29 +112,197 @@ func restart() -> void:
 	created_count = 0
 	summary_visible = false
 	paused = false
+	guest_intro_stage = "off"
+	guest_intro_line = 0
+	guest_stage_elapsed = 0.0
+	guest_alpha = 0.0
+	intro_reminder_progress = 0.0
+	guest_intro_order_id = ""
+	guest_intro_lines.clear()
 	station = "order"
+	difficulty = 1
+	arrived_guest_ids.clear()
 	manager.reset_orders()
-	_arrive()
-	_notify("A new shift: five guests, four active tickets and two oven slots.")
+	# Tickets follow guests. No guest = no ticket; the scheduled timer stays off
+	# until difficulty raises and later library entries are enabled.
+	_arrive(_next_guest())
+	_notify("A new shift: guests arrive one at a time. Clear a ticket for the next.")
 
 
-func _arrive() -> bool:
+## Pick the first enabled library guest whose difficulty is unlocked and who has
+## not arrived yet. Empty result means no guest is currently eligible.
+func guest_by_id(gid: String) -> Dictionary:
+	return _guest_by_id(gid)
+
+
+func _guest_by_id(gid: String) -> Dictionary:
+	for entry in guest_library.get("guests", []):
+		if entry is Dictionary and str((entry as Dictionary).get("id", "")) == gid:
+			return entry as Dictionary
+	return {}
+
+
+func _next_guest() -> Dictionary:
+	var guests: Array = guest_library.get("guests", [])
+	for entry in guests:
+		if not entry is Dictionary:
+			continue
+		var guest: Dictionary = entry
+		if not bool(guest.get("enabled", false)):
+			continue
+		if int(guest.get("difficulty", 1)) > difficulty:
+			continue
+		var gid: String = str(guest.get("id", ""))
+		if gid.is_empty() or arrived_guest_ids.has(gid):
+			continue
+		return guest
+	return {}
+
+
+## A ticket exists only when a real guest walks in. The guest travels with the
+## order (id / cutout / name), so the queue is always bound to a character.
+func _arrive(guest: Dictionary = {}) -> bool:
 	if created_count >= int(rules.shift_orders):
 		return false
 	var previous := manager.selected_order_id
-	var order := manager.create_order()
+	# A real library guest carries its cutout; an empty guest falls back to the
+	# catalog customer (used by difficulty/timed mode once the roster is spent).
+	var order: Dictionary
+	if guest.is_empty():
+		order = manager.create_order()
+	else:
+		order = manager.create_order(str(guest.get("recipe_id", "")), guest)
 	if order.is_empty():
 		return false
 	created_count += 1
+	if not guest.is_empty():
+		arrived_guest_ids.append(str(guest.get("id", "")))
 	food[order.order_id] = {"stage": "waiting", "roast_seconds": 0.0, "quality": "", "ingredients": [], "animation_seconds": 0.0}
 	if not previous.is_empty():
 		manager.select_order(previous)
 	return true
 
 
+## Difficulty gate for later characters; call to advance the roster and spawn
+## the next guest only when a slot is free.
+func raise_difficulty(value: int) -> bool:
+	difficulty = maxi(difficulty, value)
+	changed.emit()
+	return true
+
+
+func spawn_next_guest() -> bool:
+	if manager.get_visible_orders().size() >= maxi(1, int(rules.max_orders)):
+		return false
+	return _arrive(_next_guest())
+
+
+func begin_guest_intro(language: String = "en") -> void:
+	"""Start the arrival performance for the already-created first order."""
+	if guest_intro_stage != "off":
+		return
+	guest_intro_order_id = manager.selected_order_id
+	var order := manager.get_order(guest_intro_order_id)
+	if order.is_empty():
+		return
+	# Dialogue comes from the guest component bound to this ticket. Nothing is
+	# hardcoded per character: a new library entry speaks its own lines.
+	var guest := _guest_by_id(str(order.get("guest_id", "")))
+	var scripted: Array = guest.get("lines", []) if not guest.is_empty() else []
+	guest_intro_lines = []
+	for line in scripted:
+		if line is Dictionary:
+			guest_intro_lines.append((line as Dictionary).duplicate(true))
+	if guest_intro_lines.is_empty():
+		var request: String = order.special_request.get(language, order.special_request.get("en", ""))
+		guest_intro_lines = [{"en": request, "zh": request}]
+	guest_intro_line = 0
+	guest_stage_elapsed = 0.0
+	guest_alpha = 0.0
+	_intro_stage_next("waiting")
+	_notify("A guest is walking in.")
+
+
+## Drives the timed stages before/after dialogue. Returns true on a stage change.
+func advance_intro(delta: float) -> bool:
+	if delta <= 0.0 or paused:
+		return false
+	guest_stage_elapsed += delta
+	match guest_intro_stage:
+		"waiting":
+			if guest_stage_elapsed >= INTRO_WAIT_SECONDS:
+				guest_alpha = 0.0
+				_intro_stage_next("fading_in")
+				return true
+		"fading_in":
+			guest_alpha = clampf(guest_stage_elapsed / INTRO_FADE_IN_SECONDS, 0.0, 1.0)
+			if guest_stage_elapsed >= INTRO_FADE_IN_SECONDS:
+				guest_alpha = 1.0
+				_intro_stage_next("gazing")
+				return true
+			changed.emit()
+		"gazing":
+			if guest_stage_elapsed >= INTRO_GAZE_SECONDS:
+				_intro_stage_next("speaking")
+				return true
+		"accepted_wait":
+			if guest_stage_elapsed >= INTRO_CONFIRM_DELAY_SECONDS:
+				_intro_stage_next("fading_out")
+				return true
+		"fading_out":
+			guest_alpha = 1.0 - clampf(guest_stage_elapsed / INTRO_FADE_OUT_SECONDS, 0.0, 1.0)
+			# The reminder retracts into the ticket clock over the same window.
+			intro_reminder_progress = 1.0 - guest_alpha
+			if guest_stage_elapsed >= INTRO_FADE_OUT_SECONDS:
+				guest_alpha = 0.0
+				intro_reminder_progress = 1.0
+				_intro_stage_next("plaque_hide_wait")
+				return true
+			changed.emit()
+		"plaque_hide_wait":
+			# Guest and reminder are already gone; keep the accept plaque up for 1s.
+			guest_alpha = 0.0
+			intro_reminder_progress = 1.0
+			if guest_stage_elapsed >= INTRO_PLAQUE_HIDE_DELAY_SECONDS:
+				_intro_stage_next("done")
+				return true
+			return false
+		_:
+			guest_stage_elapsed -= delta
+			return false
+	return false
+
+
+func advance_guest_line() -> bool:
+	"""Advance dialogue, stopping on the last line. Returns true at that stop."""
+	if guest_intro_stage != "speaking":
+		return false
+	if guest_intro_line < guest_intro_lines.size() - 1:
+		guest_intro_line += 1
+		changed.emit()
+		return false
+	# Last line stays on screen; the Confirm Order button takes over.
+	_intro_stage_next("await_confirm")
+	return true
+
+
+func confirm_guest_order() -> bool:
+	"""Accept the order, drop the button, reveal the ticket, then fade the guest out."""
+	if guest_intro_stage != "await_confirm":
+		return false
+	if not accept_current():
+		return false
+	guest_intro_line = guest_intro_lines.size() - 1
+	_intro_stage_next("accepted_wait")
+	_notify("Order accepted. The ticket is on the rail.")
+	return true
+
+
 func advance_time(delta: float) -> void:
 	if delta <= 0.0 or paused or summary_visible:
 		return
+	if guest_intro_stage in ["waiting", "fading_in", "gazing", "speaking", "await_confirm", "accepted_wait", "fading_out", "plaque_hide_wait"]:
+		return # Patience starts only after the whole arrival performance settles.
 	if not rating.is_empty():
 		rating_elapsed += delta
 		changed.emit()
@@ -98,9 +326,12 @@ func advance_time(delta: float) -> void:
 					else:
 						entry.stage = "ready"
 						manager.transition_order(id, "ready_to_serve")
-		arrivals_elapsed += step
-		if arrivals_elapsed >= float(rules.arrival_seconds) and _arrive():
-			arrivals_elapsed = 0.0
+		# No clock-driven arrivals by default: a ticket exists only when a guest
+		# walks in. Difficulty/timed mode opts in and keeps the roster flowing.
+		if auto_arrivals:
+			arrivals_elapsed += step
+			if arrivals_elapsed >= float(rules.arrival_seconds) and _arrive(_next_guest()):
+				arrivals_elapsed = 0.0
 		_check_end()
 	changed.emit()
 
@@ -179,7 +410,7 @@ func perform_action(number: int) -> bool:
 			2:
 				entry.stage = "taken_out"
 				entry.quality = roast_quality(float(entry.roast_seconds))
-				_notify("Duck removed: %s. Use action 3 to slice it." % entry.quality)
+				_notify("Duck removed: %s. Use action 3 to slice it.", [_quality_name(entry.quality)])
 			3:
 				entry.stage = "slicing"
 				entry.animation_seconds = float(rules.slice_seconds)
@@ -191,7 +422,7 @@ func perform_action(number: int) -> bool:
 			_notify("Rolling the wrap. Ingredients are now locked.")
 		else:
 			entry.ingredients.append(rules.ingredient_actions[number - 1])
-			_notify("Added %s." % manager.catalog.ingredients[rules.ingredient_actions[number - 1]].en)
+			_notify("Added %s.", [_ingredient_name(rules.ingredient_actions[number - 1])])
 	changed.emit()
 	return true
 
@@ -264,19 +495,46 @@ func summary() -> Dictionary:
 
 func _expire(id: String) -> void:
 	food.erase(id)
-	_notify("%s expired. Its oven slot, duck and wrap were cleared." % id)
+	_notify("%s expired. Its oven slot, duck and wrap were cleared.", [id])
 
 
 func _check_end() -> void:
 	summary_visible = created_count >= int(rules.shift_orders) and manager.get_visible_orders().is_empty() and rating.is_empty()
 
 
-func _reject(reason: String) -> bool:
-	_notify(reason)
+func set_language(value: String) -> void:
+	if language == value:
+		return
+	language = value
+	message = _localize_message()
+	changed.emit()
+
+
+func _localize_message() -> String:
+	var template: String = MESSAGE_ZH.get(message_template, message_template) if language == "zh" else message_template
+	if message_args.is_empty():
+		return template
+	return template % message_args
+
+
+func _reject(reason: String, args: Array = []) -> bool:
+	_notify(reason, args)
 	return false
 
 
-func _notify(text: String) -> void:
-	message = text
-	feedback.emit(text)
+func _notify(text: String, args: Array = []) -> void:
+	message_template = text
+	message_args = args
+	message = _localize_message()
+	feedback.emit(message)
 	changed.emit()
+
+
+func _quality_name(quality: String) -> String:
+	var names := {"raw": ["raw", "未熟"], "cooked": ["cooked", "适熟"], "burnt": ["burnt", "烤焦"]}
+	return names.get(quality, [quality, quality])[1 if language == "zh" else 0]
+
+
+func _ingredient_name(id: String) -> String:
+	var entry: Dictionary = manager.catalog.ingredients.get(id, {"en": id, "zh": id})
+	return str(entry.get("zh" if language == "zh" else "en", id))

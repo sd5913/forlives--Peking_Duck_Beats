@@ -72,7 +72,10 @@ func load_catalog(path: String = CATALOG_PATH) -> bool:
 	return true
 
 
-func create_order(recipe_id: String = "") -> Dictionary:
+## guest: an entry from guest_library.json. When supplied, the order is bound to
+## that guest (cutout/name/lines travel with the ticket). Legacy callers that pass
+## no guest keep the catalog-driven customer, so standalone scenes are unchanged.
+func create_order(recipe_id: String = "", guest: Dictionary = {}) -> Dictionary:
 	if not catalog_error.is_empty() or get_visible_orders().size() >= max_visible_orders:
 		return {}
 	# One unaccepted guest at a time; accepted orders remain visible.
@@ -88,7 +91,21 @@ func create_order(recipe_id: String = "") -> Dictionary:
 				recipe = candidate
 	if recipe.is_empty():
 		return {}
-	var customer: Dictionary = catalog["customers"][_recipe_cursor % catalog["customers"].size()]
+	var customer: Dictionary
+	if guest.is_empty():
+		customer = catalog["customers"][_recipe_cursor % catalog["customers"].size()]
+	else:
+		var guest_name: Dictionary = {}
+		if guest.get("name") is Dictionary:
+			guest_name = (guest["name"] as Dictionary).duplicate(true)
+		customer = {
+			"id": str(guest.get("id", "guest")),
+			"name": guest_name,
+			"portrait": str(guest.get("portrait", "customer_lin")),
+		}
+	var guest_name_copy: Dictionary = {}
+	if customer.get("name") is Dictionary:
+		guest_name_copy = (customer["name"] as Dictionary).duplicate(true)
 	_recipe_cursor += 1
 	_sequence += 1
 	var order := {
@@ -99,6 +116,9 @@ func create_order(recipe_id: String = "") -> Dictionary:
 		"customer_id": customer["id"],
 		"customer_name": customer["name"].duplicate(true),
 		"portrait": customer["portrait"],
+		"guest_id": str(guest.get("id", "")),
+		"guest_cutout": str(guest.get("cutout", "")),
+		"guest_name": guest_name_copy,
 		"ingredients": recipe["ingredients"].duplicate(true),
 		"excluded_ingredients": recipe["excluded"].duplicate(true),
 		"special_request": recipe["note"].duplicate(true),

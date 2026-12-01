@@ -30,7 +30,7 @@ func _run() -> void:
 	verify(is_equal_approx(game._order_view.scale.y, 900.0 / 1024.0), "approved canvas fits screen height")
 	verify(game._order_view.font.resource_path.ends_with("bree_serif_regular.ttf"), "exact design font")
 	verify(game._order_view.buttons.nav_order.position == Vector2(362, 8), "source navigation position")
-	verify(game._order_view.buttons.accept.position == Vector2(1192, 682), "source confirmation position")
+	verify(game._order_view.buttons.accept.position == Vector2(1192, 682), "accept plaque keeps the station's original position")
 	verify(game._order_view.buttons.expand.size == Vector2(64, 64), "source icon hit area")
 	await capture("approved_order_initial")
 	var id: String = game.session.manager.selected_order_id
@@ -53,6 +53,8 @@ func _run() -> void:
 	verify(not game._popup_open() and not game.session.paused, "Esc closes without pausing")
 	escape.pressed = false
 	game._input(escape)
+	# Difficulty/timed mode adds a second guest so the queue can be verified.
+	game.session.auto_arrivals = true
 	game.session.advance_time(40.0)
 	game._refresh()
 	verify(game._order_view.time_labels.size() == 2, "other tickets stay compact")
@@ -77,7 +79,10 @@ func _run() -> void:
 	game._navigate("order")
 	game._refresh()
 	verify(game.session.manager.selected_order_id == id, "return retains ticket")
-	game.language = "zh"
+	verify(game._order_view.buttons.has("language"), "language switch visible on the order station")
+	game._order_view.buttons.language.pressed.emit()
+	verify(game.language == "zh", "language switch toggles the station to Chinese")
+	verify(game.session.language == "zh" and game.receiver.language == "zh", "language switch propagates to session and camera")
 	game._refresh()
 	await capture("approved_order_zh")
 	root.content_scale_size = Vector2i(960, 540)

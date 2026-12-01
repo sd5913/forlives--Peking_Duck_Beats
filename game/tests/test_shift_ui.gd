@@ -52,15 +52,16 @@ func _run() -> void:
 	game.session.navigate("prepare")
 	game.session.perform_action(1)
 	assert(game.session.station == "prepare" and game.session.current_food().stage == "preparing")
-	assert(game._recipe_progress_text().begins_with("Recipe: 1 / 4 · Extra: 0"), "progress uses selected recipe")
+	assert(game._recipe_progress_text().begins_with("Recipe: 1 / 5 · Extra: 0"), "progress uses selected recipe")
 	game.session.perform_action(2)
-	assert(game._recipe_progress_text().begins_with("Recipe: 1 / 4 · Extra: 1"), "extra garnish is not mistaken for required progress")
+	assert(game._recipe_progress_text().begins_with("Recipe: 2 / 5 · Extra: 0"), "hawthorn is now a required side in the all-trimmings classic")
 	game.session.remove_ingredient("hawthorn")
 	await capture("prepare")
+	game.session.perform_action(2)
 	game.session.perform_action(3)
 	game.session.perform_action(4)
 	game.session.perform_action(5)
-	assert(game._recipe_progress_text().begins_with("Recipe: 4 / 4 · Extra: 0"), "correct classic recipe reports complete")
+	assert(game._recipe_progress_text().begins_with("Recipe: 5 / 5 · Extra: 0"), "correct classic recipe reports complete")
 	game.session.perform_action(0)
 	game.session.advance_time(1.0)
 	game.session.serve_current()
@@ -68,6 +69,8 @@ func _run() -> void:
 	assert(not game.session.rating.is_empty())
 	await capture("rating")
 	game.session.return_to_work()
+	# Difficulty/timed mode brings the remaining guests so the shift can close.
+	game.session.auto_arrivals = true
 	game.session.advance_time(300.0)
 	assert(game.session.summary_visible)
 	await capture("summary")
@@ -77,11 +80,17 @@ func _run() -> void:
 	root.size = Vector2i(960, 540)
 	game._fit()
 	await capture("order_small")
-	# Check held keys and focus lifecycle through the actual host entry points.
+	# Focus loss clears held input but must never pause the shift; only the button / Esc does.
 	game._on_focus_lost()
 	var before: float = game.session.manager.elapsed_seconds
 	game._process(1.0)
-	if not game.session.paused or game.session.manager.elapsed_seconds != before:
+	if game.session.paused or game.session.manager.elapsed_seconds <= before:
+		failures += 1
+	game._pause()
+	if not game.session.paused:
+		failures += 1
+	game._pause()
+	if game.session.paused:
 		failures += 1
 	game.queue_free()
 	await process_frame

@@ -7,6 +7,12 @@ const INK := Color("321c0d")
 const MUTED := Color("765131")
 const INVERSE := Color("fff1cb")
 const SOURCE := "res://assets/ui/order_counter/source/"
+const BRAND_IMAGE := "res://assets/ui/title/OrderStationBrand.jpg"
+const GUEST_CUTOUT := "res://assets/ui/title/guest_girl.png"
+## Reusable guest component library. Each arriving guest is one entry + cutout.
+const GUEST_COMPONENT := "res://scenes/actors/guest_component.tscn"
+## Editable layout scene: drag Background / Brand / Guest / SpeechPanel in the Godot editor.
+const LAYOUT_SCENE := "res://scenes/shift/order_station_layout.tscn"
 var host: Control
 var session: Node
 var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/approved_order_layout.json"))
@@ -18,6 +24,14 @@ var _main_clock: Label
 var _overlay: Control
 var _overlay_mode := ""
 var _overlay_clocks: Dictionary = {}
+var _guest_picture: TextureRect
+var _reminder: Control
+var _layout: Control
+
+const GUEST_STOP_X := 780.0
+const GUEST_Y := 279.0
+const GUEST_SIZE := Vector2(340, 465)
+const SPEECH_RECT := Rect2(1136, 196, 376, 232)
 
 
 func initialize(owner_host: Control) -> void:
@@ -27,37 +41,181 @@ func initialize(owner_host: Control) -> void:
 	size = CANVAS_SIZE
 	source_texture = load(SOURCE + "shared_source.png")
 	font = load("res://assets/fonts/bree_serif_regular.ttf") if host.language == "en" else host._font
+	_load_layout()
 	build()
 
 
+func _load_layout() -> void:
+	# The editor-editable scene supplies Rect2 values. Absent nodes fall back to code constants.
+	if not ResourceLoader.exists(LAYOUT_SCENE):
+		return
+	_layout = load(LAYOUT_SCENE).instantiate() as Control
+
+
+func _layout_rect(node_name: String, fallback: Rect2) -> Rect2:
+	if not is_instance_valid(_layout):
+		return fallback
+	var node := _layout.get_node_or_null(NodePath(node_name))
+	if node is Control:
+		return Rect2(node.position, node.size)
+	return fallback
+
+
+func guest_stop_x() -> float:
+	return _layout_rect("Guest", Rect2(Vector2(GUEST_STOP_X, GUEST_Y), GUEST_SIZE)).position.x
+
+
 func build() -> void:
-	_picture(self, load(SOURCE + "order_counter_background.png"), Rect2(Vector2.ZERO, CANVAS_SIZE))
+	# Clean plate: the baked-in foreground characters were removed; guests are runtime nodes.
+	_picture(self, load(SOURCE + "order_counter_background_clean.png"), _layout_rect("Background", Rect2(Vector2.ZERO, CANVAS_SIZE)))
 	_header()
 	_hanger()
-	_ticket()
-	_queue()
-	_customer_request()
+	var stage: String = session.guest_intro_stage
+	var guest_on: bool = stage in ["fading_in", "gazing", "speaking", "await_confirm", "accepted_wait", "fading_out"]
+	# Only the guest's own ticket shows during the intro; other queued tickets wait until done.
+	var intro_ticket: bool = stage in ["accepted_wait", "fading_out"]
+	# plaque_hide_wait is already settled (guest gone, reminder retracted), so it
+	# shows the full counter like "done" — only the accept plaque lingers one more second.
+	var normal_ui: bool = stage in ["off", "plaque_hide_wait", "done"]
+	if guest_on:
+		_draw_guest()
+	if normal_ui:
+		_ticket()
+		_queue()
+	elif intro_ticket:
+		_ticket()
+	# The accept plaque appears once the guest has spoken, survives the retract
+	# animation and lingers 1s more (plaque_hide_wait) before it finally hides.
+	# Later auto-arrived guests have no walk-in performance, so keep it for their
+	# pending tickets too — otherwise those orders could never be accepted.
+	var pending_exists: bool = false
+	for order in session.manager.get_visible_orders():
+		if order.status == "pending":
+			pending_exists = true
+			break
+	var show_accept: bool = stage in ["await_confirm", "accepted_wait", "fading_out", "plaque_hide_wait"] or stage == "off" or (stage == "done" and pending_exists)
+	if show_accept:
+		_customer_request()
 	_service_bar()
 	refresh_times()
+	if stage in ["speaking", "await_confirm"]:
+		_draw_speech()
+	if intro_ticket:
+		_draw_order_reminder()
 	if session.paused:
 		show_overlay("pause")
 
 
+func _draw_guest() -> void:
+	# The guest is a reusable component instance fed by the guest-library entry
+	# bound to this ticket — not a baked-in figure and not a hardcoded PNG.
+	var order: Dictionary = session.manager.get_order(session.guest_intro_order_id)
+	var guest: Dictionary = {}
+	if not order.is_empty():
+		guest = session.guest_by_id(str(order.get("guest_id", "")))
+	var cutout: String = str(guest.get("cutout", GUEST_CUTOUT))
+	if cutout.is_empty() or not ResourceLoader.exists(cutout):
+		return
+	var guest_rect := _layout_rect("Guest", Rect2(Vector2(GUEST_STOP_X, GUEST_Y), GUEST_SIZE))
+	if ResourceLoader.exists(GUEST_COMPONENT):
+		var actor = load(GUEST_COMPONENT).instantiate()
+		add_child(actor)
+		actor.configure(guest, guest_rect, session.guest_alpha)
+		_guest_picture = actor
+	else:
+		_guest_picture = TextureRect.new()
+		_guest_picture.texture = load(cutout) as Texture2D
+		_guest_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_guest_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_guest_picture.position = guest_rect.position
+		_guest_picture.size = guest_rect.size
+		_guest_picture.modulate.a = session.guest_alpha
+		_guest_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_guest_picture)
+
+
+func _draw_speech() -> void:
+	# Dialogue sits above and to the right of the guest, with a small click hint.
+	if session.guest_intro_line >= session.guest_intro_lines.size():
+		return
+	var speech_rect := _layout_rect("SpeechPanel", SPEECH_RECT)
+	_skin(self, "parchment", speech_rect, 24)
+	var line: Dictionary = session.guest_intro_lines[session.guest_intro_line]
+	var text: String = line.get(host.language, line.get("en", ""))
+	_label(self, text, Rect2(speech_rect.position + Vector2(26, 24), speech_rect.size - Vector2(52, 84)), 24)
+	var hint: String = "Click to continue  ▸" if session.guest_intro_stage == "speaking" else "Check the ticket before accepting"
+	var hint_zh: String = "点击鼠标继续对话  ▸" if session.guest_intro_stage == "speaking" else "接单前请先核对小票"
+	_label(self, _t(hint, hint_zh), Rect2(speech_rect.position + Vector2(26, speech_rect.size.y - 50), Vector2(speech_rect.size.x - 52, 28)), 15, MUTED)
+	# Hit area covers only the speech bubble, leaving header/pause buttons clickable.
+	if session.guest_intro_stage == "speaking":
+		var tap := _plain_button(self, speech_rect, "guest_advance", func(): host._advance_guest_line())
+		tap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+
+func _draw_order_reminder() -> void:
+	# Compact accepted-order reminder at the former speech bubble spot, upper-right
+	# of the guest. It later retracts into the ticket clock (see sync_order_reminder).
+	var order: Dictionary = session.manager.get_order(session.guest_intro_order_id)
+	if order.is_empty():
+		return
+	var speech := _layout_rect("SpeechPanel", SPEECH_RECT)
+	var start := Rect2(speech.position, Vector2(speech.size.x, 140))
+	_reminder = Control.new()
+	_reminder.position = start.position
+	_reminder.size = start.size
+	_reminder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_reminder)
+	_skin(_reminder, "parchment", Rect2(Vector2.ZERO, start.size), 24)
+	_label(_reminder, _t("Order accepted · ", "已接单 · ") + _recipe_name(order.recipe_id), Rect2(20, 18, start.size.x - 40, 42), 24, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	var clock := _label(_reminder, "", Rect2(20, 68, start.size.x - 40, 42), 26, INK, HORIZONTAL_ALIGNMENT_CENTER)
+	time_labels["intro_strip"] = clock
+	sync_order_reminder()
+
+
+## Retracts the reminder into the left ticket's patience clock as progress goes 0->1.
+func sync_order_reminder() -> void:
+	if not is_instance_valid(_reminder):
+		return
+	var speech := _layout_rect("SpeechPanel", SPEECH_RECT)
+	var start := Rect2(speech.position, Vector2(speech.size.x, 140))
+	var target := Rect2(62, 590, 258, 28)
+	var p: float = clampf(session.intro_reminder_progress, 0.0, 1.0)
+	var eased: float = p * p * (3.0 - 2.0 * p)
+	_reminder.position = start.position.lerp(target.position, eased)
+	var width: float = lerpf(start.size.x, target.size.x, eased)
+	var height: float = lerpf(start.size.y, target.size.y, eased)
+	_reminder.size = Vector2(width, height)
+	_reminder.modulate.a = 1.0 - eased
+
+
+func sync_guest_alpha() -> void:
+	if is_instance_valid(_guest_picture):
+		_guest_picture.modulate.a = session.guest_alpha
+
+
 func _header() -> void:
-	_skin(self, "brand", Rect2(2, 0, 326, 114), 24)
-	_label(self, _t("Peking Duck Rolls", "北京烤鸭卷"), Rect2(40, 18, 245, 36), 28)
-	_label(self, _t("Order Station", "点单区"), Rect2(49, 53, 246, 36), 28)
-	var seal := ColorRect.new()
-	seal.position = Vector2(273, 18)
-	seal.size = Vector2(32, 64)
-	seal.color = Color("9f2816")
-	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(seal)
-	var stamp := _label(self, "Old\nBeijing\nFlavor", Rect2(274, 24, 30, 46), 8, INVERSE)
-	stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Exact brand artwork supplied for the station name (326x114 matches the slot).
+	var brand_rect := _layout_rect("Brand", Rect2(2, 0, 326, 114))
+	if ResourceLoader.exists(BRAND_IMAGE):
+		_picture(self, load(BRAND_IMAGE) as Texture2D, brand_rect)
+	else:
+		_skin(self, "brand", brand_rect, 24)
+		_label(self, _t("Peking Duck Rolls", "北京烤鸭卷"), Rect2(40, 18, 245, 36), 28)
+		_label(self, _t("Order Station", "点单区"), Rect2(49, 53, 246, 36), 28)
+		var seal := ColorRect.new()
+		seal.position = Vector2(273, 18)
+		seal.size = Vector2(32, 64)
+		seal.color = Color("9f2816")
+		seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(seal)
+		var stamp := _label(self, "Old\nBeijing\nFlavor", Rect2(274, 24, 30, 46), 8, INVERSE)
+		stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for entry in [["order", "Order Station", "点单区", 362], ["roast", "Roasting Station", "烘烤区", 634], ["prepare", "Cooking Station", "料理台", 910]]:
 		var destination: String = entry[0]
 		_button(self, _t(entry[1], entry[2]), Rect2(entry[3], 8, 248, 72), "nav_" + destination, func(): host._navigate(destination), false, destination == "order")
+	# Language switch stays visible on every station, including the order counter.
+	var lang := _button(self, "EN / 中文", Rect2(1338, 14, 106, 64), "language", func(): host._toggle_language())
+	lang.add_theme_font_size_override("font_size", 18)
 	var pause := _button(self, "", Rect2(1452, 14, 64, 64), "pause", host._pause, false, false, true)
 	_picture(pause, load(SOURCE + "pause.svg"), Rect2(18, 18, 28, 28))
 	pause.tooltip_text = _t("Pause (Esc)", "暂停（Esc）")
@@ -117,17 +275,21 @@ func _queue() -> void:
 
 
 func _customer_request() -> void:
-	_skin(self, "parchment", Rect2(1120, 360, 384, 218), 24)
+	# Only the accept plaque remains: the large request panel was removed.
+	# It appears after the guest finishes speaking and disappears with them.
 	var order: Dictionary = session.manager.get_order(session.manager.selected_order_id)
-	var request_title := _t("One duck wrap, please!", "请给我一份烤鸭卷！")
-	var request_body := _request_text(order)
-	_label(self, request_title, Rect2(1148, 386, 328, 72), 28)
-	_label(self, request_body, Rect2(1148, 434, 328, 114), 20)
+	if order.is_empty():
+		return
 	var pending: bool = order.get("status") == "pending"
-	_label(self, _t("Check the ticket before accepting", "接单前请先核对小票") if pending else _t("Your order stays with you.", "切换工作区，订单仍会保留。"), Rect2(1192, 650, 300, 22), 16, INVERSE)
 	var ready: bool = order.get("status") == "ready_to_serve"
-	var caption := _t("Confirm Order", "确认接单") if pending else (_t("Ready to serve", "交付订单") if ready else _t("Order accepted", "已接单"))
-	_button(self, caption, Rect2(1192, 682, 248, 72), "accept", _primary_action, not session.can_interact() or (not pending and not ready))
+	# Reuse the station's original accept plaque, unchanged in position and style.
+	var rect := Rect2(1192, 682, 248, 72)
+	var hint: String = "Check the ticket before accepting" if pending else "Your order stays with you."
+	var hint_zh: String = "接单前请先核对小票" if pending else "切换工作区，订单仍会保留。"
+	var caption: String = "Confirm Order" if pending else ("Ready to serve" if ready else "Order accepted")
+	var caption_zh: String = "确认接单" if pending else ("交付订单" if ready else "已接单")
+	_label(self, _t(hint, hint_zh), Rect2(1192, 650, 300, 22), 16, INVERSE)
+	_button(self, _t(caption, caption_zh), rect, "accept", _primary_action, not session.can_interact() or (not pending and not ready))
 
 
 func _service_bar() -> void:
@@ -146,6 +308,11 @@ func _service_bar() -> void:
 
 
 func _primary_action() -> void:
+	# During the intro the plaque drives the guest state machine; otherwise it is
+	# the ordinary accept/serve action.
+	if session.guest_intro_stage == "await_confirm":
+		host._confirm_guest_order()
+		return
 	var order: Dictionary = session.manager.get_order(session.manager.selected_order_id)
 	if order.get("status") == "pending":
 		session.accept_current()
@@ -158,9 +325,11 @@ func refresh_times() -> void:
 	if is_instance_valid(_main_clock) and not current.is_empty():
 		_main_clock.text = _t("Patience ", "耐心剩余 ") + _time(float(current.remaining_seconds))
 	for id in time_labels:
-		var order: Dictionary = session.manager.get_order(id)
+		var order_id: String = session.guest_intro_order_id if id == "intro_strip" else id
+		var order: Dictionary = session.manager.get_order(order_id)
 		if not order.is_empty():
-			time_labels[id].text = _time(float(order.remaining_seconds))
+			var prefix: String = _t("Time left  ", "剩余时间  ") if id == "intro_strip" else ""
+			time_labels[id].text = prefix + _time(float(order.remaining_seconds))
 	for id in _overlay_clocks:
 		var order: Dictionary = session.manager.get_order(id)
 		if not order.is_empty():
@@ -321,8 +490,9 @@ func _button(parent: Control, text: String, rect: Rect2, id: String, callback: C
 	return button
 
 
-func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: Color = INK) -> Label:
+func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: Color = INK, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
 	var label := Label.new()
+	label.horizontal_alignment = align
 	label.text = text
 	label.position = rect.position
 	label.size = rect.size
@@ -372,7 +542,7 @@ func _request_text(order: Dictionary) -> String:
 	if order.is_empty():
 		return _t("The next guest is on the way.", "下一位顾客正在路上。")
 	if order.recipe_id == "classic":
-		return _t("Duck, cucumber, scallions and sweet bean sauce.", "鸭肉、黄瓜、葱和甜面酱。")
+		return _t("Duck, cucumber, scallions, hawthorn and sweet bean sauce.", "鸭肉、黄瓜、葱、山楂丝和甜面酱。")
 	return order.special_request[host.language]
 
 

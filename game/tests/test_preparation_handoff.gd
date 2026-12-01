@@ -51,11 +51,15 @@ func _run() -> void:
 	game._preparation_view._add_ingredient("hawthorn")
 	game._refresh()
 	check("hawthorn" in game.session.current_food().ingredients, "source 2 maps to hawthorn")
-	check(game._preparation_view.view.order_rows[1].visible, "extra ingredient remains visible for correction")
+	check(game._preparation_view.view.order_rows[1].visible, "hawthorn is a required row in the all-trimmings recipe")
 	await capture("preparation_extra")
 	await click_control(game._preparation_view.correction_buttons.hawthorn)
 	game._refresh()
-	check(not "hawthorn" in game.session.current_food().ingredients, "clicking extra row removes it")
+	check(not "hawthorn" in game.session.current_food().ingredients, "clicking a required row still removes it before rolling")
+	game._preparation_view._add_ingredient("hawthorn")
+	game._refresh()
+	# Difficulty/timed mode adds the second guest that populates the queue.
+	game.session.auto_arrivals = true
 	game.session.advance_time(20.0)
 	game._refresh()
 	check(game._preparation_view.queue_ids.size() == 1, "queue comes from actual shared arrivals")
@@ -74,8 +78,8 @@ func _run() -> void:
 	for ingredient in ["scallion", "cucumber", "sauce"]:
 		game._preparation_view._add_ingredient(ingredient)
 	game._refresh()
-	check(game._recipe_progress_text().begins_with("Recipe: 4 / 4"), "source layout uses selected recipe")
-	check(not game._preparation_view.view.get_node("Game/Fillings/Hawthorn").visible, "removed source layer stays hidden")
+	check(game._recipe_progress_text().begins_with("Recipe: 5 / 5"), "source layout uses the all-trimmings recipe")
+	check(game._preparation_view.view.get_node("Game/Fillings/Hawthorn").visible, "re-added hawthorn source layer shows progress")
 	await capture("preparation_complete_recipe")
 	game._pause()
 	game._refresh()

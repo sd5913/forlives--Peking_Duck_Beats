@@ -3,12 +3,24 @@ extends Node
 signal gesture_triggered(number: int)
 signal status_changed(message: String)
 const Gate = preload("res://scenes/shift/gesture_gate.gd")
+const STATUS_ZH := {
+	"Camera off · use action cards or keyboard": "摄像头关闭 · 可用操作卡或键盘",
+	"Camera port unavailable; mouse and keyboard remain available.": "摄像头端口不可用；鼠标和键盘仍可使用。",
+	"Camera signal lost · mouse and keyboard available": "摄像头信号丢失 · 鼠标和键盘可用",
+	"Camera stopped · use action cards or keyboard": "摄像头已停止 · 可用操作卡或键盘",
+	"Camera port unavailable": "摄像头端口不可用",
+	"Camera setup missing · see docs/technical/SHIFT-FLOW.md": "摄像头配置缺失 · 见 docs/technical/SHIFT-FLOW.md",
+	"Camera starting · allow access if prompted": "摄像头启动中 · 如提示请允许访问",
+	"Camera could not start": "摄像头无法启动",
+}
 var gate := Gate.new()
 var peer := PacketPeerUDP.new()
 var listening := false
 var latest_number := -1
 var age := 100.0
 var camera_pid := -1
+var language := "en"
+var status_en := "Camera off · use action cards or keyboard"
 var status := "Camera off · use action cards or keyboard"
 var enabled := true
 
@@ -17,6 +29,18 @@ func _ready() -> void:
 	listening = peer.bind(4243, "127.0.0.1") == OK
 	if not listening:
 		_set_status("Camera port unavailable; mouse and keyboard remain available.")
+
+
+func set_language(value: String) -> void:
+	if language == value:
+		return
+	language = value
+	status = _localize(status_en)
+	status_changed.emit(status)
+
+
+func _localize(text: String) -> String:
+	return STATUS_ZH.get(text, text) if language == "zh" else text
 
 
 func invalidate() -> void:
@@ -75,8 +99,9 @@ func toggle_camera() -> void:
 
 
 func _set_status(text: String) -> void:
-	if text != status:
-		status = text
+	if text != status_en:
+		status_en = text
+		status = _localize(text)
 		status_changed.emit(status)
 
 

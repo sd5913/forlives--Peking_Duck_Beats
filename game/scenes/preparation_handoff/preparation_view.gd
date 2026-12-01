@@ -48,8 +48,8 @@ func initialize(owner_station: Control) -> void:
 	$Top/Order.pressed.connect(_navigate.bind("order"))
 	$Top/Roasting.pressed.connect(_navigate.bind("roasting"))
 	$Top/Cooking.pressed.connect(_navigate.bind("cooking"))
-	_add_gesture_card_button($Gestures/Card1, station._add_ingredient.bind("duck"), "Simulate one-finger gesture")
-	_add_gesture_card_button($Gestures/Card3, station._roll, "Simulate fist gesture")
+	_add_gesture_card_button($Gestures/Card1, station._add_ingredient.bind("duck"), station._t("Simulate one-finger gesture"))
+	_add_gesture_card_button($Gestures/Card3, station._roll, station._t("Simulate fist gesture"))
 	for i in range(4):
 		var ingredient: String = ["hawthorn", "scallion", "cucumber", "sauce"][i]
 		var button := Button.new()
@@ -57,7 +57,7 @@ func initialize(owner_station: Control) -> void:
 		button.size = Vector2(100, 94)
 		button.flat = true
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.tooltip_text = "Add %s · show %d fingers" % [station.NAMES[ingredient], i + 2]
+		button.tooltip_text = station._t("Add %s · show %d fingers") % [station.name_of(ingredient), i + 2]
 		button.pressed.connect(station._add_ingredient.bind(ingredient))
 		$Gestures/Card2.add_child(button)
 		side_ingredient_buttons[ingredient] = button
@@ -148,26 +148,26 @@ func _select_order(slot: int) -> void:
 func update_display() -> void:
 	if queue_buttons.size() == 3:
 		_refresh_queue_cards()
-	$Game/OrderTicket/OrderTitle.text = "Order %s" % station.order_id
+	$Game/OrderTicket/OrderTitle.text = station._t("Order %s") % station.order_id
 	$Game/OrderTicket/OrderTitle.visible = true
 	$Game/OrderTicket/DuckCheck.text = "☑︎" if station.rolled else "☐"
-	$Gestures/Card1/Title.text = "Add Sliced Duck"
+	$Gestures/Card1/Title.text = station._t("Add Sliced Duck")
 	$Gestures/Card1/Hint.visible = false
 	$Gestures/Card1/Status.position.y = 80
-	$Gestures/Card2/Title.text = "Add Other Ingredients"
-	$Gestures/Card3/Title.text = "Roll The Wrap"
-	$Gestures/Card3/Hint.text = "Make a fist to roll"
+	$Gestures/Card2/Title.text = station._t("Add Other Ingredients")
+	$Gestures/Card3/Title.text = station._t("Roll The Wrap")
+	$Gestures/Card3/Hint.text = station._t("Make a fist to roll")
 	$Gestures/Card3/Status.visible = false
 	var required_names: Array[String] = []
 	for ingredient in station.required:
 		if ingredient != "duck" and station.NAMES.has(ingredient):
-			required_names.append(station.NAMES[ingredient])
+			required_names.append(station.name_of(ingredient))
 	$Game/OrderTicket/Recipe.text = " · ".join(required_names)
 	var visible_row := 0
 	for i in range(station.INGREDIENTS.size()):
 		var ingredient: String = station.INGREDIENTS[i]
 		var is_required: bool = ingredient in station.required
-		order_rows[i].text = station.NAMES[ingredient]
+		order_rows[i].text = station.name_of(ingredient)
 		order_checks[i].text = "☑︎" if ingredient in station.added else "☐"
 		order_rows[i].visible = is_required
 		order_checks[i].visible = is_required
@@ -201,19 +201,19 @@ func update_display() -> void:
 	$Gestures/Card2.self_modulate = ACTIVE_CARD_TINT if active_card == 2 else Color.WHITE
 	$Gestures/Card3.self_modulate = ACTIVE_CARD_TINT if fist_active else Color.WHITE
 	$Gestures/Card3/GestureFist.self_modulate = ACTIVE_GESTURE_TINT if fist_active else Color.WHITE
-	feedback.text = "Gesture Status: " + {"waiting": "Waiting for input", "recognized": "Recognized", "unavailable": "Camera unavailable"}[station.gesture_state]
-	camera_button.text = "Camera"
+	feedback.text = station._t("Gesture Status: ") + station._t({"waiting": "Waiting for input", "recognized": "Recognized", "unavailable": "Camera unavailable"}[station.gesture_state])
+	camera_button.text = station._t("Camera")
 	pause_button.text = ""
-	pause_button.tooltip_text = "Resume (Esc)" if station.paused else "Pause (Esc)"
+	pause_button.tooltip_text = station._t("Resume (Esc)") if station.paused else station._t("Pause (Esc)")
 	roll_button.disabled = station.paused or station.completed or station.rolled
 	submit_button.disabled = station.paused or station.completed or not station.rolled
 	undo_button.disabled = station.paused or station.completed
 	for button in ingredient_buttons:
 		button.disabled = station.paused or station.completed or station.rolled
-	$Gestures/Card1/Status.text = "Done" if "duck" in station.added else "Ready  ·  Show 1"
+	$Gestures/Card1/Status.text = station._t("Done") if "duck" in station.added else station._t("Ready  ·  Show 1")
 	var added_sides: int = station.added.size() - (1 if "duck" in station.added else 0)
-	$Gestures/Card2/Status.text = "In progress" if added_sides > 0 else "Waiting"
-	$Gestures/Card3/Status.text = "Done" if station.rolled else "Make a fist to roll"
+	$Gestures/Card2/Status.text = station._t("In progress") if added_sides > 0 else station._t("Waiting")
+	$Gestures/Card3/Status.text = station._t("Done") if station.rolled else station._t("Make a fist to roll")
 
 	# Shared state determines availability; source prototype samples are never copied.
 	station.apply_shared_controls()

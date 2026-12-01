@@ -45,15 +45,13 @@ func _run() -> void:
 	game._refresh()
 	check(game._preparation_view.preparation_hint().contains("Sliced Duck"), "recipe hint lists actual missing duck")
 	game._preparation_view._add_ingredient("duck")
-	game._preparation_view._add_ingredient("hawthorn")
 	game._refresh()
-	check(game._preparation_view.view.feedback.text.contains("Extra: Hawthorn"), "wrong ingredient has a specific correction hint")
-	game._preparation_view._remove_ingredient("hawthorn")
-	for ingredient in ["scallion", "cucumber", "sauce"]:
+	check(game._preparation_view.view.feedback.text.contains("Hawthorn"), "missing sides are named in the correction hint")
+	for ingredient in ["hawthorn", "scallion", "cucumber", "sauce"]:
 		game._preparation_view._add_ingredient(ingredient)
 	game._refresh()
 	check(game._preparation_view.view.feedback.text.contains("press Space"), "matched recipe explains rolling input")
-	check(game._preparation_view.view.get_node("Gestures/Card2/Status").text == "3 / 3 required sides", "side progress follows the selected recipe")
+	check(game._preparation_view.view.get_node("Gestures/Card2/Status").text == "4 / 4 required sides", "side progress follows the all-trimmings recipe")
 	# Six real catalog items must fit into the contributor's five-row mini-ticket.
 	var recipe: Dictionary = game.session.manager.catalog.recipes[0].duplicate(true)
 	recipe.id = "full_recipe_display_fixture"

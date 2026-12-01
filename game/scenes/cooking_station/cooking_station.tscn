@@ -1,5 +1,20 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://s1ra6snnmpgk"]
 
-[ext_resource type="PackedScene" path="res://scenes/cooking_station/cooking_station_layered.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://crpo7eaciaccu" path="res://scenes/cooking_station/cooking_station_layered.tscn" id="1"]
 
-[node name="CookingStation" instance=ExtResource("1")]
+[node name="CookingStation" unique_id=1790492235 instance=ExtResource("1")]
+
+[node name="Fillings" parent="Canvas/Game" parent_id_path=PackedInt32Array(948159959) index="12"]
+anchors_preset = 0
+
+[node name="StatusStrip" parent="Canvas/Game" parent_id_path=PackedInt32Array(948159959) index="17"]
+anchors_preset = 0
+
+[node name="WorkbenchDecor" parent="Canvas/Game" parent_id_path=PackedInt32Array(948159959) index="18"]
+anchors_preset = 0
+
+[node name="TrayLabels" parent="Canvas/Game/WorkbenchDecor" index="0"]
+anchors_preset = 0
+
+[node name="NumberBadges" parent="Canvas/Game/WorkbenchDecor" index="1"]
+anchors_preset = 0

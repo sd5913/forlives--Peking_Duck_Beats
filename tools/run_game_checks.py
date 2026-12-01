@@ -20,6 +20,7 @@ SCRIPTS = [
     'tests/test_shared_serving.gd',
     'tests/test_editable_layouts.gd',
     'tests/test_shift_audio.gd',
+    'tests/test_title_screen.gd',
 ]
 
 

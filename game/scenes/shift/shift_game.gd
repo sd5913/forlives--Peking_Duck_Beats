@@ -65,10 +65,22 @@ func _ready() -> void:
 	audio.name = "ShiftAudio"
 	add_child(audio)
 	audio.initialize(self)
+	# Language chosen on the cover carries through to every station.
+	if get_tree().has_meta("mk_language"):
+		language = str(get_tree().get_meta("mk_language"))
+		get_tree().remove_meta("mk_language")
+	receiver.set_language(language)
+	session.set_language(language)
+	# Only the title-screen entry starts the guest arrival performance.
+	if get_tree().has_meta("mk_guest_intro"):
+		get_tree().remove_meta("mk_guest_intro")
+		session.begin_guest_intro(language)
 	_canvas = Control.new()
 	_canvas.size = DESIGN_SIZE
 	add_child(_canvas)
 	resized.connect(_fit)
+	# Focus loss must not pause the shift; only the pause button / Esc toggles it.
+	# Keep the connection solely to drop held input state when the window loses focus.
 	get_window().focus_exited.connect(_on_focus_lost)
 	_fit()
 	_refresh()
@@ -104,6 +116,11 @@ func _fit_source_view(view: Control, source_size: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	session.advance_time(delta)
+	if session.advance_intro(delta):
+		_dirty = true
+	if is_instance_valid(_order_view):
+		_order_view.sync_guest_alpha()
+		_order_view.sync_order_reminder()
 	receiver.enabled = session.can_interact() and not _popup_open()
 	_refresh_timers()
 	if _dirty and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
@@ -114,6 +131,25 @@ func _process(delta: float) -> void:
 
 func _popup_open() -> bool:
 	return (is_instance_valid(_popup) and _popup.visible) or (is_instance_valid(_order_view) and _order_view.overlay_open())
+
+
+func _advance_guest_line() -> void:
+	if session.guest_intro_stage != "speaking" or _popup_open():
+		return
+	session.advance_guest_line()
+	preparation_highlight = -1
+	receiver.invalidate()
+	_key_holds.clear()
+	_dirty = true
+
+
+func _confirm_guest_order() -> void:
+	if session.guest_intro_stage != "await_confirm" or _popup_open():
+		return
+	session.confirm_guest_order()
+	receiver.invalidate()
+	_key_holds.clear()
+	_dirty = true
 
 
 func _receive_gesture(number: int) -> void:
@@ -127,7 +163,7 @@ func _perform_action(number: int) -> void:
 
 
 func _view_signature() -> String:
-	var snapshot := {"station": session.station, "paused": session.paused, "summary": session.summary_visible, "rating": session.rating, "can_return": session.can_return(), "rating_stage": _rating_stage(), "message": session.message, "selected": session.manager.selected_order_id, "language": language, "camera": receiver.status, "orders": [], "food": session.food.duplicate(true)}
+	var snapshot := {"station": session.station, "paused": session.paused, "summary": session.summary_visible, "rating": session.rating, "can_return": session.can_return(), "rating_stage": _rating_stage(), "message": session.message, "selected": session.manager.selected_order_id, "language": language, "camera": receiver.status, "intro": session.guest_intro_stage, "intro_line": session.guest_intro_line, "orders": [], "food": session.food.duplicate(true)}
 	for order in session.manager.get_visible_orders():
 		snapshot.orders.append([order.order_id, order.status])
 	for entry in snapshot.food.values():
@@ -171,7 +207,7 @@ func _refresh_timers() -> void:
 
 
 func _on_focus_lost() -> void:
-	session.set_paused(true)
+	# No session.set_paused(true): switching stations / windows keeps the shift running.
 	receiver.invalidate()
 	_key_holds.clear()
 
@@ -293,13 +329,13 @@ func _refresh() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(shade)
 	_panel(_canvas, Rect2(16, 12, 1408, 88), "navigation_selected_frame")
-	_label(_canvas, "Magic Kitchen", Rect2(36, 26, 245, 36), 29, PAPER)
+	_label(_canvas, _t("Magic Kitchen", "神奇厨房"), Rect2(36, 26, 245, 36), 29, PAPER)
 	_label(_canvas, _t("PEKING DUCK ROLLS", "北京烤鸭卷"), Rect2(38, 64, 240, 22), 15, PAPER)
 	var names := [["order", "Orders", "点单台"], ["roast", "Roast", "烤炉台"], ["prepare", "Prepare", "料理台"]]
 	for i in range(names.size()):
 		var entry: Array = names[i]
 		_button(_canvas, _t(entry[1], entry[2]), Rect2(300 + i * 174, 27, 160, 54), func(): _navigate(entry[0]), not session.can_interact(), session.station == entry[0])
-	_button(_canvas, "EN / 中文", Rect2(838, 27, 140, 54), func(): language = "zh" if language == "en" else "en"; _dirty = true)
+	_button(_canvas, "EN / 中文", Rect2(838, 27, 140, 54), _toggle_language)
 	_button(_canvas, _t("Resume", "继续") if session.paused else _t("Pause", "暂停"), Rect2(990, 27, 130, 54), _pause)
 	_button(_canvas, _t("Restart", "重开"), Rect2(1132, 27, 130, 54), _confirm_restart)
 	_label(_canvas, "%d / %d" % [session.results.size(), int(session.rules.shift_orders)], Rect2(1280, 30, 112, 48), 25, PAPER)
@@ -394,7 +430,7 @@ func _build_station() -> void:
 				var oven_text := _t("Empty oven", "空炉位")
 				if i < in_oven.size():
 					var duck: Dictionary = session.food[in_oven[i]]
-					oven_text = "%s · %.1fs\n%s" % [in_oven[i], float(duck.roast_seconds), session.roast_quality(duck.roast_seconds).to_upper()]
+					oven_text = "%s · %.1fs\n%s" % [in_oven[i], float(duck.roast_seconds), _roast_quality(session.roast_quality(duck.roast_seconds))]
 				var oven_clock := _label(_canvas, oven_text, Rect2(x + 26, 316, 385, 100), 27, PAPER)
 				var heat := ProgressBar.new()
 				heat.position = Vector2(x + 24, 426)
@@ -413,7 +449,7 @@ func _build_station() -> void:
 					_oven_clocks[in_oven[i]] = oven_clock
 					_oven_bars[in_oven[i]] = heat
 			_label(_canvas, _t("Raw <12s  |  Cooked 12–<18s  |  Burnt ≥18s", "未熟 <12 秒  |  适熟 12–<18 秒  |  烤焦 ≥18 秒"), Rect2(424, 478, 920, 40), 23)
-			_label(_canvas, _t("Selected ticket: ", "当前订单：") + str(entry.get("stage", "waiting")).replace("_", " "), Rect2(424, 538, 900, 40), 24)
+			_label(_canvas, _t("Selected ticket: ", "当前订单：") + _stage(str(entry.get("stage", "waiting"))), Rect2(424, 538, 900, 40), 24)
 			_button(_canvas, _t("Go to Prepare", "进入料理台"), Rect2(1004, 582, 355, 49), func(): _navigate("prepare"), not session.can_interact())
 		"prepare":
 			_label(_canvas, _t("Build this guest's wrap", "制作这位顾客的烤鸭卷"), Rect2(424, 237, 920, 48), 30)
@@ -427,7 +463,7 @@ func _build_station() -> void:
 					_picture(card, _textures[ingredient], Rect2(22, 10, 136, 112))
 					_label(card, "%d · %s" % [i + 1, session.manager.catalog.ingredients[ingredient][language]], Rect2(8, 120, 164, 54), 15)
 			_label(_canvas, _recipe_progress_text(), Rect2(424, 510, 940, 35), 20)
-			_label(_canvas, _t("Stage: ", "状态：") + str(entry.get("stage", "waiting")).replace("_", " "), Rect2(424, 555, 500, 36), 22)
+			_label(_canvas, _t("Stage: ", "状态：") + _stage(str(entry.get("stage", "waiting"))), Rect2(424, 555, 500, 36), 22)
 			_button(_canvas, _t("Complete order", "完成订单"), Rect2(1004, 578, 355, 54), session.serve_current, not session.can_interact() or entry.get("stage") != "ready", true)
 
 
@@ -665,13 +701,14 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: C
 	label.text = text
 	label.position = rect.position
 	label.size = rect.size
-	label.add_theme_font_override("font", ThemeDB.fallback_font if text == "Magic Kitchen" else _font)
+	var brand := text == "Magic Kitchen" or text == "神奇厨房"
+	label.add_theme_font_override("font", ThemeDB.fallback_font if brand else _font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.clip_text = text != "Magic Kitchen"
-	if text == "Magic Kitchen":
+	label.clip_text = not brand
+	if brand:
 		label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)
@@ -690,9 +727,30 @@ func _picture(parent: Control, texture: Texture2D, rect: Rect2, preserve: bool =
 	parent.add_child(picture)
 
 
+func _toggle_language() -> void:
+	language = "zh" if language == "en" else "en"
+	receiver.set_language(language)
+	session.set_language(language)
+	_dirty = true
+
+
 func _status(status: String) -> String:
 	var names := {"pending": ["Awaiting acceptance", "待接单"], "accepted": ["Accepted", "已接单"], "roasting": ["Roasting / slicing", "烘烤与片鸭"], "preparing": ["Preparing", "料理中"], "ready_to_serve": ["Ready to serve", "待交付"]}
 	return names.get(status, [status, status])[1 if language == "zh" else 0]
+
+
+func _stage(stage: String) -> String:
+	var names := {
+		"waiting": ["waiting", "等待中"], "roasting": ["roasting", "烘烤中"],
+		"slicing": ["slicing", "片鸭中"], "wrapping": ["wrapping", "卷制中"],
+		"ready": ["ready", "可交付"],
+	}
+	return names.get(stage, [stage, stage])[1 if language == "zh" else 0]
+
+
+func _roast_quality(quality: String) -> String:
+	var names := {"raw": ["RAW", "未熟"], "cooked": ["COOKED", "适熟"], "burnt": ["BURNT", "烤焦"]}
+	return names.get(quality, [quality, quality])[1 if language == "zh" else 0]
 
 
 func _t(en: String, zh: String) -> String:

@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://dca1pvpxjrunl" path="res://assets/ui/serve_station/coins_low.png" id="11_7rlkf"]
 [ext_resource type="Texture2D" uid="uid://cxang3djcsy7v" path="res://assets/ui/serve_station/goback_button.png" id="16_h1bxy"]
 [ext_resource type="Texture2D" uid="uid://ctunlq7v7tt6g" path="res://assets/ui/Cooking_station new/IconButton-Stop.png" id="17_xueh4"]
+[ext_resource type="Texture2D" uid="uid://d2sprejw6nvc4" path="res://assets/ui/Cooking_station new/BrandPlaquePeaking Duck Rolls.png" id="18_7rlkf"]
 
 [sub_resource type="SystemFont" id="SystemFont_7rlkf"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
@@ -196,3 +197,13 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_0n250")
 icon = ExtResource("17_xueh4")
 clip_text = true
 expand_icon = true
+
+[node name="Brand" type="TextureRect" parent="." unique_id=1164092094]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -34.0
+offset_right = 306.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("18_7rlkf")
+expand_mode = 1
