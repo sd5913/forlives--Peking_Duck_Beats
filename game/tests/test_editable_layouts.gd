@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var game := Game.instantiate()
+	game.rhythm_cooking_enabled = false # This suite validates the saved legacy source layouts.
 	root.add_child(game)
 	game.set_process(false)
 	game.receiver.set_process(false)

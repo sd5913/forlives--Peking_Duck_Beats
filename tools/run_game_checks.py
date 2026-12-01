@@ -25,6 +25,7 @@ SCRIPTS = [
     'tests/test_main_header.gd',
     'tests/test_main_title_flow.gd',
     'tests/test_rhythm_integration.gd',
+    'tests/test_roast_rhythm.gd',
 ]
 
 

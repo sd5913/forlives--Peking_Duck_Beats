@@ -10,12 +10,16 @@ var suspended := true
 var playback_enabled := DisplayServer.get_name() != "headless"
 var cues: Dictionary = {}
 var last_revision := 0
+var tracks: Dictionary = {}
 
 
 func initialize(game: Control) -> void:
 	host = game
 	player.stream = load("res://assets/rhythm/beat_groove_v4.ogg").duplicate()
 	player.stream.loop = true
+	tracks.prepare = player.stream
+	tracks.roast = load("res://assets/roast_rhythm/roasting_round.ogg").duplicate()
+	tracks.roast.loop = true
 	player.volume_db = -10
 	add_child(player)
 	for cue in ["success", "error", "roll"]:
@@ -29,25 +33,25 @@ func initialize(game: Control) -> void:
 func tick(delta: float) -> void:
 	var session = host.session
 	for sound in cues.values():
-		sound.stream_paused = session.paused or host.audio.muted or host._popup_open() or session.station != "prepare"
+		sound.stream_paused = session.paused or host.audio.muted or host._popup_open() or session.station not in ["roast", "prepare"]
 	if current_round != null and current_round.revision != last_revision:
 		last_revision = current_round.revision
 		var result: String = current_round.judgment
-		if playback_enabled and not host.audio.muted and session.station == "prepare" and not session.paused:
-			if result in ["Perfect!", "Good!"]:
+		if playback_enabled and not host.audio.muted and session.station in ["roast", "prepare"] and not session.paused:
+			if result.begins_with("Perfect") or result.begins_with("Good"):
 				cues.success.play()
-			elif result == "Wrap complete!":
+			elif result == "Wrap complete!" or result.begins_with("Plate ready"):
 				cues.roll.play()
 			elif result != "Good skip":
 				cues.error.play()
-	var active: bool = session.rhythm_enabled and session.station == "prepare" and session.can_interact() and not host._popup_open() and session.current_food().get("stage") == "preparing"
-	var round = session.rhythm_round() if active else null
-	active = active and round.started and not round.completed
+	var round = session.active_rhythm_round()
+	var active: bool = round != null and not host._popup_open() and round.started and not round.completed
 	if not active:
 		player.stream_paused = true
 		suspended = true
 		return
 	if round != current_round:
+		player.stream = tracks[session.station]
 		current_round = round
 		last_revision = round.revision
 		loops = 0

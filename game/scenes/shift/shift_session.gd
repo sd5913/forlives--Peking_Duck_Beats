@@ -7,6 +7,9 @@ const Manager = preload("res://scenes/orders/order_manager.gd")
 const RULES_PATH := "res://data/shift_rules.json"
 const GUEST_LIBRARY_PATH := "res://data/guest_library.json"
 const RhythmRound = preload("res://scenes/rhythm/rhythm_round.gd")
+const RoastRound = preload("res://scenes/rhythm/roast_round.gd")
+var roast_rhythm_enabled := false
+var roast_rounds: Dictionary = {}
 var rhythm_enabled := false
 var rhythm_rounds: Dictionary = {}
 ## English templates mapped to their Chinese counterparts. Templates keep %s
@@ -107,6 +110,7 @@ func _ready() -> void:
 
 
 func restart() -> void:
+	roast_rounds.clear()
 	rhythm_rounds.clear()
 	food.clear()
 	results.clear()
@@ -331,6 +335,8 @@ func advance_time(delta: float) -> void:
 		manager.advance_time(step)
 		for id in food.keys():
 			var entry: Dictionary = food[id]
+			if roast_rhythm_enabled and roast_rounds.has(id) and not roast_rounds[id].completed:
+				continue # The audio clock owns roast/cut progress in rhythm mode.
 			if entry.stage == "roasting":
 				entry.roast_seconds += step
 			elif entry.stage in ["slicing", "wrapping"]:
@@ -412,9 +418,62 @@ func action_available(number: int) -> bool:
 
 
 func perform_action(number: int) -> bool:
+	if roast_rhythm_enabled and station == "roast":
+		return roast_strike(number)
 	if rhythm_enabled and station == "prepare":
 		return rhythm_strike(number)
 	return _apply_action(number)
+
+
+func roast_round():
+	var id: String = manager.selected_order_id
+	if not roast_rounds.has(id):
+		roast_rounds[id] = RoastRound.new()
+	return roast_rounds[id]
+
+
+func start_roast_rhythm() -> bool:
+	if not roast_rhythm_enabled or not can_interact() or station != "roast" or current_food().get("stage") != "waiting" or oven_count() >= int(rules.oven_slots):
+		return false
+	var id: String = manager.selected_order_id
+	if not manager.transition_order(id, "roasting"):
+		return false
+	var round = roast_round()
+	round.started = true
+	food[id].stage = "roasting"
+	_notify("Watch the aura: 1 turns this duck; 1 again takes it out on the next cue.")
+	return true
+
+
+func active_rhythm_round():
+	if not can_interact():
+		return null
+	if roast_rhythm_enabled and station == "roast" and current_food().get("stage") in ["roasting", "slicing"]:
+		return roast_round()
+	if rhythm_enabled and station == "prepare" and current_food().get("stage") == "preparing":
+		return rhythm_round()
+	return null
+
+
+func roast_strike(number: int) -> bool:
+	if not roast_rhythm_enabled or not can_interact() or station != "roast" or current_food().get("stage") not in ["roasting", "slicing"]:
+		return false
+	var round = roast_round()
+	if not round.strike(number):
+		return false
+	var id: String = manager.selected_order_id
+	food[id].roast_seconds = round.time
+	if round.stage == "slice":
+		food[id].stage = "slicing"
+		food[id].quality = "burnt" if round.burnt else "cooked"
+	if round.completed:
+		if not manager.transition_order(id, "preparing"):
+			return false
+		food[id].stage = "preparing"
+		food[id].roast_rhythm_score = round.score()
+		station = "prepare"
+	changed.emit()
+	return true
 
 
 func rhythm_round():
@@ -444,6 +503,11 @@ func start_rhythm() -> bool:
 
 
 func advance_rhythm(delta: float) -> void:
+	if roast_rhythm_enabled and station == "roast":
+		var round = active_rhythm_round()
+		if round != null:
+			round.advance(delta)
+		return
 	if rhythm_enabled and can_interact() and station == "prepare" and current_food().get("stage") == "preparing":
 		rhythm_round().advance(delta)
 
@@ -530,6 +594,10 @@ func serve_current() -> bool:
 		prep_score = mini(prep_score, int(food[id].rhythm_score))
 	var wait_score := clampf(float(order.remaining_seconds) / float(rules.patience_seconds) * 100.0, 0, 100)
 	var roast_score := int(rules.roast_scores[food[id].quality])
+	if roast_rhythm_enabled:
+		if not food[id].has("roast_rhythm_score"):
+			return _reject("Finish the roast and send the sliced plate before serving.")
+		roast_score = mini(roast_score, int(food[id].roast_rhythm_score))
 	var total := roundi((wait_score + roast_score + prep_score) / 3.0)
 	var result := {"order_id": id, "customer_name": order.customer_name.duplicate(true), "order": order.duplicate(true), "ingredients": food[id].ingredients.duplicate(), "quality": food[id].quality, "wait_score": wait_score, "roast_score": roast_score, "prep_score": prep_score, "total": total, "reaction": "Happy" if total >= 90 else ("Satisfied" if total >= 70 else "Unhappy")}
 	if not manager.transition_order(id, "served"):
@@ -572,6 +640,7 @@ func summary() -> Dictionary:
 
 
 func _expire(id: String) -> void:
+	roast_rounds.erase(id)
 	rhythm_rounds.erase(id)
 	food.erase(id)
 	_notify("%s expired. Its oven slot, duck and wrap were cleared.", [id])

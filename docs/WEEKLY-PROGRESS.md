@@ -1,5 +1,15 @@
 # Weekly progress and tutor deliveries
 
+## 1 December 2026: roasting and slicing rhythm integration
+
+Pulled all three completed roasting handoff parts from Enmin Wu's branch. The shared shift now binds turn/remove cues, three timed cuts and a full plate to the actual selected ticket, then continues into ingredient rhythm and the original serving flow. Imported carving states, radial plate states, cleaver art and roasting music; shared navigation and header positions stay fixed.
+
+拉取恩敏分支补齐的三份烤制交接。共享营业将翻面／出炉提示、三次节奏切片和满盘绑定实际选中小票，随后继续配料音游与原交付流程。接入切面、扇形装盘、菜刀和烤制音乐，公共导航与页头坐标保持一致。
+
+The new full-chain suite covers five guest orders, timing grades and penalties, overcooking without deadline reset, no old slicing-timer bypass, input locks, pause/ticket/station return, two independent orders, expiry and restart. A native music run also goes through both rhythm tracks and reaches actual serving, with automatic input earning 100 roasting and 100 preparation points after pause and navigation. These checks do not establish live-camera accuracy or a new human trial. Retaining the animated roast view exposed a stale first-camera hint; that hint is now explicitly removed when the camera action is used. See [controls and verification](technical/ROAST-RHYTHM-INTEGRATION.md).
+
+新增全链路检查覆盖五位顾客、判定与惩罚、不重置烤焦时限、禁止旧切片计时绕过、输入锁、暂停／小票／换站返回、双订单隔离、过期与重开。原生音乐运行也完成两段音游后进入实际交付，在中途暂停和换站后，自动输入获得烤制 100、料理 100；不作为真人相机准确率或新增玩家试玩。保持烤制动画节点后发现首次摄像头提示未撤下，已在使用摄像头动作时明确移除，详见[操作与验证](technical/ROAST-RHYTHM-INTEGRATION.md)。
+
 ## 1 December 2026: rhythm cooking integration
 
 Integrated Enmin Wu's latest rhythm components into the shared desktop game. Each round uses its actual guest's recipe, keeps the existing roasting prerequisites and feeds timing judgments into the preparation score. Camera input remains confined to gesture work areas. The fixed English header, guest identity and serving flow are retained.
