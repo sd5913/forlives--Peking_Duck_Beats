@@ -1,5 +1,15 @@
 # Credits / 致谢
 
+## Rhythm cooking handoff / 音游料理交接
+
+Enmin Wu supplied the rhythm playtest and its updated components on the [roasting-station branch](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md). The integrated worktop reuses its seven new PNGs, component scripts, 100 BPM groove and three feedback sounds. Identical existing food, gesture and font assets are referenced rather than copied. The supplied notes disclose AI assistance for scripting, synthetic music and checks. `make_groove_v4.py` and `make_sfx.py` are retained with the components; runtime audio is converted to Ogg Vorbis. This is a fixed-tempo chart, not automatic beat extraction from arbitrary music.
+
+恩敏通过[烤炉分支](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md)提供音游试玩及新版组件。整合料理台复用其中七张新增 PNG、组件脚本、100 BPM 节奏曲和三段反馈音效；与现有文件相同的食物、手势和字体直接引用。交付说明记录脚本、合成音乐与检查使用 AI 辅助，`make_groove_v4.py` 与 `make_sfx.py` 随组件保留，运行音频转换为 Ogg Vorbis。本版本使用固定速度谱面，不自动提取任意音乐节拍。
+
+Codex assisted with binding the components to real guest tickets, preserving per-ticket timing, connecting pause/navigation/audio and scoring, fixing layout and animation issues, and checking the complete desktop flow. No new artwork or music was generated during this integration.
+
+Codex 协助将组件绑定实际顾客订单，保存每单节拍进度，连接暂停、导航、音频与评分，修复布局及动画问题，并检查完整桌面流程。本次整合没有生成新美术或音乐。
+
 ## Tools and AI assistance / 工具与 AI 辅助
 
 We’re building the game with [Godot](https://godotengine.org/) and GDScript. The input simulation and repository checks use Python’s standard library.

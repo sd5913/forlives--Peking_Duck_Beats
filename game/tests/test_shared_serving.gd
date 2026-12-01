@@ -9,6 +9,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	game = Game.instantiate()
+	game.rhythm_cooking_enabled = false # Legacy free-preparation regression; rhythm has its own integration suite.
 	root.add_child(game)
 	game.set_process(false)
 	game.receiver.set_process(false)
