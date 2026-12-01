@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3 uid="uid://bshmdl6joe08l"]
+[gd_scene format=3 uid="uid://bshmdl6joe08l"]
 
 [ext_resource type="Script" uid="uid://cxb8r7oba7t6l" path="res://scenes/shift/shift_game.gd" id="1"]
-
 [ext_resource type="PackedScene" path="res://scenes/shift/order_station.tscn" id="2_layout"]
 
 [node name="ShiftGame" type="Control" unique_id=700665484]
@@ -13,4 +12,5 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="EditorLayout" parent="." instance=ExtResource("2_layout")]
+[node name="EditorLayout" parent="." unique_id=1292577623 instance=ExtResource("2_layout")]
+layout_mode = 0

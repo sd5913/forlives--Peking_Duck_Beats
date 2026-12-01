@@ -1,0 +1,69 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/order_counter/source/order_counter_background_clean.png" id="1_background"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/OrderStationBrand.jpg" id="2_brand"]
+[ext_resource type="Texture2D" path="res://assets/ui/title/guest_girl.png" id="3_guest"]
+
+[node name="OrderStationLayout" type="Control"]
+custom_minimum_size = Vector2(1536, 1024)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="."]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 1536.0
+offset_bottom = 1024.0
+mouse_filter = 2
+texture = ExtResource("1_background")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Brand" type="TextureRect" parent="."]
+offset_left = 2.0
+offset_top = 0.0
+offset_right = 328.0
+offset_bottom = 114.0
+mouse_filter = 2
+texture = ExtResource("2_brand")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Guest" type="TextureRect" parent="."]
+offset_left = 780.0
+offset_top = 279.0
+offset_right = 1120.0
+offset_bottom = 744.0
+mouse_filter = 2
+texture = ExtResource("3_guest")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SpeechPanel" type="Panel" parent="."]
+offset_left = 1136.0
+offset_top = 196.0
+offset_right = 1512.0
+offset_bottom = 428.0
+mouse_filter = 2
+
+[node name="SpeechText" type="Label" parent="SpeechPanel"]
+offset_left = 26.0
+offset_top = 24.0
+offset_right = 350.0
+offset_bottom = 172.0
+mouse_filter = 2
+text = "Good afternoon. One Peking duck wrap, please."
+autowrap_mode = 3
+
+[node name="SpeechHint" type="Label" parent="SpeechPanel"]
+offset_left = 26.0
+offset_top = 182.0
+offset_right = 350.0
+offset_bottom = 210.0
+mouse_filter = 2
+text = "Click to continue"
+horizontal_alignment = 2

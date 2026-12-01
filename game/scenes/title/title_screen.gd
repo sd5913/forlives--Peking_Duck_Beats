@@ -1,0 +1,291 @@
+extends Control
+## 封面页：HeCover 铺满 -> 底部开始按钮 -> 游玩指引弹窗 ->「我知道了」进入点单台。
+
+signal start_requested
+signal guide_acknowledged
+
+const DESIGN_SIZE := Vector2(1440, 900)
+const GAME_SCENE := "res://scenes/shift/shift_game.tscn"
+## Cover with the baked title stripped, so both languages can be drawn as labels.
+const COVER_PATH := "res://assets/ui/title/HeCover_clean.png"
+const CHINESE_COVER_PATH := "res://assets/ui/title/NewCover_blank.png"
+const FALLBACK_COVER := "res://assets/ui/order_counter/source/order_counter_background.png"
+## Dark-red plaque supplied by the user, with the baked "Start Game" removed.
+const START_PLATE := "res://assets/ui/title/start_game_button.png"
+const CHINESE_START_PLATE := "res://assets/ui/title/start_game_plate_blank.png"
+## 1440x900 design canvas. The plate is 1722x396 (~4.35:1), centred on the sign
+## board where the original baked plaque sat (it replaces the tagline band).
+const START_PLATE_RECT := Rect2(200, 500, 380, 88)
+## Bilingual title on the sign board, where the original English lettering sat.
+const TITLE_RECT := Rect2(150, 232, 500, 158)
+## Serif tagline between the title and the plaque, matching the cover's lettering.
+const TAGLINE_RECT := Rect2(150, 420, 500, 52)
+const CREAM := Color("fff1d4")
+const FRAME_PAPER := "res://assets/ui/cooking_station/navigation_paper_frame.png"
+const PANEL_PARCHMENT := "res://assets/ui/cooking_station/parchment_panel.png"
+const INK := Color("542c14")
+const PAPER := Color("ffedc0")
+
+var language := "en"
+var _font := SystemFont.new()
+var _serif := SystemFont.new()
+var _canvas: Control
+var _cover_picture: TextureRect
+var _ui: Control
+var _start_button: Button
+var _guide: Control
+
+
+func _ready() -> void:
+	_font.font_names = PackedStringArray(["Arial Unicode MS", "Noto Sans CJK SC", "Microsoft YaHei", "Arial"])
+	_font.allow_system_fallback = OS.get_name() != "macOS"
+	_serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "Noto Serif CJK SC", "Microsoft YaHei", "Serif"])
+	_serif.allow_system_fallback = OS.get_name() != "macOS"
+	_canvas = Control.new()
+	_canvas.size = DESIGN_SIZE
+	add_child(_canvas)
+	resized.connect(_fit)
+	_cover_picture = _picture(_canvas, _resolve_cover(), Rect2(0, 0, DESIGN_SIZE.x, DESIGN_SIZE.y), false)
+	var shade := ColorRect.new()
+	shade.color = Color(0.06, 0.03, 0.01, 0.10)
+	shade.size = DESIGN_SIZE
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(shade)
+	_build()
+	_fit()
+
+
+func _resolve_cover() -> Texture2D:
+	var cover := CHINESE_COVER_PATH if language == "zh" else COVER_PATH
+	var path := cover if ResourceLoader.exists(cover) else FALLBACK_COVER
+	if not ResourceLoader.exists(path):
+		return null
+	return load(path) as Texture2D
+
+
+func _fit() -> void:
+	if not is_instance_valid(_canvas):
+		return
+	var factor := minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	_canvas.scale = Vector2.ONE * factor
+	_canvas.position = (size - DESIGN_SIZE * factor) / 2.0
+
+
+func _build() -> void:
+	if is_instance_valid(_ui):
+		_canvas.remove_child(_ui)
+		_ui.queue_free()
+	_ui = Control.new()
+	_ui.size = DESIGN_SIZE
+	_canvas.add_child(_ui)
+	_at_button(_ui, "EN / 中文", Rect2(1258, 26, 146, 52), _toggle_language)
+	# Title and tagline are drawn as labels so switching language updates them too.
+	if language == "zh":
+		_cover_title(_ui)
+		_tagline(_ui)
+	# Start control reuses the wood plaque cut out of the cover art, sitting exactly
+	# on top of the baked one so there is no double image. Clicking keeps the flow.
+	_start_button = _start_plate_button(_ui, START_PLATE_RECT, _on_start)
+
+
+func _on_start() -> void:
+	start_requested.emit()
+	_show_guide()
+
+
+func _show_guide() -> void:
+	if is_instance_valid(_guide):
+		_canvas.remove_child(_guide)
+		_guide.queue_free()
+	_guide = Control.new()
+	_guide.size = DESIGN_SIZE
+	_canvas.add_child(_guide)
+	var scrim := ColorRect.new()
+	scrim.color = Color(0.05, 0.02, 0.01, 0.62)
+	scrim.size = DESIGN_SIZE
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_guide.add_child(scrim)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(300, 196)
+	panel.custom_minimum_size = Vector2(840, 508)
+	panel.add_theme_stylebox_override("panel", _style(PANEL_PARCHMENT))
+	_guide.add_child(panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 34)
+	panel.add_child(margin)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	margin.add_child(box)
+	box.add_child(_text(_t("玩法指引", "How to play"), 32, INK))
+	for line in _guide_lines():
+		box.add_child(_text(line, 20, INK))
+	var ack := _text_button(_t("我知道了", "Got it"), 24, _on_guide_ack)
+	ack.custom_minimum_size = Vector2(260, 62)
+	box.add_child(ack)
+
+
+func _guide_lines() -> Array[String]:
+	if language == "zh":
+		return [
+			"01  接单：顾客走到柜台前说出诉求，点鼠标读完对话。",
+			"02  核对：左侧小票列出配料与忌口，看清再接单。",
+			"03  烤炉：放入烤鸭，12–18 秒出炉，别烤焦。",
+			"04  料理：按 1–5 加配菜，握拳（空格）卷饼。",
+			"05  交付：完成后交付；三站评分取平均。",
+			"暂停：右上角按钮或 Esc 才会暂停，切走窗口不会暂停。",
+		]
+	return [
+		"01  Orders: the guest walks up and speaks. Click to read on.",
+		"02  Check the ticket on the left: ingredients and exclusions.",
+		"03  Roast: place the duck; take it out at 12–18 s, before it burns.",
+		"04  Prepare: press 1–5 to add ingredients, fist / Space to roll.",
+		"05  Serve: deliver the wrap; the three station scores are averaged.",
+		"Pause: only the top-right button or Esc pauses. Switching windows does not pause.",
+	]
+
+
+func _on_guide_ack() -> void:
+	guide_acknowledged.emit()
+	get_tree().set_meta("mk_language", language)
+	get_tree().set_meta("mk_guest_intro", true)
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _toggle_language() -> void:
+	language = "zh" if language == "en" else "en"
+	if is_instance_valid(_cover_picture):
+		_cover_picture.texture = _resolve_cover()
+	_build()
+	# Rebuild the open guide too, otherwise its text stays in the old language.
+	if is_instance_valid(_guide):
+		_show_guide()
+
+
+func _t(zh: String, en: String) -> String:
+	return zh if language == "zh" else en
+
+
+func _text(content: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = content
+	label.add_theme_font_override("font", _font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _text_button(content: String, font_size: int, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = content
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_override("font", _font)
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_hover_color", INK)
+	button.add_theme_color_override("font_pressed_color", INK)
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, _style(FRAME_PAPER))
+	button.pressed.connect(callback)
+	return button
+
+
+func _at_button(parent: Control, content: String, rect: Rect2, callback: Callable, primary: bool = false) -> Button:
+	var button := _text_button(content, 22 if not primary else 28, callback)
+	button.position = rect.position
+	button.size = rect.size
+	parent.add_child(button)
+	return button
+
+
+## Localised sign-board title drawn where the baked English used to be.
+func _cover_title(parent: Control) -> void:
+	var label := Label.new()
+	label.text = _t("北京烤鸭卷", "Peking Duck\nRolls")
+	label.position = TITLE_RECT.position
+	label.size = TITLE_RECT.size
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", _serif)
+	label.add_theme_font_size_override("font_size", 56)
+	label.add_theme_color_override("font_color", INK)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+
+
+## Serif tagline under the title, in the same dark brown as the cover lettering.
+func _tagline(parent: Control) -> void:
+	var label := Label.new()
+	label.text = _t("烤鸭现烤，卷起即享！", "Roast the duck, wrap it up, and serve!")
+	label.position = TAGLINE_RECT.position
+	label.size = TAGLINE_RECT.size
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_override("font", _serif)
+	label.add_theme_font_size_override("font_size", 22)
+	label.add_theme_color_override("font_color", INK)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+
+
+## Transparent button whose face is the extracted Start Game plaque. Disabled
+## styleboxes keep the artwork untouched; a light hover tint gives feedback.
+func _start_plate_button(parent: Control, rect: Rect2, callback: Callable) -> Button:
+	var button := Button.new()
+	button.position = rect.position
+	button.size = rect.size
+	button.flat = true
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var plate_path := CHINESE_START_PLATE if language == "zh" else START_PLATE
+	if ResourceLoader.exists(plate_path):
+		var plate := TextureRect.new()
+		plate.texture = load(plate_path) as Texture2D
+		plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plate.stretch_mode = TextureRect.STRETCH_SCALE
+		plate.position = Vector2.ZERO
+		plate.size = rect.size
+		plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(plate)
+	# Caption is a live label, so the same wood plaque serves both languages.
+	var caption := Label.new()
+	caption.text = _t("开始营业", "Start Game")
+	caption.position = Vector2.ZERO
+	caption.size = rect.size
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.add_theme_font_override("font", _serif)
+	caption.add_theme_font_size_override("font_size", 26)
+	caption.add_theme_color_override("font_color", CREAM)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if language == "zh":
+		button.add_child(caption)
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+
+func _style(texture_path: String) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = load(texture_path) as Texture2D
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		style.set_texture_margin(side, 18)
+		style.set_content_margin(side, 10)
+	return style
+
+
+func _picture(parent: Control, texture: Texture2D, rect: Rect2, preserve: bool) -> TextureRect:
+	if texture == null:
+		return null
+	var picture := TextureRect.new()
+	picture.position = rect.position
+	picture.size = rect.size
+	picture.texture = texture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if preserve else TextureRect.STRETCH_SCALE
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(picture)
+	return picture

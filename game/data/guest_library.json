@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "note": "Reusable guest component library. Each entry is one guest; add a row plus a cutout PNG to introduce a new character at a higher difficulty. Orders are created from an enabled guest only.",
+  "guests": [
+    {
+      "id": "guest_001",
+      "slot": 1,
+      "name": {"en": "Lin", "zh": "小林"},
+      "portrait": "customer_lin",
+      "cutout": "res://assets/ui/title/guest_girl.png",
+      "recipe_id": "classic",
+      "difficulty": 1,
+      "enabled": true,
+      "lines": [
+        {"en": "Lin: Good afternoon. One Peking duck wrap, please.", "zh": "小林：下午好，来一份北京烤鸭卷。"},
+        {"en": "The classic one — duck, cucumber, scallion, hawthorn and sauce. Everything, please.", "zh": "经典款——鸭肉、黄瓜、葱丝、山楂丝和甜面酱，样样都要。"},
+        {"en": "Take your time with the roasting, please.", "zh": "烤鸭别着急，慢慢烤。"},
+        {"en": "All the trimmings, thank you! I'll wait right here.", "zh": "配菜都要，谢谢！我就在这儿等。"}
+      ]
+    },
+    {
+      "id": "guest_002",
+      "slot": 2,
+      "name": {"en": "Mr. Chen", "zh": "陈先生"},
+      "portrait": "customer_chen",
+      "cutout": "",
+      "recipe_id": "no_scallion",
+      "difficulty": 2,
+      "enabled": false,
+      "lines": [
+        {"en": "Mr. Chen: No scallion, extra cucumber, please.", "zh": "陈先生：不要葱，多放黄瓜。"}
+      ]
+    },
+    {
+      "id": "guest_003",
+      "slot": 3,
+      "name": {"en": "Mei", "zh": "阿梅"},
+      "portrait": "customer_mei",
+      "cutout": "",
+      "recipe_id": "hawthorn",
+      "difficulty": 3,
+      "enabled": false,
+      "lines": [
+        {"en": "Mei: Hawthorn with cucumber, thank you!", "zh": "阿梅：山楂配黄瓜，谢谢！"}
+      ]
+    }
+  ]
+}
