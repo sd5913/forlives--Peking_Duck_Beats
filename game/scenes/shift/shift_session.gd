@@ -156,7 +156,12 @@ func _next_guest() -> Dictionary:
 		if gid.is_empty() or arrived_guest_ids.has(gid):
 			continue
 		return guest
-	return {}
+	# Repeat an eligible known guest after the roster, keeping every ticket identifiable.
+	var eligible: Array[Dictionary] = []
+	for entry in guest_library.get("guests", []):
+		if entry is Dictionary and bool(entry.get("enabled", false)) and int(entry.get("difficulty", 1)) <= difficulty:
+			eligible.append(entry)
+	return eligible[created_count % eligible.size()] if not eligible.is_empty() else {}
 
 
 ## A ticket exists only when a real guest walks in. The guest travels with the
@@ -207,7 +212,7 @@ func begin_guest_intro(language: String = "en") -> void:
 		return
 	# Dialogue comes from the guest component bound to this ticket. Nothing is
 	# hardcoded per character: a new library entry speaks its own lines.
-	var guest := _guest_by_id(str(order.get("guest_id", "")))
+	var guest: Dictionary = order.get("guest_profile", _guest_by_id(str(order.get("guest_id", ""))))
 	var scripted: Array = guest.get("lines", []) if not guest.is_empty() else []
 	guest_intro_lines = []
 	for line in scripted:
@@ -307,6 +312,13 @@ func advance_time(delta: float) -> void:
 		rating_elapsed += delta
 		changed.emit()
 		return # Rating freezes arrivals, patience, ovens and preparation until returning.
+	if not auto_arrivals and not summary_visible and manager.get_visible_orders().is_empty() and created_count < int(rules.shift_orders):
+		difficulty = maxi(difficulty, created_count + 1)
+		if spawn_next_guest():
+			manager.select_order(manager.get_visible_orders()[0].order_id)
+			guest_intro_stage = "off"
+			begin_guest_intro(language)
+			return
 	# Bounded steps keep automatic arrivals and animation completion consistent on slow frames.
 	var remaining := delta
 	while remaining > 0.00001 and not summary_visible:
@@ -481,6 +493,12 @@ func return_to_work() -> bool:
 	rating_elapsed = 0.0
 	station = "order"
 	_check_end()
+	if not auto_arrivals and not summary_visible and manager.get_visible_orders().is_empty():
+		difficulty = maxi(difficulty, created_count + 1)
+		if spawn_next_guest():
+			manager.select_order(manager.get_visible_orders()[0].order_id)
+			guest_intro_stage = "off"
+			begin_guest_intro(language)
 	changed.emit()
 	return true
 

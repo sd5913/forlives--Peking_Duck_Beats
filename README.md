@@ -37,13 +37,17 @@ Install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-st
 
 安装 [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/)，克隆或下载[项目仓库](https://github.com/sd5913/forlives--magic_kitchen)。在 Godot 项目管理器中选择 **导入**，打开 [`game/project.godot`](game/project.godot)，再点击 **运行项目**。
 
-The project now opens the shared shift. Accept a ticket, use **Roast: 1 put in, 2 take out, 3 slice**, then **Prepare: 1 duck, 2 hawthorn, 3 scallion, 4 cucumber, 5 sauce; Space to roll**. Action cards also work with a mouse. Click **Complete order** to reveal the three station scores in sequence; the total and return button unlock after three seconds. Five served or expired orders finish the shift.
+Start from the cover and guide, read the arriving guest's request, then confirm the ticket. Use **Roast: 1 put in, 2 take out, 3 slice**, then **Prepare: 1 duck, 2 hawthorn, 3 scallion, 4 cucumber, 5 sauce; Space to roll**. Action cards also work with a mouse. Click **Complete order** to reveal the three station scores in sequence; the total and return button unlock after three seconds. Five served or expired orders finish the shift.
 
-工程现在默认打开统一营业流程。接单后，在烤炉台按 **1 放入、2 取出、3 片鸭**；料理台按 **1 鸭肉、2 山楂、3 葱、4 黄瓜、5 酱，空格卷制**。也可点击动作卡和食材卡。完成订单后依次查看三站评分，三秒后显示总分并可返回，交付或过期共五单后结束营业。
+从封面和引导进入，读完顾客诉求并确认小票。在烤炉台按 **1 放入、2 取出、3 片鸭**；料理台按 **1 鸭肉、2 山楂、3 葱、4 黄瓜、5 酱，空格卷制**。也可点击动作卡和食材卡。完成订单后依次查看三站评分，三秒后显示总分并可返回，交付或过期共五单后结束营业。
 
-Two oven slots and up to four active tickets share one clock. Switching stations keeps progress; **Esc** pauses, and leaving the window pauses until you resume. You can fix side ingredients before rolling. An imperfect wrap still earns a score, so mistakes become part of the shift rather than a dead end.
+The default demo introduces guests one at a time; after serving or expiry, the next arrives. Four character profiles carry their own ordering portrait and result expressions through the same ticket. The fifth order reuses the roster. Opt-in timed mode retains two oven slots and up to four tickets. Switching stations keeps progress; **Esc** pauses, while focus loss clears held input without pausing. You can fix side ingredients before rolling. An imperfect wrap still earns a score.
 
-两个炉位和最多四张活动订单共享时间。切换保留进度，**Esc** 暂停；失焦后手动继续。卷制前可移除误加配菜，配错的卷仍可评分交付，让一次失误成为营业中的一部分。
+默认 Demo 顺序接待顾客，交付或超时后下一位入场。四套人物资料将点单立绘与结算表情绑定在同一订单里，第五单复用已有顾客。可选定时模式保留双炉位和四张小票容量。换站保留进度，**Esc** 暂停，失焦只清除按住的输入，不自动暂停。卷制前可移除误加配菜，配错的卷仍可评分交付。
+
+The [guest integration notes](docs/technical/GUEST-INTEGRATION.md) explain the presets and checks. The [separate rhythm playtest](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md) remains experimental and does not replace the shared game.
+
+[顾客整合说明](docs/technical/GUEST-INTEGRATION.md)记录人物预设与检查。[独立节奏试玩](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md)仍是实验版，没有替换共享游戏。
 
 The team's music and sound effects now accompany the shared demo: music continues across stations, while orders, ingredients, sauce and the final score have separate cues. Oven ambience plays while roasting at that station. Pause stops the audio; press **M** to mute or restore it.
 

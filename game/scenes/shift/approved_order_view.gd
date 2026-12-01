@@ -71,7 +71,7 @@ func build() -> void:
 	_header()
 	_hanger()
 	var stage: String = session.guest_intro_stage
-	var guest_on: bool = stage in ["fading_in", "gazing", "speaking", "await_confirm", "accepted_wait", "fading_out"]
+	var guest_on: bool = stage in ["off", "fading_in", "gazing", "speaking", "await_confirm", "accepted_wait", "fading_out"]
 	# Only the guest's own ticket shows during the intro; other queued tickets wait until done.
 	var intro_ticket: bool = stage in ["accepted_wait", "fading_out"]
 	# plaque_hide_wait is already settled (guest gone, reminder retracted), so it
@@ -109,10 +109,11 @@ func build() -> void:
 func _draw_guest() -> void:
 	# The guest is a reusable component instance fed by the guest-library entry
 	# bound to this ticket — not a baked-in figure and not a hardcoded PNG.
-	var order: Dictionary = session.manager.get_order(session.guest_intro_order_id)
+	var selected: String = session.guest_intro_order_id if session.guest_intro_stage not in ["off", "done"] else session.manager.selected_order_id
+	var order: Dictionary = session.manager.get_order(selected)
 	var guest: Dictionary = {}
 	if not order.is_empty():
-		guest = session.guest_by_id(str(order.get("guest_id", "")))
+		guest = order.get("guest_profile", session.guest_by_id(str(order.get("guest_id", ""))))
 	var cutout: String = str(guest.get("cutout", GUEST_CUTOUT))
 	if cutout.is_empty() or not ResourceLoader.exists(cutout):
 		return
@@ -120,7 +121,7 @@ func _draw_guest() -> void:
 	if ResourceLoader.exists(GUEST_COMPONENT):
 		var actor = load(GUEST_COMPONENT).instantiate()
 		add_child(actor)
-		actor.configure(guest, guest_rect, session.guest_alpha)
+		actor.configure(guest, guest_rect, 1.0 if session.guest_intro_stage in ["off", "done"] else session.guest_alpha)
 		_guest_picture = actor
 	else:
 		_guest_picture = TextureRect.new()
@@ -214,7 +215,7 @@ func _header() -> void:
 		var destination: String = entry[0]
 		_button(self, _t(entry[1], entry[2]), Rect2(entry[3], 8, 248, 72), "nav_" + destination, func(): host._navigate(destination), false, destination == "order")
 	# Language switch stays visible on every station, including the order counter.
-	var lang := _button(self, "EN / 中", Rect2(1338, 14, 106, 64), "language", func(): host._toggle_language())
+	var lang := _button(self, "EN / ZH", Rect2(1338, 14, 106, 64), "language", func(): host._toggle_language())
 	lang.add_theme_font_size_override("font_size", 18)
 	var pause := _button(self, "", Rect2(1452, 14, 64, 64), "pause", host._pause, false, false, true)
 	_picture(pause, load(SOURCE + "pause.svg"), Rect2(18, 18, 28, 28))
@@ -566,3 +567,8 @@ func _time(seconds: float) -> String:
 
 func _t(en: String, zh: String) -> String:
 	return zh if host.language == "zh" else en
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_layout):
+		_layout.free()

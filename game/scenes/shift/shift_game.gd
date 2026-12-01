@@ -99,7 +99,7 @@ func _on_hand_changed(points: Array) -> void:
 
 func _add_shared_header_controls(with_station_actions: bool) -> void:
 	# Match the order counter's 1536x1024 header after its 1440x900 scaling.
-	_header_buttons["language"] = _button(_canvas, "EN / 中", Rect2(1255, 12, 100, 56), _toggle_language)
+	_header_buttons["language"] = _button(_canvas, "EN / ZH", Rect2(1255, 12, 100, 56), _toggle_language)
 	_header_buttons["language"].name = "HeaderLanguage"
 	_header_buttons["language"].add_theme_font_size_override("font_size", 18)
 	if not with_station_actions:
@@ -413,7 +413,7 @@ func _refresh() -> void:
 	for i in range(names.size()):
 		var entry: Array = names[i]
 		_button(_canvas, _t(entry[1], entry[2]), Rect2(300 + i * 174, 27, 160, 54), func(): _navigate(entry[0]), not session.can_interact(), session.station == entry[0])
-	_button(_canvas, "EN / 中文", Rect2(838, 27, 140, 54), _toggle_language)
+	_button(_canvas, "EN / ZH", Rect2(838, 27, 140, 54), _toggle_language)
 	_button(_canvas, _t("Resume", "继续") if session.paused else _t("Pause", "暂停"), Rect2(990, 27, 130, 54), _pause)
 	_button(_canvas, _t("Restart", "重开"), Rect2(1132, 27, 130, 54), _confirm_restart)
 	_label(_canvas, "%d / %d" % [session.results.size(), int(session.rules.shift_orders)], Rect2(1280, 30, 112, 48), 25, PAPER)

@@ -68,6 +68,8 @@ func _run() -> void:
 	game.session.advance_time(3.0)
 	assert(not game.session.rating.is_empty())
 	await capture("rating")
+	# This test exercises concurrent timed mode; choose it before leaving the result.
+	game.session.auto_arrivals = true
 	game.session.return_to_work()
 	# Difficulty/timed mode brings the remaining guests so the shift can close.
 	game.session.auto_arrivals = true

@@ -98,3 +98,9 @@ I reused the team-supplied serving scene, customer expressions, comment panels a
 The seven music and sound-effect files were supplied by a group member. JIN Minyi confirmed that they were made by a teammate; the individual author and production tools were not specified. I preserved the [original package and filename map](docs/design/sources/audio_1201/) and converted the MP3s to Ogg Vorbis for runtime use. Codex assisted with conversion, persistent audio routing, pause/mute behavior and regression checks; no new audio was generated.
 
 七段音乐及音效由组员提供，JIN Minyi 确认由小组成员制作，具体作者和工具未指定。我保留[原包与文件映射](docs/design/sources/audio_1201/)，并将 MP3 转为运行使用的 Ogg Vorbis。Codex 协助格式转换、持续播放、事件触发、暂停／静音与回归检查，没有新增生成音频。
+
+## Customer profile integration / 顾客资料整合
+
+I reused the three new five-state customer sets contributed by ZHANGYan-Sybil. The supplied RAR's 15 PNGs match those committed assets byte-for-byte. Codex assisted with order profiles, same-character result expressions, sequential arrivals, transparent-padding bounds and regression checks. Original art files are unchanged; no new characters or expressions were generated. Generic labels remain where final names were not supplied.
+
+我复用 ZHANGYan-Sybil 已提交的三套五态素材，收到的 RAR 内 15 张 PNG 与仓库原件完全一致。Codex 协助人物资料、同人结算、接续到店、透明留白边界与回归检查。原图未改，没有新增生成人物或表情；未定名的角色保留通用称呼。

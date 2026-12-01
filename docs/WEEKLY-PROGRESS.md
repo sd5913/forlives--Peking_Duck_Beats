@@ -276,3 +276,13 @@ I connected the seven team-supplied audio files to the shared desktop demo. One 
 All fourteen Godot suites passed on macOS / Godot 4.7.2. Headless checks verify decoding and routing without opening an audio output; a separate graphical test verifies actual player states. These checks do not establish subjective volume balance, camera accuracy or a teammate's acceptance. The scrolling-ingredient and rhythm-roasting screenshots remain discussion material, not implemented rules.
 
 macOS／Godot 4.7.2 十四组检查通过。无窗口检查验证解码和触发而不开启音频输出；另用图形模式验证实际播放状态，不作为主观音量平衡、相机准确率或组员验收。滚动配料和节奏烤制截图仍属讨论材料，没有改成现有规则。
+
+### Guest profiles and latest team handoff / 顾客资料与最新交接
+
+I pulled the new cover, guest arrival, header and character assets from main, and checked the separate non-final rhythm package on the roasting branch. The supplied 15 customer PNGs match the committed originals. I mapped four characters' ordering and result states, stored each profile on its ticket, and connected the next guest after serving or expiry. The five-order shift reuses the existing roster on its fifth order. Scores still come from actual actions.
+
+我拉取主线的新封面、顾客入场、页头与人物素材，并检查烤炉分支的独立非最终节奏包。收到的 15 张人物 PNG 与仓库原件一致。四位顾客的点单与结算状态按资料绑定，资料随订单保存，交付或超时后接续下一位；五单流程的第五单复用已有顾客，分数仍来自实际操作。
+
+All eighteen Godot suites passed on macOS / Godot 4.7.2, including five-order guest identity, expiry continuation, title flow and header tests. Ten ordering/result states were rendered for review. I fixed orphaned layout/English-caption nodes found by the checks and changed the language label to EN / ZH to avoid a missing glyph. Existing language switching remains available. Camera hardware and new human feedback are not established. The [guest notes](technical/GUEST-INTEGRATION.md) separate shared-game verification from the independent rhythm demonstration.
+
+macOS／Godot 4.7.2 十八组检查通过，覆盖五单同人、超时接续、封面与页头；十张点单／结算状态实际渲染自查。修复检查发现的布局／英文标题孤立节点，语言按钮改为 EN / ZH 避免缺字，保留原有切换。没有新增真人相机或玩家评价。[顾客说明](technical/GUEST-INTEGRATION.md)区分共享游戏检查与独立节奏演示。

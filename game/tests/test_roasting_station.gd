@@ -13,6 +13,7 @@ func _run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	game.receiver.set_process(false)
+	game.session.auto_arrivals = true
 	root.focus_exited.disconnect(game._on_focus_lost)
 	game._navigate("roast")
 	game._refresh()

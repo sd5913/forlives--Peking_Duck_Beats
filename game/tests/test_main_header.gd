@@ -1,5 +1,9 @@
 extends SceneTree
 
+class TestReceiver extends "res://scenes/shift/gesture_receiver.gd":
+	func toggle_camera() -> void:
+		_set_status("Camera disabled in automated header check")
+
 const GAME := preload("res://scenes/shift/shift_game.tscn")
 
 func _initialize() -> void:
@@ -7,6 +11,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var game := GAME.instantiate()
+	game.receiver.set_script(TestReceiver)
 	root.add_child(game)
 	current_scene = game
 	await process_frame
