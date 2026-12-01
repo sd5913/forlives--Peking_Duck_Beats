@@ -15,6 +15,8 @@ func _run() -> void:
 	game.receiver.set_process(false)
 	game.session.auto_arrivals = true
 	root.focus_exited.disconnect(game._on_focus_lost)
+	# Multi-ticket oven checks need the arrival clock; production keeps it off.
+	game.session.auto_arrivals = true
 	game._navigate("roast")
 	game._refresh()
 	assert(game._canvas.size == Vector2(1440, 900), "roasting page uses the common design size")
@@ -82,8 +84,9 @@ func _run() -> void:
 	await capture("small")
 	assert(game._canvas.get_global_rect().end.x <= root.size.x + 1)
 	assert(game._canvas.get_global_rect().end.y <= root.size.y + 1)
-	game.language = "zh"
-	await capture("zh")
+	game._toggle_language()
+	assert(game.language == "en")
+	await capture("english_again")
 	game._navigate("prepare")
 	game._refresh()
 	assert(is_instance_valid(game._preparation_view))

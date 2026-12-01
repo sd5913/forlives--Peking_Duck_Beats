@@ -78,8 +78,8 @@ func _build() -> void:
 	_ui = Control.new()
 	_ui.size = DESIGN_SIZE
 	_canvas.add_child(_ui)
-	_at_button(_ui, "EN / ZH", Rect2(1258, 26, 146, 52), _toggle_language)
-	# Title and tagline are drawn as labels so switching language updates them too.
+	# English-only cover: the baked HeCover art carries the title and tagline.
+	# No language switch is exposed anywhere in the game.
 	if language == "zh":
 		_cover_title(_ui)
 		_tagline(_ui)
@@ -147,17 +147,17 @@ func _guide_lines() -> Array[String]:
 
 func _on_guide_ack() -> void:
 	guide_acknowledged.emit()
-	get_tree().set_meta("mk_language", language)
+	# English-only build: no language meta is handed to the game.
 	get_tree().set_meta("mk_guest_intro", true)
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
+## Kept as a no-op so external callers stay valid; the build is English-only.
 func _toggle_language() -> void:
-	language = "zh" if language == "en" else "en"
+	language = "en"
 	if is_instance_valid(_cover_picture):
 		_cover_picture.texture = _resolve_cover()
 	_build()
-	# Rebuild the open guide too, otherwise its text stays in the old language.
 	if is_instance_valid(_guide):
 		_show_guide()
 

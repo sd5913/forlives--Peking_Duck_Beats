@@ -48,8 +48,8 @@ func _run() -> void:
 	title._on_guide_ack()
 	if not self.has_meta("mk_guest_intro"):
 		fail("guest intro flag missing")
-	if not self.has_meta("mk_language") or str(self.get_meta("mk_language")) != "en":
-		fail("cover language was not handed to the game")
+	if self.has_meta("mk_language"):
+		fail("English-only build must not hand any language meta to the game")
 	await process_frame
 	await process_frame
 

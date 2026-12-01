@@ -214,9 +214,7 @@ func _header() -> void:
 	for entry in [["order", "Order Station", "点单区", 362], ["roast", "Roasting Station", "烘烤区", 634], ["prepare", "Cooking Station", "料理台", 910]]:
 		var destination: String = entry[0]
 		_button(self, _t(entry[1], entry[2]), Rect2(entry[3], 8, 248, 72), "nav_" + destination, func(): host._navigate(destination), false, destination == "order")
-	# Language switch stays visible on every station, including the order counter.
-	var lang := _button(self, "EN / ZH", Rect2(1338, 14, 106, 64), "language", func(): host._toggle_language())
-	lang.add_theme_font_size_override("font_size", 18)
+	# English-only build: no language switch on the order counter.
 	var pause := _button(self, "", Rect2(1452, 14, 64, 64), "pause", host._pause, false, false, true)
 	_picture(pause, load(SOURCE + "pause.svg"), Rect2(18, 18, 28, 28))
 	pause.tooltip_text = _t("Pause (Esc)", "暂停（Esc）")

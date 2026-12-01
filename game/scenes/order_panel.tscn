@@ -1,27 +1,29 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://uu1trvyn25um"]
 
-[ext_resource type="Script" path="res://scenes/order_panel.gd" id="1_panel"]
+[ext_resource type="Script" uid="uid://dubpsd82brxji" path="res://scenes/order_panel.gd" id="1_panel"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_orders"]
 bg_color = Color(0.22, 0.28, 0.29, 1)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
-corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
-[node name="OrderPanel" type="Panel"]
+[node name="OrderPanel" type="Panel" unique_id=63336264]
 offset_right = 266.0
 offset_bottom = 104.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_orders")
 script = ExtResource("1_panel")
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=27623616]
+layout_mode = 0
 offset_left = 20.0
 offset_top = 20.0
 theme_override_font_sizes/font_size = 25
 text = "Orders"
 
-[node name="OpenOrders" type="Button" parent="."]
+[node name="OpenOrders" type="Button" parent="." unique_id=1302056343]
+layout_mode = 0
 offset_left = 20.0
 offset_top = 57.0
 offset_right = 246.0

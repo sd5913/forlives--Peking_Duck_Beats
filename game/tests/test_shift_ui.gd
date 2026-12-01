@@ -77,8 +77,9 @@ func _run() -> void:
 	assert(game.session.summary_visible)
 	await capture("summary")
 	game.session.restart()
-	game.language = "zh"
-	await capture("order_zh")
+	game._toggle_language()
+	assert(game.language == "en")
+	await capture("order_english_again")
 	root.size = Vector2i(960, 540)
 	game._fit()
 	await capture("order_small")

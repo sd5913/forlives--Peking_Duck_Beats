@@ -11,6 +11,11 @@ const ShiftAudio = preload("res://scenes/shift/shift_audio.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const HandPreview = preload("res://scenes/shift/hand_preview.gd")
 const DESIGN_SIZE := Vector2(1440, 900)
+## The roasting station's pause control is the shared reference: a transparent
+## hit area placed over the wooden pause plaque baked into the common top bar.
+## Every station reuses this one so the icon, size and position always match.
+const PAUSE_SOURCE_RECT := Rect2(1452, 14, 64, 64)
+const SOURCE_VIEW_SIZE := Vector2(1536, 1024)
 @export_enum("order", "roast", "prepare") var preview_station := "order"
 const INK := Color("542c14")
 const PAPER := Color("ffedc0")
@@ -40,6 +45,9 @@ var _last_signature := ""
 var _roast_camera_hint_seen := false
 var _roast_camera_hint_visible := false
 var _header_buttons: Dictionary = {}
+var _pause_overlay: Control
+var _pause_button: Button
+var _serif_font: Font
 var _hand_preview: Control
 var _rail_clocks: Dictionary = {}
 var _oven_clocks: Dictionary = {}
@@ -71,10 +79,8 @@ func _ready() -> void:
 	audio.name = "ShiftAudio"
 	add_child(audio)
 	audio.initialize(self)
-	# Language chosen on the cover carries through to every station.
-	if get_tree().has_meta("mk_language"):
-		language = str(get_tree().get_meta("mk_language"))
-		get_tree().remove_meta("mk_language")
+	# English-only build; no language meta is read or applied.
+	language = "en"
 	receiver.set_language(language)
 	session.set_language(language)
 	# Only the title-screen entry starts the guest arrival performance.
@@ -98,27 +104,23 @@ func _on_hand_changed(points: Array) -> void:
 
 
 func _add_shared_header_controls(with_station_actions: bool) -> void:
-	# Match the order counter's 1536x1024 header after its 1440x900 scaling.
-	_header_buttons["language"] = _button(_canvas, "EN / ZH", Rect2(1255, 12, 100, 56), _toggle_language)
-	_header_buttons["language"].name = "HeaderLanguage"
-	_header_buttons["language"].add_theme_font_size_override("font_size", 18)
+	# English-only build: no language switch in the shared header.
 	if not with_station_actions:
 		return
 	var camera_label := _t("Restart Camera", "重启摄像头") if receiver.camera_pid > 0 else _t("Start Camera", "开启摄像头")
-	_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1103, 12, 144, 29), _on_header_camera)
+	# Two actions side by side, centred in the 88px header band. Camera gets the
+	# wider slot: "Restart Camera" is the longest caption and must fit fully.
+	# Nudged right so the pair clears the last nav tab (~1085 in canvas space).
+	# Kept 4px short of the shared pause plaque at ~1361 so hot areas never overlap.
+	var action_y := 25.0
+	_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1092, action_y, 140, 38), _on_header_camera)
 	_header_buttons["camera"].name = "HeaderStartCamera"
-	_header_buttons["camera"].add_theme_font_size_override("font_size", 15)
-	_header_buttons["tickets"] = _button(_canvas, _t("All Tickets", "全部订单"), Rect2(1103, 47, 144, 29), _show_orders, not session.can_interact())
+	_header_buttons["camera"].add_theme_font_override("font", _serif_font)
+	_header_buttons["camera"].add_theme_font_size_override("font_size", 16)
+	_header_buttons["tickets"] = _button(_canvas, _t("All Tickets", "全部订单"), Rect2(1240, action_y, 120, 38), _show_orders, not session.can_interact())
 	_header_buttons["tickets"].name = "HeaderAllTickets"
-	_header_buttons["tickets"].add_theme_font_size_override("font_size", 15)
-	for key in ["camera", "tickets"]:
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			var compact_style := _style("navigation_paper_frame")
-			compact_style.texture_margin_top = 10
-			compact_style.texture_margin_bottom = 10
-			compact_style.content_margin_top = 2
-			compact_style.content_margin_bottom = 2
-			_header_buttons[key].add_theme_stylebox_override(state, compact_style)
+	_header_buttons["tickets"].add_theme_font_override("font", _serif_font)
+	_header_buttons["tickets"].add_theme_font_size_override("font_size", 16)
 	if session.station == "roast" and _roast_camera_hint_visible:
 		_header_buttons["camera"].modulate = Color(1.20, 1.15, 0.72)
 		var hint_panel := Panel.new()
@@ -146,6 +148,7 @@ func _on_header_camera() -> void:
 
 
 func _load_art() -> void:
+	_serif_font = load("res://assets/fonts/bree_serif_regular.ttf") as Font
 	for key in ["kitchen_background", "navigation_paper_frame", "navigation_selected_frame", "parchment_panel", "order_main_frame", "order_mini_frame"]:
 		_textures[key] = load("res://assets/ui/cooking_station/%s.png" % key)
 	for key in FOOD_FILES:
@@ -173,6 +176,53 @@ func _fit_source_view(view: Control, source_size: Vector2) -> void:
 	view.scale = Vector2(DESIGN_SIZE.x / source_size.x, DESIGN_SIZE.y / source_size.y)
 
 
+func _source_rect_to_canvas(rect: Rect2) -> Rect2:
+	var sx := DESIGN_SIZE.x / SOURCE_VIEW_SIZE.x
+	var sy := DESIGN_SIZE.y / SOURCE_VIEW_SIZE.y
+	return Rect2(rect.position.x * sx, rect.position.y * sy, rect.size.x * sx, rect.size.y * sy)
+
+
+## One pause control for all four stations. The roasting station's original
+## button is a transparent hit area sitting on the wooden plaque baked into the
+## shared top-bar artwork; every station now reuses exactly this component.
+func _add_shared_pause_button() -> void:
+	var rect := _source_rect_to_canvas(PAUSE_SOURCE_RECT)
+	var node := Button.new()
+	node.name = "SharedPauseButton"
+	node.position = rect.position
+	node.size = rect.size
+	node.tooltip_text = _t("Pause / resume (Esc)", "暂停／继续（Esc）")
+	node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(1, 0.87, 0.5, 0.12) if state == "hover" else Color(0, 0, 0, 0)
+		if state == "focus":
+			style.set_border_width_all(2)
+			style.border_color = Color("b77a31")
+		node.add_theme_stylebox_override(state, style)
+	node.pressed.connect(_pause)
+	_canvas.add_child(node)
+	# Draw the very same wooden plaque used by the roasting header so all four
+	# stations show an identical, visible pause icon (not just a hit area).
+	var plaque := TextureRect.new()
+	plaque.name = "PausePlaque"
+	plaque.texture = load("res://assets/ui/cooking_station/pause_plaque.png") as Texture2D
+	plaque.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	plaque.stretch_mode = TextureRect.STRETCH_SCALE
+	plaque.position = Vector2.ZERO
+	plaque.size = rect.size
+	plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.add_child(plaque)
+	_pause_button = node
+
+
+func _hide_own_pause(node) -> void:
+	if node is Control:
+		var control := node as Control
+		control.visible = false
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
 func _process(delta: float) -> void:
 	session.advance_time(delta)
 	if session.advance_intro(delta):
@@ -186,6 +236,7 @@ func _process(delta: float) -> void:
 		if _view_signature() != _last_signature:
 			_refresh()
 		_dirty = false
+	sync_pause_overlay()
 
 
 func _popup_open() -> bool:
@@ -295,6 +346,42 @@ func _pause() -> void:
 	session.set_paused(not session.paused)
 	receiver.invalidate()
 	_key_holds.clear()
+	sync_pause_overlay()
+
+
+## Shared pause window for every station. The order view has its own overlay,
+## so skip it there; roast / prepare / serve get this one on top of the canvas.
+func sync_pause_overlay() -> void:
+	var wanted: bool = session.paused and session.station != "order" and session.rating.is_empty() and not session.summary_visible
+	if not wanted:
+		if is_instance_valid(_pause_overlay):
+			if _pause_overlay.get_parent() == _canvas:
+				_canvas.remove_child(_pause_overlay)
+			_pause_overlay.queue_free()
+			_pause_overlay = null
+		return
+	if is_instance_valid(_pause_overlay) and _pause_overlay.get_parent() == _canvas:
+		return
+	_pause_overlay = Control.new()
+	_pause_overlay.name = "SharedPauseOverlay"
+	_pause_overlay.size = DESIGN_SIZE
+	_pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_canvas.add_child(_pause_overlay)
+	var scrim := ColorRect.new()
+	scrim.color = Color(0, 0, 0, 0.48)
+	scrim.size = DESIGN_SIZE
+	_pause_overlay.add_child(scrim)
+	var panel := Control.new()
+	panel.position = Vector2((DESIGN_SIZE.x - 660) / 2.0, (DESIGN_SIZE.y - 460) / 2.0)
+	panel.size = Vector2(660, 460)
+	_pause_overlay.add_child(panel)
+	_panel(panel, Rect2(Vector2.ZERO, panel.size), "parchment_panel")
+	var heading := _label(panel, _t("Kitchen paused", "小店已暂停"), Rect2(60, 52, 540, 64), 36)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var body := _label(panel, _t("Orders and timers are paused.", "订单和计时均已暂停。"), Rect2(60, 132, 540, 40), 20)
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_button(panel, _t("Resume", "继续"), Rect2(206, 192, 248, 72), _pause)
+	_button(panel, _t("Back to start", "重新开始"), Rect2(206, 292, 248, 72), _confirm_restart)
 
 
 func _input(event: InputEvent) -> void:
@@ -349,6 +436,7 @@ func _refresh() -> void:
 	_ticket_clock = null
 	_header_buttons.clear()
 	_hand_preview = null
+	_pause_button = null
 	for child in _canvas.get_children():
 		_canvas.remove_child(child)
 		child.queue_free()
@@ -364,7 +452,9 @@ func _refresh() -> void:
 		_canvas.add_child(_serving_view)
 		_serving_view.initialize(self)
 		_fit_source_view(_serving_view, Vector2(1536, 1024))
+		_hide_own_pause(_serving_view.get_node_or_null("Pause"))
 		_add_shared_header_controls(false)
+		_add_shared_pause_button()
 		_fit()
 		return
 	if session.station == "roast" and session.rating.is_empty() and not session.summary_visible:
@@ -372,7 +462,9 @@ func _refresh() -> void:
 		_canvas.add_child(_roasting_view)
 		_roasting_view.initialize(self)
 		_fit_source_view(_roasting_view, Vector2(1536, 1024))
+		_hide_own_pause(_roasting_view.buttons.get("pause"))
 		_add_shared_header_controls(true)
+		_add_shared_pause_button()
 		_fit()
 		return
 	if session.station == "order" and session.rating.is_empty() and not session.summary_visible:
@@ -380,8 +472,10 @@ func _refresh() -> void:
 		_canvas.add_child(_order_view)
 		_order_view.initialize(self)
 		_fit_source_view(_order_view, ApprovedOrderView.CANVAS_SIZE)
+		_hide_own_pause(_order_view.buttons.get("pause"))
 		if overlay_mode in ["all", "detail"] and not session.paused:
 			_order_view.show_overlay(overlay_mode)
+		_add_shared_pause_button()
 		_fit()
 		return
 	if session.station == "prepare" and session.rating.is_empty() and not session.summary_visible:
@@ -389,8 +483,7 @@ func _refresh() -> void:
 		_canvas.add_child(_preparation_view)
 		_preparation_view.initialize(self)
 		_preparation_view.view.camera_button.visible = false
-		_preparation_view.view.pause_button.position = Vector2(1361, 12)
-		_preparation_view.view.pause_button.size = Vector2(60, 56)
+		_hide_own_pause(_preparation_view.view.pause_button)
 		_hand_preview = HandPreview.new()
 		_hand_preview.name = "HandSkeletonPreview"
 		_hand_preview.position = Vector2(1095, 135)
@@ -398,6 +491,7 @@ func _refresh() -> void:
 		_hand_preview.set_landmarks(receiver.hand_landmarks)
 		_canvas.add_child(_hand_preview)
 		_add_shared_header_controls(true)
+		_add_shared_pause_button()
 		_fit()
 		return
 	_picture(_canvas, _textures.kitchen_background, Rect2(0, 0, 1440, 900), false)
@@ -413,7 +507,6 @@ func _refresh() -> void:
 	for i in range(names.size()):
 		var entry: Array = names[i]
 		_button(_canvas, _t(entry[1], entry[2]), Rect2(300 + i * 174, 27, 160, 54), func(): _navigate(entry[0]), not session.can_interact(), session.station == entry[0])
-	_button(_canvas, "EN / ZH", Rect2(838, 27, 140, 54), _toggle_language)
 	_button(_canvas, _t("Resume", "继续") if session.paused else _t("Pause", "暂停"), Rect2(990, 27, 130, 54), _pause)
 	_button(_canvas, _t("Restart", "重开"), Rect2(1132, 27, 130, 54), _confirm_restart)
 	_label(_canvas, "%d / %d" % [session.results.size(), int(session.rules.shift_orders)], Rect2(1280, 30, 112, 48), 25, PAPER)
@@ -805,8 +898,9 @@ func _picture(parent: Control, texture: Texture2D, rect: Rect2, preserve: bool =
 	parent.add_child(picture)
 
 
+## Kept as a no-op so external callers stay valid; the build is English-only.
 func _toggle_language() -> void:
-	language = "zh" if language == "en" else "en"
+	language = "en"
 	receiver.set_language(language)
 	session.set_language(language)
 	_dirty = true

@@ -155,7 +155,7 @@ func _build() -> void:
 	_button(_canvas, _t("Orders", "点单台"), Rect2(320, 18, 200, 64), "station", func(): _notice_text(_t("You are at the order station.", "你正在点单台。")), true)
 	_button(_canvas, _t("Roast", "烤炉台"), Rect2(536, 18, 200, 64), "roast_stub", func(): _open_workbench("roast"))
 	_button(_canvas, _t("Prepare", "料理台"), Rect2(752, 18, 200, 64), "prep_stub", func(): _open_workbench("prepare"))
-	_button(_canvas, _t("EN / 中文", "中文 / EN"), Rect2(968, 18, 132, 64), "language", _toggle_language)
+	# English-only build: no language switch in the standalone order station.
 	_button(_canvas, _t("Pause", "暂停"), Rect2(1116, 18, 116, 64), "pause", _toggle_pause)
 	_button(_canvas, _t("Restart", "重来"), Rect2(1248, 18, 108, 64), "restart", _confirm_reset)
 	if embedded:
@@ -315,8 +315,9 @@ func _next_guest() -> void:
 		_notice_text(_t("A guest has arrived. Read their request before accepting.", "新顾客到店。先看清要求，再确认接单。"))
 
 
+## Kept as a no-op so external callers stay valid; the build is English-only.
 func _toggle_language() -> void:
-	language = "zh" if language == "en" else "en"
+	language = "en"
 	_notice = ""
 	_build()
 	_refresh()
