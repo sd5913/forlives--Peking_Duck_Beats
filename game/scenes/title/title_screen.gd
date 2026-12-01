@@ -78,7 +78,7 @@ func _build() -> void:
 	_ui = Control.new()
 	_ui.size = DESIGN_SIZE
 	_canvas.add_child(_ui)
-	_at_button(_ui, "EN / 中文", Rect2(1258, 26, 146, 52), _toggle_language)
+	_at_button(_ui, "EN / ZH", Rect2(1258, 26, 146, 52), _toggle_language)
 	# Title and tagline are drawn as labels so switching language updates them too.
 	if language == "zh":
 		_cover_title(_ui)
@@ -263,6 +263,8 @@ func _start_plate_button(parent: Control, rect: Rect2, callback: Callable) -> Bu
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if language == "zh":
 		button.add_child(caption)
+	else:
+		caption.free()
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button

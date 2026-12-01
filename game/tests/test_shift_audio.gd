@@ -59,6 +59,8 @@ func _run() -> void:
 	assert(cues.count("score") == 1)
 	game.session.advance_time(1.0)
 	assert(cues.count("score") == 1, "final result sounds once")
+	# Arrival notification here is the opt-in timed mode, not a sequential intro.
+	game.session.auto_arrivals = true
 	game._return_to_work()
 	var arrivals: int = cues.count("arrival")
 	game.session.advance_time(20.0)

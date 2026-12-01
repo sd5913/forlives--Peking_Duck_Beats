@@ -117,6 +117,7 @@ func create_order(recipe_id: String = "", guest: Dictionary = {}) -> Dictionary:
 		"customer_name": customer["name"].duplicate(true),
 		"portrait": customer["portrait"],
 		"guest_id": str(guest.get("id", "")),
+		"guest_profile": guest.duplicate(true),
 		"guest_cutout": str(guest.get("cutout", "")),
 		"guest_name": guest_name_copy,
 		"ingredients": recipe["ingredients"].duplicate(true),

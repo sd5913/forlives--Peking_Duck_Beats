@@ -21,6 +21,9 @@ SCRIPTS = [
     'tests/test_editable_layouts.gd',
     'tests/test_shift_audio.gd',
     'tests/test_title_screen.gd',
+    'tests/test_guest_lifecycle.gd',
+    'tests/test_main_header.gd',
+    'tests/test_main_title_flow.gd',
 ]
 
 

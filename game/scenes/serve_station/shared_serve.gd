@@ -1,5 +1,6 @@
 extends "res://scenes/serve_station/serve_station.gd"
 ## Bind the contributor's serving artwork to the existing shift result and clock.
+const Guest = preload("res://scenes/actors/guest_component.gd")
 var host: Control
 var session: Node
 
@@ -30,6 +31,12 @@ func initialize(shared_host: Control) -> void:
 	$OrderTicket.texture = host._textures.order_main_frame
 	var result: Dictionary = session.rating
 	var ticket: Dictionary = result.order
+	var profile: Dictionary = ticket.get("guest_profile", {})
+	var expressions: Dictionary = profile.get("expressions", {})
+	for state in ["observe", "happy", "normal", "angry"]:
+		var path: String = str(expressions.get(state, ""))
+		if not path.is_empty() and ResourceLoader.exists(path):
+			set(state + "_texture", Guest.texture_for(profile, state))
 	var lines := "%s\n%s\n" % [result.order_id, ticket.recipe_name[host.language]]
 	for item in ticket.ingredients:
 		lines += "\n%s × %d" % [session.manager.catalog.ingredients[item.id][host.language], int(item.quantity)]

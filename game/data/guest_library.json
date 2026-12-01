@@ -5,44 +5,214 @@
     {
       "id": "guest_001",
       "slot": 1,
-      "name": {"en": "Lin", "zh": "小林"},
+      "name": {
+        "en": "Lin",
+        "zh": "小林"
+      },
       "portrait": "customer_lin",
       "cutout": "res://assets/ui/title/guest_girl.png",
       "recipe_id": "classic",
       "difficulty": 1,
       "enabled": true,
       "lines": [
-        {"en": "Lin: Good afternoon. One Peking duck wrap, please.", "zh": "小林：下午好，来一份北京烤鸭卷。"},
-        {"en": "The classic one — duck, cucumber, scallion, hawthorn and sauce. Everything, please.", "zh": "经典款——鸭肉、黄瓜、葱丝、山楂丝和甜面酱，样样都要。"},
-        {"en": "Take your time with the roasting, please.", "zh": "烤鸭别着急，慢慢烤。"},
-        {"en": "All the trimmings, thank you! I'll wait right here.", "zh": "配菜都要，谢谢！我就在这儿等。"}
-      ]
+        {
+          "en": "Lin: Good afternoon. One Peking duck wrap, please.",
+          "zh": "小林：下午好，来一份北京烤鸭卷。"
+        },
+        {
+          "en": "The classic one — duck, cucumber, scallion, hawthorn and sauce. Everything, please.",
+          "zh": "经典款——鸭肉、黄瓜、葱丝、山楂丝和甜面酱，样样都要。"
+        },
+        {
+          "en": "Take your time with the roasting, please.",
+          "zh": "烤鸭别着急，慢慢烤。"
+        },
+        {
+          "en": "All the trimmings, thank you! I'll wait right here.",
+          "zh": "配菜都要，谢谢！我就在这儿等。"
+        }
+      ],
+      "expressions": {
+        "observe": "res://assets/ui/serve_station/customer_observe.png",
+        "happy": "res://assets/ui/serve_station/customer_happy.png",
+        "normal": "res://assets/ui/serve_station/customer_normal.png",
+        "angry": "res://assets/ui/serve_station/customer_angry.png",
+        "order": "res://assets/ui/title/guest_girl.png"
+      }
     },
     {
       "id": "guest_002",
       "slot": 2,
-      "name": {"en": "Mr. Chen", "zh": "陈先生"},
+      "name": {
+        "en": "Mr. Chen",
+        "zh": "陈先生"
+      },
       "portrait": "customer_chen",
-      "cutout": "",
+      "cutout": "res://assets/ui/serve_station/customer2_oder.png",
       "recipe_id": "no_scallion",
       "difficulty": 2,
-      "enabled": false,
+      "enabled": true,
       "lines": [
-        {"en": "Mr. Chen: No scallion, extra cucumber, please.", "zh": "陈先生：不要葱，多放黄瓜。"}
-      ]
+        {
+          "en": "Cucumber and sweet bean sauce, no scallion, please.",
+          "zh": "要黄瓜和甜面酱，不要葱，谢谢。"
+        }
+      ],
+      "expressions": {
+        "observe": "res://assets/ui/serve_station/customer2_observe.png",
+        "happy": "res://assets/ui/serve_station/customer2_happy.png",
+        "normal": "res://assets/ui/serve_station/customer2_normal.png",
+        "angry": "res://assets/ui/serve_station/customer2_angry.png",
+        "order": "res://assets/ui/serve_station/customer2_oder.png"
+      },
+      "portrait_regions": {
+        "observe": [
+          70,
+          6,
+          1007,
+          1358
+        ],
+        "happy": [
+          39,
+          7,
+          1066,
+          1357
+        ],
+        "normal": [
+          50,
+          10,
+          1048,
+          1354
+        ],
+        "angry": [
+          151,
+          8,
+          806,
+          1356
+        ],
+        "order": [
+          56,
+          12,
+          1024,
+          1352
+        ]
+      }
     },
     {
       "id": "guest_003",
       "slot": 3,
-      "name": {"en": "Mei", "zh": "阿梅"},
+      "name": {
+        "en": "Guest 3",
+        "zh": "顾客三"
+      },
       "portrait": "customer_mei",
-      "cutout": "",
+      "cutout": "res://assets/ui/serve_station/customer3_oder.png",
       "recipe_id": "hawthorn",
       "difficulty": 3,
-      "enabled": false,
+      "enabled": true,
       "lines": [
-        {"en": "Mei: Hawthorn with cucumber, thank you!", "zh": "阿梅：山楂配黄瓜，谢谢！"}
-      ]
+        {
+          "en": "Hawthorn with cucumber, thank you!",
+          "zh": "山楂配黄瓜，谢谢！"
+        }
+      ],
+      "expressions": {
+        "observe": "res://assets/ui/serve_station/customer3_observe.png",
+        "happy": "res://assets/ui/serve_station/customer3_happy.png",
+        "normal": "res://assets/ui/serve_station/customer3_normal.png",
+        "angry": "res://assets/ui/serve_station/customer3_angry.png",
+        "order": "res://assets/ui/serve_station/customer3_oder.png"
+      },
+      "portrait_regions": {
+        "observe": [
+          212,
+          9,
+          910,
+          1144
+        ],
+        "happy": [
+          199,
+          3,
+          900,
+          1150
+        ],
+        "normal": [
+          247,
+          7,
+          864,
+          1146
+        ],
+        "angry": [
+          291,
+          5,
+          733,
+          1148
+        ],
+        "order": [
+          268,
+          5,
+          788,
+          1148
+        ]
+      }
+    },
+    {
+      "id": "guest_004",
+      "slot": 4,
+      "name": {
+        "en": "Guest 4",
+        "zh": "顾客四"
+      },
+      "portrait": "customer_lin",
+      "cutout": "res://assets/ui/serve_station/customer4_oder.png",
+      "expressions": {
+        "order": "res://assets/ui/serve_station/customer4_oder.png",
+        "observe": "res://assets/ui/serve_station/customer4_observe.png",
+        "happy": "res://assets/ui/serve_station/customer4_happy.png",
+        "normal": "res://assets/ui/serve_station/customer4_normal.png",
+        "angry": "res://assets/ui/serve_station/customer4_angry.png"
+      },
+      "recipe_id": "classic",
+      "difficulty": 4,
+      "enabled": true,
+      "lines": [
+        {
+          "en": "One classic duck wrap with all the fillings, please.",
+          "zh": "来一份配料齐全的经典烤鸭卷，谢谢。"
+        }
+      ],
+      "portrait_regions": {
+        "order": [
+          221,
+          3,
+          1100,
+          1149
+        ],
+        "observe": [
+          307,
+          0,
+          773,
+          1153
+        ],
+        "happy": [
+          235,
+          10,
+          1001,
+          1143
+        ],
+        "normal": [
+          268,
+          0,
+          832,
+          1152
+        ],
+        "angry": [
+          349,
+          7,
+          664,
+          1145
+        ]
+      }
     }
   ]
 }

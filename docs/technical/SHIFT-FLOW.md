@@ -1,3 +1,6 @@
+> 1 December: the cover and guest dialogue now lead into sequential service with four profiles and five orders. Focus loss clears input without pausing. See [current guest integration](GUEST-INTEGRATION.md); earlier sections retain the timed-mode setup.
+> 12 月 1 日：封面与对话进入顺序接待，四套人物对应五单；失焦只清除输入。现状见[顾客整合](GUEST-INTEGRATION.md)，下文保留早期定时模式说明。
+
 # Shared shift flow / 统一营业流程
 
 We now play one shift across ordering, roasting, preparation and serving. The [six-part team flow](../design/sources/interaction_flow_six_parts.pdf), supplied on 23 November, is the implementation reference. The original order and cooking scenes remain available for independent editing; `shift_game.tscn` is the integrated entry.
