@@ -6,6 +6,9 @@ signal feedback(message: String)
 const Manager = preload("res://scenes/orders/order_manager.gd")
 const RULES_PATH := "res://data/shift_rules.json"
 const GUEST_LIBRARY_PATH := "res://data/guest_library.json"
+const RhythmRound = preload("res://scenes/rhythm/rhythm_round.gd")
+var rhythm_enabled := false
+var rhythm_rounds: Dictionary = {}
 ## English templates mapped to their Chinese counterparts. Templates keep %s
 ## placeholders so the substituted values can be localised separately.
 const MESSAGE_ZH := {
@@ -104,6 +107,7 @@ func _ready() -> void:
 
 
 func restart() -> void:
+	rhythm_rounds.clear()
 	food.clear()
 	results.clear()
 	rating.clear()
@@ -408,6 +412,56 @@ func action_available(number: int) -> bool:
 
 
 func perform_action(number: int) -> bool:
+	if rhythm_enabled and station == "prepare":
+		return rhythm_strike(number)
+	return _apply_action(number)
+
+
+func rhythm_round():
+	var id: String = manager.selected_order_id
+	if not rhythm_rounds.has(id):
+		var numbers: Array[int] = []
+		for item in manager.get_order(id).get("ingredients", []):
+			var number: int = rules.ingredient_actions.find(item.id) + 1
+			if number > 0 and number not in numbers:
+				numbers.append(number)
+		var round = RhythmRound.new()
+		round.configure(numbers)
+		rhythm_rounds[id] = round
+	return rhythm_rounds[id]
+
+
+func start_rhythm() -> bool:
+	if not rhythm_enabled or not can_interact() or station != "prepare" or current_food().get("stage") != "preparing":
+		return false
+	var round = rhythm_round()
+	if round.started:
+		return false
+	round.started = true
+	round.judgment = "Get ready — catch needed food at HIT TARGET"
+	changed.emit()
+	return true
+
+
+func advance_rhythm(delta: float) -> void:
+	if rhythm_enabled and can_interact() and station == "prepare" and current_food().get("stage") == "preparing":
+		rhythm_round().advance(delta)
+
+
+func rhythm_strike(number: int) -> bool:
+	if not can_interact() or station != "prepare" or current_food().get("stage") != "preparing":
+		return false
+	var round = rhythm_round()
+	if not round.strike(number):
+		return false
+	if not _apply_action(number):
+		return false
+	if number == 0:
+		food[manager.selected_order_id].rhythm_score = round.score()
+	return true
+
+
+func _apply_action(number: int) -> bool:
 	if not action_available(number):
 		return _reject("Action unavailable. Check acceptance, the current station and the ticket's progress.")
 	var id := manager.selected_order_id
@@ -440,6 +494,8 @@ func perform_action(number: int) -> bool:
 
 
 func remove_ingredient(ingredient: String) -> bool:
+	if rhythm_enabled:
+		return false # Catch/skip judgments are final; UI cannot undo timing penalties.
 	var entry := current_food()
 	if not can_interact() or station != "prepare" or entry.get("stage") != "preparing" or ingredient == "duck_meat" or ingredient not in entry.ingredients:
 		return _reject("Only side ingredients can be removed, before rolling.")
@@ -468,6 +524,10 @@ func serve_current() -> bool:
 	for ingredient in rules.ingredient_actions:
 		if (ingredient in required) == (ingredient in food[id].ingredients):
 			prep_score += 20
+	if rhythm_enabled:
+		if not food[id].has("rhythm_score"):
+			return _reject("Finish the rhythm round before serving.")
+		prep_score = mini(prep_score, int(food[id].rhythm_score))
 	var wait_score := clampf(float(order.remaining_seconds) / float(rules.patience_seconds) * 100.0, 0, 100)
 	var roast_score := int(rules.roast_scores[food[id].quality])
 	var total := roundi((wait_score + roast_score + prep_score) / 3.0)
@@ -512,6 +572,7 @@ func summary() -> Dictionary:
 
 
 func _expire(id: String) -> void:
+	rhythm_rounds.erase(id)
 	food.erase(id)
 	_notify("%s expired. Its oven slot, duck and wrap were cleared.", [id])
 

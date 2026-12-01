@@ -18,7 +18,7 @@ The game moves between four stations: take an order at the counter, roast the du
 | --- | --- |
 | Order / 点单 | Read the customer’s request and accept the order / 查看顾客要求并接单 |
 | Roasting / 烤制 | Control the roast with the planned gesture input / 按设计用手势操控烤制 |
-| Preparation / 料理 | Finish the wrap with the requested ingredients / 按订单要求完成餐点 |
+| Preparation / 料理 | Catch requested ingredients on the beat and roll on cue / 按节拍接取所需配料，并在提示点卷饼 |
 | Serving / 送餐与评分 | Deliver the dish and see the result / 把餐点交给顾客，查看评分 |
 
 ## A first look / 看看小店
@@ -37,21 +37,21 @@ Install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-st
 
 安装 [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/)，克隆或下载[项目仓库](https://github.com/sd5913/forlives--magic_kitchen)。在 Godot 项目管理器中选择 **导入**，打开 [`game/project.godot`](game/project.godot)，再点击 **运行项目**。
 
-Start from the cover and guide, read the arriving guest's request, then confirm the ticket. Use **Roast: 1 put in, 2 take out, 3 slice**, then **Prepare: 1 duck, 2 hawthorn, 3 scallion, 4 cucumber, 5 sauce; Space to roll**. Action cards also work with a mouse. Click **Complete order** to reveal the three station scores in sequence; the total and return button unlock after three seconds. Five served or expired orders finish the shift.
+Start from the cover and guide, read the arriving guest's request, then confirm the ticket. Use **Roast: 1 put in, 2 take out, 3 slice**. At Cooking Station, choose **Start rhythm**. When a needed ingredient reaches the gold target, use **1 duck, 2 hawthorn, 3 scallion, 4 cucumber, 5 sauce**; let unwanted food and extra portions pass. Use **Space / fist on the ROLL cue** after collecting the ticket's ingredients. Mouse action cards work too. Click **Complete order** to reveal the three station scores; the total and return button unlock after three seconds. Five served or expired orders finish the shift.
 
-从封面和引导进入，读完顾客诉求并确认小票。在烤炉台按 **1 放入、2 取出、3 片鸭**；料理台按 **1 鸭肉、2 山楂、3 葱、4 黄瓜、5 酱，空格卷制**。也可点击动作卡和食材卡。完成订单后依次查看三站评分，三秒后显示总分并可返回，交付或过期共五单后结束营业。
+从封面和引导进入，读完顾客诉求并确认小票。烤炉台按 **1 放入、2 取出、3 片鸭**。到料理台点击 **Start rhythm**；所需配料到达金色判定圈时，按 **1 鸭肉、2 山楂、3 葱、4 黄瓜、5 酱**，不需要的配料和重复份量放过。配料齐全后，在 **ROLL 提示点按空格／握拳**卷制，也可用鼠标点击动作卡。完成订单后依次查看三站评分，三秒后显示总分并可返回，交付或过期共五单后结束营业。
 
-The default demo introduces guests one at a time; after serving or expiry, the next arrives. Four character profiles carry their own ordering portrait and result expressions through the same ticket. The fifth order reuses the roster. Opt-in timed mode retains two oven slots and up to four tickets. Switching stations keeps progress; **Esc** pauses, while focus loss clears held input without pausing. You can fix side ingredients before rolling. An imperfect wrap still earns a score.
+The default demo introduces guests one at a time; after serving or expiry, the next arrives. Four profiles carry their portraits and result expressions through the same ticket; the fifth order reuses the roster. Opt-in timed mode retains two oven slots and up to four tickets. Switching stations keeps progress. Rhythm pauses while changing work areas or inspecting tickets and resumes from the same beat; kitchen patience continues. **Esc** pauses everything; focus loss only clears held input. Missed food returns in the next cycle, while mistakes remain in the timing score. Timing now contributes to the preparation rating.
 
-默认 Demo 顺序接待顾客，交付或超时后下一位入场。四套人物资料将点单立绘与结算表情绑定在同一订单里，第五单复用已有顾客。可选定时模式保留双炉位和四张小票容量。换站保留进度，**Esc** 暂停，失焦只清除按住的输入，不自动暂停。卷制前可移除误加配菜，配错的卷仍可评分交付。
+默认 Demo 顺序接待顾客，交付或超时后下一位入场。四套人物资料将点单立绘与结算表情绑定在同一订单里，第五单复用已有顾客。可选定时模式保留双炉位和四张小票容量。换站保留进度；换工作区或查看订单时节拍冻结，返回后从原拍点继续，厨房耐心计时继续运行。**Esc** 暂停全部流程，失焦只清除按住的输入。漏接的配料下一轮仍会出现，失误保留在节奏得分中，节奏表现计入料理评分。
 
-The [guest integration notes](docs/technical/GUEST-INTEGRATION.md) explain the presets and checks. The [separate rhythm playtest](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md) remains experimental and does not replace the shared game.
+The [guest notes](docs/technical/GUEST-INTEGRATION.md) explain the presets. Enmin Wu's rhythm worktop is now part of this same demo, using each customer's real ticket, the shared navigation and the existing result flow. See the [rhythm integration notes](docs/technical/RHYTHM-INTEGRATION.md) for timing and checks; the original standalone playtest remains on its source branch.
 
-[顾客整合说明](docs/technical/GUEST-INTEGRATION.md)记录人物预设与检查。[独立节奏试玩](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md)仍是实验版，没有替换共享游戏。
+[顾客说明](docs/technical/GUEST-INTEGRATION.md)记录人物预设。恩敏的音游料理台已接入同一个 Demo，读取实际顾客小票，并沿用公共导航和结算流程；时序与检查见[音游整合说明](docs/technical/RHYTHM-INTEGRATION.md)，原独立试玩包仍保留在来源分支。
 
-The team's music and sound effects now accompany the shared demo: music continues across stations, while orders, ingredients, sauce and the final score have separate cues. Oven ambience plays while roasting at that station. Pause stops the audio; press **M** to mute or restore it.
+The team's music accompanies the shop; Cooking Station switches to the 100 BPM rhythm track during a round. Orders, ingredients, sauce, rhythm judgments and the final score have separate cues. Oven ambience plays while roasting at that station. Pause stops audio; **M** mutes it without changing rhythm timing.
 
-组员提供的音乐与音效已接入共享 Demo：背景音乐跨工作区连续播放，新订单、加料、涂酱和最终评分各有提示，烤炉台有烤制中的炉火声。暂停会暂停声音，按 **M** 可静音或恢复。
+组员提供的背景音乐贯穿小店，料理回合切换为 100 BPM 节奏曲；新订单、加料、涂酱、节拍判定和最终评分各有提示，烤炉台有烤制中的炉火声。暂停会暂停声音，按 **M** 静音或恢复，不改变节拍进度。
 
 The integrated flow has been checked on macOS with Godot 4.7.2. Windows gameplay and live-camera verification of the current integrated version remain pending. Earlier teammate feedback and two tutor showings are recorded from team recollection in the [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md); original dates and versions still need confirmation. Keyboard and mouse need no camera or API key. Optional camera setup and the trial rule values are in the [flow guide](docs/technical/SHIFT-FLOW.md); [integration handoff](docs/technical/INTEGRATION-HANDOFF.md) lists the remaining team decisions and assets.
 
@@ -60,6 +60,10 @@ The integrated flow has been checked on macOS with Godot 4.7.2. Windows gameplay
 | Shared preparation / 整合料理 | Order rating / 订单评分 |
 | --- | --- |
 | ![Integrated preparation](docs/images/shift_preparation.png) | ![Integrated rating](docs/images/shift_rating.png) |
+
+Current rhythm worktop / 当前音游料理台：
+
+![Integrated rhythm cooking](docs/images/rhythm/cooking.png)
 
 The playable counter now uses our approved green-clothed customer design. Tickets, confirmation, the order list and pause controls are interactive, with the same order carried into roasting and preparation.
 

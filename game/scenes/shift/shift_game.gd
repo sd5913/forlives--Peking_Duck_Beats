@@ -10,6 +10,10 @@ const SharedServe = preload("res://scenes/serve_station/shared_serve.gd")
 const ShiftAudio = preload("res://scenes/shift/shift_audio.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const HandPreview = preload("res://scenes/shift/hand_preview.gd")
+const SharedRhythm = preload("res://scenes/rhythm/shared_rhythm.gd")
+const RhythmClock = preload("res://scenes/rhythm/rhythm_clock.gd")
+@export var rhythm_cooking_enabled := true
+var rhythm_clock := RhythmClock.new()
 const DESIGN_SIZE := Vector2(1440, 900)
 ## The roasting station's pause control is the shared reference: a transparent
 ## hit area placed over the wooden pause plaque baked into the common top bar.
@@ -56,6 +60,7 @@ var _ticket_clock: Label
 
 
 func _ready() -> void:
+	session.rhythm_enabled = rhythm_cooking_enabled
 	# Static editor nodes are layout templates; live controls bind the shared session.
 	var editor_layout := get_node_or_null("EditorLayout")
 	if editor_layout != null:
@@ -79,6 +84,8 @@ func _ready() -> void:
 	audio.name = "ShiftAudio"
 	add_child(audio)
 	audio.initialize(self)
+	add_child(rhythm_clock)
+	rhythm_clock.initialize(self)
 	# English-only build; no language meta is read or applied.
 	language = "en"
 	receiver.set_language(language)
@@ -239,12 +246,15 @@ func _hide_own_pause(node) -> void:
 
 func _process(delta: float) -> void:
 	session.advance_time(delta)
+	rhythm_clock.tick(delta)
 	if session.advance_intro(delta):
 		_dirty = true
 	if is_instance_valid(_order_view):
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
-	receiver.enabled = session.can_interact() and not _popup_open()
+	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open()
+	receiver.gate.stable_seconds = 0.12 if session.rhythm_enabled and session.station == "prepare" else float(session.rules.gesture_stable_seconds)
+	receiver.gate.release_seconds = 0.12 if session.rhythm_enabled and session.station == "prepare" else float(session.rules.gesture_release_seconds)
 	_refresh_timers()
 	if _dirty and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if _view_signature() != _last_signature:
@@ -439,6 +449,19 @@ func _input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
+	# Keep animated rhythm components alive as live ingredients/status change.
+	# Rebuild only when changing station or selecting another real ticket.
+	if session.rhythm_enabled and is_instance_valid(_preparation_view) and session.station == "prepare" and session.rating.is_empty() and not session.summary_visible and _preparation_view.order_id == session.manager.selected_order_id:
+		_preparation_view.read_session()
+		_preparation_view.view.update_display()
+		_preparation_view.refresh_times()
+		_header_buttons["camera"].text = "Restart Camera" if receiver.camera_pid > 0 else "Start Camera"
+		for key in _header_buttons:
+			_header_buttons[key].disabled = not session.can_interact()
+		_last_signature = _view_signature()
+		_dirty = false
+		sync_pause_overlay()
+		return
 	var overlay_mode: String = _order_view._overlay_mode if is_instance_valid(_order_view) else ""
 	_order_view = null
 	_preparation_view = null
@@ -501,6 +524,8 @@ func _refresh() -> void:
 		return
 	if session.station == "prepare" and session.rating.is_empty() and not session.summary_visible:
 		_preparation_view = PreparationScene.instantiate()
+		if session.rhythm_enabled:
+			_preparation_view.set_script(SharedRhythm)
 		_canvas.add_child(_preparation_view)
 		_preparation_view.initialize(self)
 		_preparation_view.view.camera_button.visible = false

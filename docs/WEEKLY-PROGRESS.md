@@ -1,5 +1,19 @@
 # Weekly progress and tutor deliveries
 
+## 1 December 2026: rhythm cooking integration
+
+Integrated Enmin Wu's latest rhythm components into the shared desktop game. Each round uses its actual guest's recipe, keeps the existing roasting prerequisites and feeds timing judgments into the preparation score. Camera input remains confined to gesture work areas. The fixed English header, guest identity and serving flow are retained.
+
+将恩敏最新音游组件接入共享桌面游戏。每轮读取实际顾客配方，保留烤制前置，节拍判定计入料理评分；摄像头输入仍只用于手势工作区，沿用固定英文页头、顾客身份和交付流程。
+
+The first graphical run exposed an oversized native plate texture and a legacy plate reappearing after refresh. Both were fixed and a plate-size regression added. Finished flight animations are removed before resume handling. Nineteen game suites cover the integrated five-order flow and legacy regressions; a separate native music run completes a chart with automatic inputs, pausing and visiting tickets/another station before resuming. The original standalone package remains available on the contributor's branch. See [implementation and verification](technical/RHYTHM-INTEGRATION.md).
+
+首轮图形检查发现原图最小尺寸导致盘子放大，以及刷新后旧盘子重新出现；均已修复并补上尺寸检查。完成的飞行动画不再重复恢复。十九组游戏检查覆盖整合后五单流程及旧功能回归；另在实际音乐播放中，以自动输入完成一张谱面，中途暂停、查看订单并换站返回。组员原独立包仍留在来源分支，详见[实现与验证](technical/RHYTHM-INTEGRATION.md)。
+
+Next team check: play the new cooking round manually, confirm difficulty and feedback volume, and test live-camera timing on the presentation machine. Automated input is not a substitute for that human/camera check.
+
+下一项组内核对：手动试玩新料理回合，确认难度与提示音量，并在展示机器上验证真实摄像头时序。自动输入不能替代该真人／相机检查。
+
 Final Canvas deadline: **6 December 2026, 23:59 HKT**. The dates below are Thursday class weeks; the tutor confirms the exact meeting time. There is no extra Canvas upload for these weekly records.
 
 ## 29 October 2026: repository setup

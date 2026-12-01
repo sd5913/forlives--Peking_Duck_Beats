@@ -45,6 +45,10 @@ The latest main branch defaults to sequential service. I completed the missing c
 
 ## Rhythm prototype / 节奏实验
 
+Update: the newer component handoff is now integrated into the shared cooking station. It reads the guest's actual ingredients instead of the playtest's fixed recipes. The [integration notes](RHYTHM-INTEGRATION.md) cover the current rules and checks. The paragraph below records the earlier standalone evaluation.
+
+更新：新版组件交接已接入共享料理台，按顾客实际配料运行，不使用独立试玩的固定配方。当前规则与检查见[整合说明](RHYTHM-INTEGRATION.md)，下段保留此前独立试玩的检查记录。
+
 The roasting branch's [non-final rhythm package](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md) remains a separate Godot project. Its `make_beat.py` synthesizes a 100 BPM groove and its cue chart uses the same clock; it does not automatically extract beats from arbitrary music. I ran the rule and input checks and the graphical automatic demonstration: 3/3 wraps, 11 catches, 13 correct skips, no mistakes. That automatic result is not a human or camera test. The headless input check reported an audio-resource cleanup error; the graphical automatic demonstration completed. The prototype was not substituted for the shared desktop demo.
 
 烤炉分支的[非最终节奏包](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md)仍是独立 Godot 工程，`make_beat.py` 合成 100 BPM 测试音乐，谱面共用时钟，不是自动提取任意音乐节拍。我执行规则与输入检查，并运行图形自动演示：完成 3/3 卷、11 次接取、13 次正确跳过、零失误。这是自动结果，不是真人或摄像头测试；无窗口输入检查有音频回收报错，图形自动演示完成。本轮没有用它替换共享桌面 Demo。

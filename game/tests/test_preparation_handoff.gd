@@ -20,6 +20,7 @@ func _run() -> void:
 	root.content_scale_size = Vector2i(1440, 900)
 	root.size = Vector2i(1440, 900)
 	game = Game.instantiate()
+	game.rhythm_cooking_enabled = false # Legacy free-preparation regression; rhythm has its own integration suite.
 	root.add_child(game)
 	game.set_process(false)
 	game.receiver.set_process(false)
