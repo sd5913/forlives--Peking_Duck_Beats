@@ -37,9 +37,6 @@ func build() -> void:
 	buttons.pause = _hit(Rect2(1452, 14, 64, 64), host._pause)
 	if session.paused:
 		_label(self, _t("Resume", "继续"), Rect2(1452, 80, 64, 24), 16, PAPER)
-	_button(_t("EN / 中文", "EN / 中文"), Rect2(1192, 15, 140, 34), func(): host.language = "zh" if host.language == "en" else "en"; host._dirty = true)
-	_button(_t("All tickets", "全部订单"), Rect2(1192, 57, 140, 34), host._show_orders, not session.can_interact())
-	_button(_t("Camera", "摄像头"), Rect2(1340, 57, 104, 34), host.receiver.toggle_camera)
 	_picture(self, _texture("ui/order_rope.png"), Rect2(26, 106, 958, 42))
 	_ticket()
 	_queue()

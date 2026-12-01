@@ -9,6 +9,7 @@ const ServeScene = preload("res://scenes/serve_station/serve_station.tscn")
 const SharedServe = preload("res://scenes/serve_station/shared_serve.gd")
 const ShiftAudio = preload("res://scenes/shift/shift_audio.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
+const HandPreview = preload("res://scenes/shift/hand_preview.gd")
 const DESIGN_SIZE := Vector2(1440, 900)
 @export_enum("order", "roast", "prepare") var preview_station := "order"
 const INK := Color("542c14")
@@ -36,6 +37,10 @@ var _popup_clocks: Dictionary = {}
 var _key_holds: Dictionary = {}
 var _camera_line: Label
 var _last_signature := ""
+var _roast_camera_hint_seen := false
+var _roast_camera_hint_visible := false
+var _header_buttons: Dictionary = {}
+var _hand_preview: Control
 var _rail_clocks: Dictionary = {}
 var _oven_clocks: Dictionary = {}
 var _oven_bars: Dictionary = {}
@@ -61,6 +66,7 @@ func _ready() -> void:
 	receiver.gate.release_seconds = float(session.rules.gesture_release_seconds)
 	receiver.gesture_triggered.connect(_receive_gesture)
 	receiver.status_changed.connect(func(_status): _dirty = true)
+	receiver.hand_changed.connect(_on_hand_changed)
 	session.changed.connect(func(): _dirty = true)
 	audio.name = "ShiftAudio"
 	add_child(audio)
@@ -84,6 +90,59 @@ func _ready() -> void:
 	get_window().focus_exited.connect(_on_focus_lost)
 	_fit()
 	_refresh()
+
+
+func _on_hand_changed(points: Array) -> void:
+	if is_instance_valid(_hand_preview):
+		_hand_preview.set_landmarks(points)
+
+
+func _add_shared_header_controls(with_station_actions: bool) -> void:
+	# Match the order counter's 1536x1024 header after its 1440x900 scaling.
+	_header_buttons["language"] = _button(_canvas, "EN / 中", Rect2(1255, 12, 100, 56), _toggle_language)
+	_header_buttons["language"].name = "HeaderLanguage"
+	_header_buttons["language"].add_theme_font_size_override("font_size", 18)
+	if not with_station_actions:
+		return
+	var camera_label := _t("Restart Camera", "重启摄像头") if receiver.camera_pid > 0 else _t("Start Camera", "开启摄像头")
+	_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1103, 12, 144, 29), _on_header_camera)
+	_header_buttons["camera"].name = "HeaderStartCamera"
+	_header_buttons["camera"].add_theme_font_size_override("font_size", 15)
+	_header_buttons["tickets"] = _button(_canvas, _t("All Tickets", "全部订单"), Rect2(1103, 47, 144, 29), _show_orders, not session.can_interact())
+	_header_buttons["tickets"].name = "HeaderAllTickets"
+	_header_buttons["tickets"].add_theme_font_size_override("font_size", 15)
+	for key in ["camera", "tickets"]:
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			var compact_style := _style("navigation_paper_frame")
+			compact_style.texture_margin_top = 10
+			compact_style.texture_margin_bottom = 10
+			compact_style.content_margin_top = 2
+			compact_style.content_margin_bottom = 2
+			_header_buttons[key].add_theme_stylebox_override(state, compact_style)
+	if session.station == "roast" and _roast_camera_hint_visible:
+		_header_buttons["camera"].modulate = Color(1.20, 1.15, 0.72)
+		var hint_panel := Panel.new()
+		hint_panel.name = "CameraFirstVisitHint"
+		hint_panel.position = Vector2(1080, 82)
+		hint_panel.size = Vector2(350, 38)
+		hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var hint_bg := StyleBoxFlat.new()
+		hint_bg.bg_color = Color(0.28, 0.11, 0.03, 0.91)
+		hint_bg.border_color = Color("ffd06f")
+		hint_bg.set_border_width_all(2)
+		hint_bg.set_corner_radius_all(7)
+		hint_panel.add_theme_stylebox_override("panel", hint_bg)
+		_canvas.add_child(hint_panel)
+		var hint := _label(hint_panel, _t("First visit: click Start Camera", "首次进入：点击开启摄像头"), Rect2(8, 4, 334, 30), 16, PAPER)
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _on_header_camera() -> void:
+	_roast_camera_hint_visible = false
+	if receiver.camera_pid > 0:
+		receiver.toggle_camera()
+	receiver.toggle_camera()
+	_dirty = true
 
 
 func _load_art() -> void:
@@ -214,6 +273,11 @@ func _on_focus_lost() -> void:
 
 func _navigate(destination: String) -> void:
 	if session.navigate(destination):
+		if destination == "roast" and not _roast_camera_hint_seen:
+			_roast_camera_hint_seen = true
+			_roast_camera_hint_visible = true
+		else:
+			_roast_camera_hint_visible = false
 		preparation_highlight = -1
 		receiver.invalidate()
 		_key_holds.clear()
@@ -283,6 +347,8 @@ func _refresh() -> void:
 	_oven_clocks.clear()
 	_oven_bars.clear()
 	_ticket_clock = null
+	_header_buttons.clear()
+	_hand_preview = null
 	for child in _canvas.get_children():
 		_canvas.remove_child(child)
 		child.queue_free()
@@ -298,6 +364,7 @@ func _refresh() -> void:
 		_canvas.add_child(_serving_view)
 		_serving_view.initialize(self)
 		_fit_source_view(_serving_view, Vector2(1536, 1024))
+		_add_shared_header_controls(false)
 		_fit()
 		return
 	if session.station == "roast" and session.rating.is_empty() and not session.summary_visible:
@@ -305,6 +372,7 @@ func _refresh() -> void:
 		_canvas.add_child(_roasting_view)
 		_roasting_view.initialize(self)
 		_fit_source_view(_roasting_view, Vector2(1536, 1024))
+		_add_shared_header_controls(true)
 		_fit()
 		return
 	if session.station == "order" and session.rating.is_empty() and not session.summary_visible:
@@ -320,6 +388,16 @@ func _refresh() -> void:
 		_preparation_view = PreparationScene.instantiate()
 		_canvas.add_child(_preparation_view)
 		_preparation_view.initialize(self)
+		_preparation_view.view.camera_button.visible = false
+		_preparation_view.view.pause_button.position = Vector2(1361, 12)
+		_preparation_view.view.pause_button.size = Vector2(60, 56)
+		_hand_preview = HandPreview.new()
+		_hand_preview.name = "HandSkeletonPreview"
+		_hand_preview.position = Vector2(1095, 135)
+		_hand_preview.size = Vector2(170, 170)
+		_hand_preview.set_landmarks(receiver.hand_landmarks)
+		_canvas.add_child(_hand_preview)
+		_add_shared_header_controls(true)
 		_fit()
 		return
 	_picture(_canvas, _textures.kitchen_background, Rect2(0, 0, 1440, 900), false)
