@@ -53,7 +53,6 @@ low_comment_texture = ExtResource("8_h1bxy")
 coins_high_texture = ExtResource("10_wifmj")
 coins_medium_texture = ExtResource("10_xueh4")
 coins_low_texture = ExtResource("11_7rlkf")
-angry_height_ratio = 1.06
 metadata/_edit_vertical_guides_ = [-155.0]
 
 [node name="Background" type="TextureRect" parent="." unique_id=1554464296]

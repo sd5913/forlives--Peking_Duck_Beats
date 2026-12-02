@@ -28,7 +28,7 @@ extends Control
 
 @export_group("Angry Customer Adjustment")
 @export var angry_width_ratio: float = 0.85
-@export var angry_height_ratio: float = 1.03
+@export var angry_height_ratio: float = 1.06
 @export var angry_offset: Vector2 = Vector2(0, -15)
 
 @export_group("Demo Scores")
@@ -41,6 +41,11 @@ extends Control
 
 var base_customer_position: Vector2
 var base_customer_size: Vector2
+
+# Default guest for standalone testing.
+# Shared serve mode replaces this ID with the actual order guest.
+var current_guest_id: String = "guest_001"
+
 var scoring_sequence: int = 0
 var scoring_finished: bool = false
 
@@ -63,6 +68,7 @@ func _ready() -> void:
 
 
 func show_customer(state: String) -> void:
+	# Restore the default customer layout before changing expressions.
 	customer.position = base_customer_position
 	customer.size = base_customer_size
 
@@ -79,14 +85,17 @@ func show_customer(state: String) -> void:
 		"angry":
 			customer.texture = angry_texture
 
-			customer.size = Vector2(
-				base_customer_size.x * angry_width_ratio,
-				base_customer_size.y * angry_height_ratio
-			)
+			# Only Guest 001 requires special correction
+			# because of the original angry texture proportions.
+			if current_guest_id == "guest_001":
+				customer.size = Vector2(
+					base_customer_size.x * angry_width_ratio,
+					base_customer_size.y * angry_height_ratio
+				)
 
-			customer.position = (
-				base_customer_position + angry_offset
-			)
+				customer.position = (
+					base_customer_position + angry_offset
+				)
 
 
 func reset_score_display() -> void:
