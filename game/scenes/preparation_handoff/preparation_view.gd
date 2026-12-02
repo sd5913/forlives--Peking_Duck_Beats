@@ -148,7 +148,7 @@ func _select_order(slot: int) -> void:
 func update_display() -> void:
 	if queue_buttons.size() == 3:
 		_refresh_queue_cards()
-	$Game/OrderTicket/OrderTitle.text = station._t("Order %s") % station.order_id
+	$Game/OrderTicket/OrderTitle.text = station._t("Order %s") % ("%02d" % int(station.order_id.get_slice("-", 1))) if not station.order_id.is_empty() else station._t("Order")
 	$Game/OrderTicket/OrderTitle.visible = true
 	$Game/OrderTicket/DuckCheck.text = "☑︎" if station.rolled else "☐"
 	$Gestures/Card1/Title.text = station._t("Add Sliced Duck")

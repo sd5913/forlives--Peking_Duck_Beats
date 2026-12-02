@@ -99,6 +99,9 @@ func initialize(shared_host: Control) -> void:
 	view = $Canvas
 	read_session()
 	view.initialize(self)
+	# Move the shared hanger and attached tickets together, without shifting the worktop.
+	for node_name in ["OrderHanger", "OrderTicket", "Queue1", "Queue2", "Queue3"]:
+		view.get_node("Game/" + node_name).position.y -= 20.0
 	view.feedback.clip_text = true
 	view.feedback.size.x = 1120
 	view.camera_button.position = Vector2(1220, 7)
@@ -199,9 +202,10 @@ func refresh_queue_cards() -> void:
 	for slot in range(3):
 		var ticket: Control = view.get_node("Game/Queue" + str(slot + 1))
 		var has_order := slot < queue_ids.size()
+		ticket.visible = has_order
 		view.queue_buttons[slot].disabled = not has_order or not session.can_interact()
 		view.queue_buttons[slot].tooltip_text = _t("Switch to ") + queue_ids[slot] if has_order else _t("No waiting order")
-		ticket.get_node("Heading").text = queue_ids[slot] if has_order else _t("No waiting order")
+		ticket.get_node("Heading").text = _t("Order %s") % ("%02d" % int(queue_ids[slot].get_slice("-", 1))) if has_order else ""
 		var items: Array = []
 		if has_order:
 			# The wrap icon already represents the duck wrap; reserve the five rows for wrap + sides.

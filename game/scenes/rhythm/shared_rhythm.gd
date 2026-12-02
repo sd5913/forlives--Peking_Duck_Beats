@@ -80,7 +80,7 @@ func initialize(game: Control) -> void:
 	score_label.add_theme_font_override("font", host._serif_font)
 	var instruction := _piece("instruction_plaque", Rect2(710, 610, 486, 40))
 	instruction.instruction = "Match the ticket. Let unwanted food pass."
-	start_button = host._button(self, "Start rhythm", Rect2(885, 408, 230, 48), session.start_rhythm)
+	start_button = host._button(self, "Start Game", Rect2(885, 408, 230, 48), session.start_rhythm)
 	start_button.focus_mode = Control.FOCUS_NONE
 	fx_root = Control.new()
 	fx_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -120,8 +120,9 @@ func _update() -> void:
 	view.get_node("Game/RolledPlate").hide()
 	var stage: String = session.current_food().get("stage", "waiting")
 	var available: bool = session.can_interact() and stage == "preparing"
-	start_button.visible = not round.started and stage == "preparing"
+	start_button.visible = not round.started and stage != "ready"
 	start_button.disabled = not available
+	start_button.tooltip_text = "Start the cooking rhythm" if available else "Accept the order, then roast and slice the duck first"
 	for button in action_buttons.values():
 		button.disabled = not available or not round.started or round.completed
 	while notes.size() < round.notes.size():
