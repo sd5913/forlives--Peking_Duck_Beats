@@ -123,7 +123,16 @@ func update_view() -> void:
 	cards[0].text = "1. Turn this duck\nNext cue: take it out" if stage in ["start","roast"] else "1. Slice when rings meet\nThree cuts fill the plate"
 	cards[1].text = "Watch the next aura" if stage in ["start","roast"] else "2. Send full plate\nContinue to Cooking"
 	cards[2].text = "This ticket's duck\nTiming %d / 100" % round.score()
-	feedback.text = round.judgment if round.started else "Read the ticket, then start the roast."
+	if round.started:
+		feedback.text = round.judgment
+	elif not accepted:
+		feedback.text = "Accept this ticket at Order Station first."
+	elif not host.session.can_interact():
+		feedback.text = "Resume the game before starting the roast."
+	elif host.session.oven_count() >= int(host.session.rules.oven_slots):
+		feedback.text = "Oven full — finish another roast first."
+	else:
+		feedback.text = "Ticket accepted — click Start roast."
 	hint.text = "Watch the colour and aura — press 1 at each cue" if stage in ["start","roast"] else "Cuts %d / 3 — press 1 when the rings meet; 2 sends a full plate" % cuts
 	duck.get_child(1).modulate.a = clampf((now-round.started_side)/maxf(BEAT,round.target-round.started_side),0,1)
 	duck.get_child(2).modulate.a = round.scorch

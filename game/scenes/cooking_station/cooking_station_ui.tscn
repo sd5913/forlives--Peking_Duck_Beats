@@ -230,16 +230,16 @@ expand_icon = true
 
 [node name="Game" type="Control" parent="Canvas" unique_id=948159959]
 anchors_preset = 0
-offset_top = 100.0
+offset_top = 98.0
 offset_right = 1440.0
-offset_bottom = 660.0
+offset_bottom = 658.0
 mouse_filter = 2
 
 [node name="OrderHanger" type="TextureRect" parent="Canvas/Game" unique_id=1947714915]
 layout_mode = 0
-offset_top = 18.0
+offset_top = 4.0
 offset_right = 880.0
-offset_bottom = 78.0
+offset_bottom = 64.0
 mouse_filter = 2
 texture = ExtResource("15_hanger")
 expand_mode = 1
@@ -247,9 +247,9 @@ expand_mode = 1
 [node name="OrderTicket" type="NinePatchRect" parent="Canvas/Game" unique_id=1857815237]
 layout_mode = 0
 offset_left = 7.0
-offset_top = 21.0
+offset_top = 7.0
 offset_right = 302.0
-offset_bottom = 559.0
+offset_bottom = 545.0
 texture = ExtResource("10_7cqb3")
 
 [node name="OrderTitle" type="Label" parent="Canvas/Game/OrderTicket" unique_id=1610537499]
@@ -496,9 +496,9 @@ clip_text = true
 [node name="Queue1" type="NinePatchRect" parent="Canvas/Game" unique_id=1139655023]
 layout_mode = 0
 offset_left = 302.0
-offset_top = 50.0
+offset_top = 31.0
 offset_right = 478.0
-offset_bottom = 231.0
+offset_bottom = 212.0
 texture = ExtResource("17_lorts")
 
 [node name="Heading" type="Label" parent="Canvas/Game/Queue1" unique_id=1076525352]
@@ -602,9 +602,9 @@ clip_text = true
 [node name="Queue2" type="NinePatchRect" parent="Canvas/Game" unique_id=508637711]
 layout_mode = 0
 offset_left = 486.0
-offset_top = 50.0
+offset_top = 29.0
 offset_right = 662.0
-offset_bottom = 231.0
+offset_bottom = 210.0
 texture = ExtResource("17_lorts")
 
 [node name="BlankHeader" type="TextureRect" parent="Canvas/Game/Queue2" unique_id=1680839730]
@@ -743,9 +743,9 @@ clip_text = true
 [node name="Queue3" type="NinePatchRect" parent="Canvas/Game" unique_id=939213839]
 layout_mode = 0
 offset_left = 674.0
-offset_top = 50.0
+offset_top = 28.0
 offset_right = 850.0
-offset_bottom = 231.0
+offset_bottom = 209.0
 texture = ExtResource("17_lorts")
 
 [node name="Heading" type="Label" parent="Canvas/Game/Queue3" unique_id=969519070]

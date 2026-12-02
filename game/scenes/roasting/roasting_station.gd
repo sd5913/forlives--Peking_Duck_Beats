@@ -30,7 +30,11 @@ func initialize(owner_host: Control) -> void:
 
 func build() -> void:
 	_picture(self, _texture("art/scene_empty.png"), Rect2(0, 0, 1536, 1024))
-	_picture(self, _texture("ui/header.png"), Rect2(2, 0, 1514, 114))
+	# Keep only the brand: shared navigation and pause controls are drawn above.
+	var header_texture := AtlasTexture.new()
+	header_texture.atlas = _texture("ui/header.png")
+	header_texture.region = Rect2(0, 0, 326, 114)
+	_picture(self, header_texture, Rect2(2, 0, 326, 114))
 	for item in [["order", 362], ["roast", 634], ["prepare", 910]]:
 		var destination: String = item[0]
 		buttons["nav_" + destination] = _hit(Rect2(item[1], 8, 248, 72), func(): host._navigate(destination), not session.can_interact())

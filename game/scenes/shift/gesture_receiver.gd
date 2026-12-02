@@ -1,5 +1,5 @@
 extends Node
-## Local-only raw finger counts. No camera frames or remote network access.
+## Local-only finger counts and landmarks. Camera frames stay in the Python worker.
 signal gesture_triggered(number: int)
 signal status_changed(message: String)
 signal hand_changed(landmarks: Array)
@@ -21,6 +21,7 @@ var peer := PacketPeerUDP.new()
 var listening := false
 var latest_number := -1
 var hand_landmarks: Array = []
+var hand_side := ""
 var _has_camera_sample := false
 var _startup_elapsed := 0.0
 var age := 100.0
@@ -58,6 +59,8 @@ func _process(delta: float) -> void:
 	_startup_elapsed += delta
 	if camera_pid > 0 and not OS.is_process_running(camera_pid):
 		camera_pid = -1
+		latest_number = -1
+		gate.invalidate()
 		_clear_hand()
 		if status_en.begins_with("Camera starting") or status_en.begins_with("Camera connected"):
 			_set_status("Camera process exited · check camera access and setup")
@@ -76,6 +79,10 @@ func _process(delta: float) -> void:
 				latest_number = int(raw)
 				age = 0.0
 				_has_camera_sample = true
+				if status_en.begins_with("Camera signal lost"):
+					_set_status("Camera connected · show a stable gesture; lower hand between actions")
+				var side := str(data.get("side", ""))
+				hand_side = side if side in ["Left", "Right"] else ""
 				_accept_hand(data.get("hand", []))
 		elif data.get("type") == "status":
 			_set_status(str(data.get("message", "")))
@@ -108,7 +115,7 @@ func toggle_camera() -> void:
 		_set_status("Web camera bridge unavailable · use desktop Godot")
 		return
 	var python := _camera_python_path()
-	var script := ProjectSettings.globalize_path("res://../tools/shift_camera.py")
+	var script := ProjectSettings.globalize_path("res://../tools/shift_camera.py").simplify_path()
 	if not FileAccess.file_exists(python) or not FileAccess.file_exists(script):
 		_set_status("Camera setup missing · see docs/technical/SHIFT-FLOW.md")
 		return
@@ -121,12 +128,33 @@ func toggle_camera() -> void:
 	_set_status("Camera starting · allow access if prompted" if camera_pid > 0 else "Camera could not start")
 
 
+func restart_camera() -> void:
+	# A stale PID must not cause a start followed immediately by a stop.
+	if camera_pid > 0 and OS.is_process_running(camera_pid):
+		toggle_camera()
+	else:
+		camera_pid = -1
+	toggle_camera()
+
+
+func preview_status() -> String:
+	if _has_camera_sample and age <= 0.8:
+		if hand_landmarks.size() == 21 and latest_number >= 0:
+			return "Gesture recognized: " + ("Fist" if latest_number == 0 else str(latest_number))
+		return "Camera connected · show your hand"
+	if camera_pid > 0:
+		return "Camera starting…" if not _has_camera_sample and _startup_elapsed < 8.0 else "Camera signal lost · restart camera"
+	if status_en.begins_with("Camera off") or status_en.begins_with("Camera stopped"):
+		return "Camera off · click Start Camera"
+	return "Camera unavailable · hover for details"
+
+
 func _camera_python_path() -> String:
 	var executable := "Scripts/python.exe" if OS.get_name() == "Windows" else "bin/python"
 	var configured := OS.get_environment("MAGIC_KITCHEN_CAMERA_PYTHON")
 	if not configured.is_empty() and FileAccess.file_exists(configured):
 		return configured
-	var project_root := ProjectSettings.globalize_path("res://../").trim_suffix("/").trim_suffix("\\")
+	var project_root := ProjectSettings.globalize_path("res://../").simplify_path().trim_suffix("/").trim_suffix("\\")
 	var candidates := [
 		project_root.path_join(".venv-gesture").path_join(executable),
 		project_root.get_base_dir().path_join("forlives--magic_kitchen").path_join(".venv-gesture").path_join(executable),
@@ -157,6 +185,7 @@ func _accept_hand(points: Variant) -> void:
 
 
 func _clear_hand() -> void:
+	hand_side = ""
 	if hand_landmarks.is_empty():
 		return
 	hand_landmarks = []

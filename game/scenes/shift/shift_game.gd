@@ -20,7 +20,7 @@ const DESIGN_SIZE := Vector2(1440, 900)
 ## The roasting station's pause control is the shared reference: a transparent
 ## hit area placed over the wooden pause plaque baked into the common top bar.
 ## Every station reuses this one so the icon, size and position always match.
-const PAUSE_SOURCE_RECT := Rect2(1452, 14, 64, 64)
+const PAUSE_SOURCE_RECT := Rect2(1465, 14, 64, 64)
 const SOURCE_VIEW_SIZE := Vector2(1536, 1024)
 @export_enum("order", "roast", "prepare") var preview_station := "order"
 const INK := Color("542c14")
@@ -55,6 +55,7 @@ var _pause_overlay: Control
 var _pause_button: Button
 var _serif_font: Font
 var _hand_preview: Control
+var _camera_feedback: Label
 var _rail_clocks: Dictionary = {}
 var _oven_clocks: Dictionary = {}
 var _oven_bars: Dictionary = {}
@@ -110,7 +111,19 @@ func _ready() -> void:
 
 func _on_hand_changed(points: Array) -> void:
 	if is_instance_valid(_hand_preview):
+		_hand_preview.set_gesture(receiver.latest_number, receiver.hand_side)
 		_hand_preview.set_landmarks(points)
+
+
+func _add_hand_preview() -> void:
+	_hand_preview = HandPreview.new()
+	_hand_preview.name = "HandSkeletonPreview"
+	# Grow the circle about its original center; the hand remains fixed in pixels.
+	_hand_preview.position = Vector2(1082.25, 122.25)
+	_hand_preview.size = Vector2(195.5, 195.5)
+	_hand_preview.set_gesture(receiver.latest_number, receiver.hand_side)
+	_hand_preview.set_landmarks(receiver.hand_landmarks)
+	_canvas.add_child(_hand_preview)
 
 
 func _add_shared_header_controls(with_station_actions: bool) -> void:
@@ -122,6 +135,7 @@ func _add_shared_header_controls(with_station_actions: bool) -> void:
 	for entry in [["order", "Order Station", 362], ["roast", "Roasting Station", 634], ["prepare", "Cooking Station", 910]]:
 		var destination: String = entry[0]
 		var rect := _source_rect_to_canvas(Rect2(entry[2], 8, 248, 72))
+		rect.position.x -= 10.0
 		var tab := _button(_canvas, entry[1], rect, func(): _navigate(destination), not session.can_interact(), session.station == destination)
 		tab.name = "HeaderNav" + destination.capitalize()
 		tab.add_theme_font_override("font", _serif_font)
@@ -130,19 +144,28 @@ func _add_shared_header_controls(with_station_actions: bool) -> void:
 	# Two actions side by side, centred in the 88px header band. Camera gets the
 	# wider slot: "Restart Camera" is the longest caption and must fit fully.
 	# Nudged right so the pair clears the last nav tab (~1085 in canvas space).
-	# Kept 4px short of the shared pause plaque at ~1361 so hot areas never overlap.
+	# Leave a gap before the shared pause button at the right edge.
 	var action_y := 25.0
 	if session.station in ["roast", "prepare"]:
-		_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1092, action_y, 140, 38), _on_header_camera)
+		_header_buttons["camera"] = _button(_canvas, camera_label, Rect2(1080, action_y, 155, 38), _on_header_camera)
 		_header_buttons["camera"].name = "HeaderStartCamera"
 		_header_buttons["camera"].add_theme_font_override("font", _serif_font)
 		_header_buttons["camera"].add_theme_font_size_override("font_size", 16)
-		_header_buttons["camera"].size = Vector2(140, 38)
+		_header_buttons["camera"].size = Vector2(155, 38)
 	_header_buttons["tickets"] = _button(_canvas, _t("All Tickets", "全部订单"), Rect2(1240, action_y, 120, 38), _show_orders, not session.can_interact())
 	_header_buttons["tickets"].name = "HeaderAllTickets"
 	_header_buttons["tickets"].add_theme_font_override("font", _serif_font)
 	_header_buttons["tickets"].add_theme_font_size_override("font_size", 16)
 	_header_buttons["tickets"].size = Vector2(120, 38)
+	if session.station in ["roast", "prepare"]:
+		_camera_feedback = _label(_canvas, "", Rect2(1080, 84, 340, 45), 17, PAPER)
+		_camera_feedback.name = "LiveCameraStatus"
+		_camera_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_camera_feedback.add_theme_color_override("font_shadow_color", Color(0.12, 0.04, 0.01))
+		_camera_feedback.add_theme_constant_override("shadow_offset_x", 1)
+		_camera_feedback.add_theme_constant_override("shadow_offset_y", 1)
+		_camera_feedback.mouse_filter = Control.MOUSE_FILTER_PASS
+		_refresh_camera_feedback()
 	if session.station == "roast" and _roast_camera_hint_visible:
 		_header_buttons["camera"].modulate = Color(1.20, 1.15, 0.72)
 		var hint_panel := Panel.new()
@@ -169,10 +192,17 @@ func _on_header_camera() -> void:
 	if hint != null:
 		_canvas.remove_child(hint)
 		hint.queue_free()
-	if receiver.camera_pid > 0:
-		receiver.toggle_camera()
-	receiver.toggle_camera()
+	receiver.restart_camera()
 	_dirty = true
+
+
+func _refresh_camera_feedback() -> void:
+	if is_instance_valid(_camera_feedback):
+		_camera_feedback.visible = not (session.station == "roast" and _roast_camera_hint_visible)
+		_camera_feedback.text = receiver.preview_status()
+		_camera_feedback.tooltip_text = receiver.status
+	if _header_buttons.has("camera"):
+		_header_buttons["camera"].tooltip_text = receiver.status
 
 
 func _load_art() -> void:
@@ -215,6 +245,7 @@ func _source_rect_to_canvas(rect: Rect2) -> Rect2:
 ## shared top-bar artwork; every station now reuses exactly this component.
 func _add_shared_pause_button() -> void:
 	var rect := _source_rect_to_canvas(PAUSE_SOURCE_RECT)
+	rect.position.x -= 10.0
 	var node := Button.new()
 	node.name = "SharedPauseButton"
 	node.position = rect.position
@@ -264,6 +295,7 @@ func _process(delta: float) -> void:
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
 	receiver.gate.release_seconds = 0.12 if rhythm_input else float(session.rules.gesture_release_seconds)
 	_refresh_timers()
+	_refresh_camera_feedback()
 	if _dirty and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if _view_signature() != _last_signature:
 			_refresh()
@@ -496,6 +528,7 @@ func _refresh() -> void:
 	_ticket_clock = null
 	_header_buttons.clear()
 	_hand_preview = null
+	_camera_feedback = null
 	_pause_button = null
 	for child in _canvas.get_children():
 		_canvas.remove_child(child)
@@ -527,6 +560,7 @@ func _refresh() -> void:
 		_hide_own_pause(_roasting_view.buttons.get("pause"))
 		for destination in ["order", "roast", "prepare"]:
 			_hide_own_pause(_roasting_view.buttons.get("nav_" + destination))
+		_add_hand_preview()
 		_add_shared_header_controls(true)
 		_add_shared_pause_button()
 		_fit()
@@ -555,12 +589,7 @@ func _refresh() -> void:
 		_hide_own_pause(_preparation_view.view.pause_button)
 		for tab_name in ["Order", "Roasting", "Cooking"]:
 			_hide_own_pause(_preparation_view.view.get_node("Top/" + tab_name))
-		_hand_preview = HandPreview.new()
-		_hand_preview.name = "HandSkeletonPreview"
-		_hand_preview.position = Vector2(1095, 135)
-		_hand_preview.size = Vector2(170, 170)
-		_hand_preview.set_landmarks(receiver.hand_landmarks)
-		_canvas.add_child(_hand_preview)
+		_add_hand_preview()
 		_add_shared_header_controls(true)
 		_add_shared_pause_button()
 		_fit()
