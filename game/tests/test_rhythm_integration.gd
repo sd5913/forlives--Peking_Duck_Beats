@@ -60,7 +60,12 @@ func _run() -> void:
 		assert(game._preparation_view.plate.size == Vector2(290, 275), "native PNG size must never enlarge the plate beyond the worktop")
 		assert(not session.perform_action(1), "cannot bypass start or timing by direct keyboard input")
 		game._preparation_view.start_button.pressed.emit()
+		if game._guide_overlay != null:
+			game._close_station_guide()
 		var round = session.rhythm_round()
+		if round == null or not round.started:
+			game.start_station_game("prepare", session.start_rhythm)
+			round = session.rhythm_round()
 		assert(round.started and not session.start_rhythm(), "no restart exploit")
 		if index == 0:
 			assert(not session.perform_action(1), "off-beat input is rejected and lowers timing score")

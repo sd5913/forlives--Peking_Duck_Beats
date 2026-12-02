@@ -6,6 +6,9 @@ enum Kind { LANE, TARGET, NOTE, FEEDBACK, INSTRUCTION }
 const FONT = preload("res://assets/fonts/bree_serif_regular.ttf")
 const FOOD := ["finished_duck_wrap_plate.png", "filling_sliced_roast_duck_1.png", "filling_hawthorn_strips.png", "filling_scallion_strips.png", "filling_cucumber_strips_1.png", "filling_sauce.png"]
 const FOOD_TEXTURES := [preload("res://assets/ui/preparation_handoff/finished_duck_wrap_plate.png"), preload("res://assets/ui/preparation_handoff/filling_sliced_roast_duck_1.png"), preload("res://assets/ui/preparation_handoff/filling_hawthorn_strips.png"), preload("res://assets/ui/preparation_handoff/filling_scallion_strips.png"), preload("res://assets/ui/preparation_handoff/filling_cucumber_strips_1.png"), preload("res://assets/ui/preparation_handoff/sweet_bean_sauce_tray.png")]
+## Gesture hint badges under each rolling note: 1-5 = finger count matched to
+## the ingredient, 0 = fist/roll shown with the team's fist card artwork.
+const NUMBER_TEXTURES := [preload("res://assets/ui/preparation_handoff/gesture_fist.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_1.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_2.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_3.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_4.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_5.png")]
 @export var artwork: Texture2D:
 	set(v):
 		artwork = v
@@ -80,6 +83,20 @@ func centered(text: String, rect: Rect2, font_size: int, color: Color) -> void:
 	var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	draw_string(FONT, Vector2(rect.position.x+(rect.size.x-width)*.5, rect.position.y+rect.size.y*.5+font_size*.32), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
+
+## Draw the gesture hint just below the ingredient disc so players can read the
+## required finger count at a glance: 1-5 badges, or the fist card for ROLL.
+func _draw_gesture_badge() -> void:
+	var badge: Texture2D = NUMBER_TEXTURES[clampi(ingredient, 0, 5)]
+	if badge == null:
+		return
+	var side: float = minf(size.x, size.y) * 0.40
+	var badge_rect := Rect2(size.x * 0.5 - side * 0.5, size.y - side * 0.86, side, side)
+	# Light disc backing keeps the dark badge legible over any lane texture.
+	draw_circle(badge_rect.position + badge_rect.size * 0.5, side * 0.54, Color("fff3d2", 0.95), true, -1, true)
+	draw_circle(badge_rect.position + badge_rect.size * 0.5, side * 0.54, Color("d69b3c", 0.95), false, 2.0, true)
+	draw_texture_rect(badge, badge_rect, false)
+
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	var gold := Color("d69b3c")
@@ -101,6 +118,7 @@ func _draw() -> void:
 				var factor := minf(size.x,size.y)*.76/maxf(source.size.x,source.size.y)
 				var ts := source.size*factor
 				draw_texture_rect_region(tex,Rect2(size*.5-ts*.5,ts),source)
+			_draw_gesture_badge()
 		return
 	match kind:
 		Kind.LANE:
@@ -142,6 +160,7 @@ func _draw() -> void:
 				var factor := r*1.45/maxf(tex.get_width(),tex.get_height())
 				var ts := tex.get_size()*factor
 				draw_texture_rect(tex,Rect2(c-ts*.5,ts),false)
+			_draw_gesture_badge()
 		Kind.FEEDBACK:
 			panel(Rect2(0,0,size.x,48),Color("64210f"),gold,2,16)
 			panel(Rect2(5,5,size.x-10,38),Color("64210f"),Color("f1c773"),1,13)

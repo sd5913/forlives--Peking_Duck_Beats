@@ -86,7 +86,7 @@ func initialize(game: Control) -> void:
 		card.add_theme_color_override("font_color", Color("542c14"))
 		card.add_theme_color_override("font_disabled_color", Color("82603e"))
 		cards.append(card)
-	start_button = host._button(self, "Start roast", Rect2(775,560,300,65), host.session.start_roast_rhythm)
+	start_button = host._button(self, "Start roast", Rect2(775,560,300,65), func(): host.start_station_game("roast", host.session.start_roast_rhythm))
 	start_button.focus_mode = Control.FOCUS_NONE
 	update_view()
 

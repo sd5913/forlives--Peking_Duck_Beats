@@ -51,7 +51,12 @@ func _run() -> void:
 		var view = game._roasting_view.worktop
 		assert(view.board_duck.size == Vector2(340,185) and view.plate_food.size == Vector2(340,260))
 		view.start_button.pressed.emit()
+		if game._guide_overlay != null:
+			game._close_station_guide()
 		var round = session.roast_round()
+		if round == null or not round.started:
+			game.start_station_game("roast", session.start_roast_rhythm)
+			round = session.roast_round()
 		assert(round.started and not session.start_roast_rhythm())
 		if index == 0:
 			assert(not session.perform_action(3), "old slice shortcut does not bypass the rhythm")

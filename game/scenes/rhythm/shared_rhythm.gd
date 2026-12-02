@@ -80,7 +80,7 @@ func initialize(game: Control) -> void:
 	score_label.add_theme_font_override("font", host._serif_font)
 	var instruction := _piece("instruction_plaque", Rect2(710, 610, 486, 40))
 	instruction.instruction = "Match the ticket. Let unwanted food pass."
-	start_button = host._button(self, "Start Game", Rect2(885, 408, 230, 48), session.start_rhythm)
+	start_button = host._button(self, "Start Game", Rect2(885, 408, 230, 48), func(): host.start_station_game("prepare", session.start_rhythm))
 	start_button.focus_mode = Control.FOCUS_NONE
 	fx_root = Control.new()
 	fx_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,9 +128,6 @@ func _update() -> void:
 	while notes.size() < round.notes.size():
 		var note := _piece("ingredient_note", Rect2(0, 0, 102, 102))
 		note.ingredient = round.notes[notes.size()].ingredient
-		if note.ingredient == 0:
-			var caption: Label = host._label(note, "FIST", Rect2(0, 76, 102, 22), 16)
-			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		notes.append(note)
 		move_child(fx_root, -1)
 	for i in notes.size():

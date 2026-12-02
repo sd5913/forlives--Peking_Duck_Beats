@@ -52,6 +52,7 @@ var _roast_camera_hint_seen := false
 var _roast_camera_hint_visible := false
 var _header_buttons: Dictionary = {}
 var _pause_overlay: Control
+var _guide_overlay: Control
 var _pause_button: Button
 var _serif_font: Font
 var _hand_preview: Control
@@ -283,14 +284,16 @@ func _hide_own_pause(node) -> void:
 
 
 func _process(delta: float) -> void:
-	session.advance_time(delta)
-	rhythm_clock.tick(delta)
+	var guide_open: bool = is_instance_valid(_guide_overlay) and _guide_overlay.visible
+	if not guide_open:
+		session.advance_time(delta)
+		rhythm_clock.tick(delta)
 	if session.advance_intro(delta):
 		_dirty = true
 	if is_instance_valid(_order_view):
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
-	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open()
+	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open() and not guide_open
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
 	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
@@ -455,7 +458,82 @@ func sync_pause_overlay() -> void:
 	_button(panel, _t("Restart", "重新开始"), Rect2(206, 292, 248, 72), _restart_to_title)
 
 
+## Station start buttons route through here. The first Start click of each
+## station shows a short guide; confirming actually starts the mini-game. Later
+## clicks start immediately. Seen flags live on the SceneTree so they persist
+## across station switches and order cycles within one play session.
+func start_station_game(station: String, start_callback: Callable) -> void:
+	if _guide_overlay != null or _popup_open() or session.paused:
+		return
+	var key := "mk_guide_seen_" + station
+	var seen: bool = get_tree().has_meta(key) and bool(get_tree().get_meta(key))
+	if seen:
+		start_callback.call()
+		return
+	get_tree().set_meta(key, true)
+	_show_station_guide(station, start_callback)
+
+
+func _show_station_guide(station: String, start_callback: Callable) -> void:
+	if is_instance_valid(_guide_overlay) and _guide_overlay.get_parent() == _canvas:
+		_canvas.remove_child(_guide_overlay)
+		_guide_overlay.queue_free()
+	_guide_overlay = Control.new()
+	_guide_overlay.name = "StationGuideOverlay"
+	_guide_overlay.size = DESIGN_SIZE
+	_guide_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_canvas.add_child(_guide_overlay)
+	var scrim := ColorRect.new()
+	scrim.color = Color(0.05, 0.02, 0.01, 0.62)
+	scrim.size = DESIGN_SIZE
+	_guide_overlay.add_child(scrim)
+	var panel := Control.new()
+	panel.position = Vector2((DESIGN_SIZE.x - 840) / 2.0, (DESIGN_SIZE.y - 470) / 2.0)
+	panel.size = Vector2(840, 470)
+	_guide_overlay.add_child(panel)
+	_panel(panel, Rect2(Vector2.ZERO, panel.size), "parchment_panel")
+	var lines: Array[String] = _station_guide_lines(station)
+	var heading := _label(panel, lines[0], Rect2(60, 40, 720, 60), 34)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var y := 112.0
+	for text in lines.slice(1):
+		_label(panel, text, Rect2(70, y, 700, 62), 21)
+		y += 62.0
+	_button(panel, "Got it", Rect2((840 - 260) / 2.0, 386, 260, 62), func():
+		_close_station_guide()
+		start_callback.call()
+	)
+
+
+func _close_station_guide() -> void:
+	if is_instance_valid(_guide_overlay):
+		if _guide_overlay.get_parent() == _canvas:
+			_canvas.remove_child(_guide_overlay)
+		_guide_overlay.queue_free()
+		_guide_overlay = null
+
+
+func _station_guide_lines(station: String) -> Array[String]:
+	if station == "roast":
+		return [
+			"Roasting Station",
+			"01  After Start roast, press 1 at each cue to turn and roast the duck.",
+			"02  When the rings meet, press 1 three times to slice.",
+			"03  Press 2 to send the plate to the cooking station.",
+			"Tip: watch the aura — avoid RAW and BURNS.",
+		]
+	return [
+		"Cooking Station",
+		"01  Use gestures 1-5 to catch needed food at HIT TARGET.",
+		"02  Let unwanted food pass - do not press.",
+		"03  Hold a fist (or Space) on ROLL to wrap.",
+		"04  Match the ticket, then click Complete Order to serve.",
+	]
+
+
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_guide_overlay) and _guide_overlay.visible:
+		return
 	if not event is InputEventKey:
 		return
 	var key := int(event.keycode)
@@ -531,6 +609,7 @@ func _refresh() -> void:
 	_hand_preview = null
 	_camera_feedback = null
 	_pause_button = null
+	_guide_overlay = null
 	for child in _canvas.get_children():
 		_canvas.remove_child(child)
 		child.queue_free()
@@ -547,6 +626,7 @@ func _refresh() -> void:
 		_serving_view.initialize(self)
 		_fit_source_view(_serving_view, Vector2(1536, 1024))
 		_hide_own_pause(_serving_view.get_node_or_null("Pause"))
+		_hide_own_pause(_serving_view.get_node_or_null("Pause2"))
 		_add_shared_header_controls(false)
 		_add_shared_pause_button()
 		_fit()

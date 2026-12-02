@@ -3,6 +3,7 @@ extends "res://scenes/serve_station/serve_station.gd"
 const Guest = preload("res://scenes/actors/guest_component.gd")
 var host: Control
 var session: Node
+var pause_button: Button
 
 
 func _ready() -> void:
@@ -11,7 +12,11 @@ func _ready() -> void:
 	base_customer_position = customer.position
 	base_customer_size = customer.size
 	go_back_button.pressed.connect(func(): host._return_to_work())
-	$Pause.pressed.connect(func(): host._pause())
+	pause_button = get_node_or_null("Pause") as Button
+	if pause_button == null:
+		pause_button = get_node_or_null("Pause2") as Button
+	if pause_button != null:
+		pause_button.pressed.connect(func(): host._pause())
 	for node in find_children("*", "TextureRect", true, false):
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -23,9 +28,14 @@ func initialize(shared_host: Control) -> void:
 	size = Vector2(1536, 1024)
 	$Background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	$Background.stretch_mode = TextureRect.STRETCH_SCALE
-	$Pause.position = Vector2(1452, 14)
-	$Pause.size = Vector2(64, 64)
-	$Pause.tooltip_text = host._t("Pause / resume (Esc)", "暂停／继续（Esc）")
+	if pause_button == null:
+		pause_button = get_node_or_null("Pause") as Button
+	if pause_button == null:
+		pause_button = get_node_or_null("Pause2") as Button
+	if pause_button != null:
+		pause_button.position = Vector2(1452, 14)
+		pause_button.size = Vector2(64, 64)
+		pause_button.tooltip_text = host._t("Pause / resume (Esc)", "暂停／继续（Esc）")
 	go_back_button.tooltip_text = host._t("Return to Order Station", "返回点单台")
 	# Replace the sample ticket with the actual served recipe, using existing paper art.
 	$OrderTicket.texture = host._textures.order_main_frame
