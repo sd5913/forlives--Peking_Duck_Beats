@@ -21,9 +21,12 @@ func _run() -> void:
 	var roast = session.roast_round()
 	var paused := false
 	var captured := false
-	var sent := false
+	set_meta("mk_guide_seen_roast", true)
+	if game._guide_overlay != null:
+		game._close_station_guide()
+		assert(session.start_roast_rhythm())
 	var start := Time.get_ticks_msec()
-	while session.rating.is_empty() and Time.get_ticks_msec() - start < 45000:
+	while session.rating.is_empty() and Time.get_ticks_msec() - start < 90000:
 		await process_frame
 		if session.station == "roast":
 			if roast.time > 2 and not paused:
@@ -47,15 +50,17 @@ func _run() -> void:
 			if roast.time > 3 and not captured:
 				captured = true
 				await capture("roast_live")
-			if roast.stage == "roast" and roast.time >= roast.target and roast.time < roast.target + .09:
-				game._perform_action(1)
-			elif roast.stage == "slice":
+			if roast.stage == "roast":
+				for i in range(3):
+					if roast.sides[i] < 2 and roast.time >= roast.targets[i] and roast.time < roast.targets[i] + .09:
+						game._perform_action(i + 1)
+			elif roast.stage == "slice" and not roast.sending:
 				if roast.cuts < 3 and roast.time >= roast.next_cut and roast.time < roast.next_cut + .09:
 					game._perform_action(1)
-					await capture("slice_live_%d" % roast.cuts)
-				elif roast.cuts == 3 and roast.time - roast.last_cut > .6 and not sent:
-					sent = true
+					await capture("slice_live_%d_%d" % [roast.served, roast.cuts])
+				elif roast.cuts == 3 and roast.time - roast.last_cut > .6:
 					game._perform_action(2)
+
 		elif session.station == "prepare":
 			var round = session.rhythm_round()
 			if not round.started: assert(session.start_rhythm())

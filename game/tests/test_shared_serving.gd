@@ -29,6 +29,9 @@ func _run() -> void:
 	assert(game.session.serve_current())
 	game._refresh()
 	assert(is_instance_valid(game._serving_view))
+	assert(game._serving_view.size == Vector2(1440, 900) and game._serving_view.scale == Vector2.ONE, "keep the contributor's native serving canvas")
+	var receipt: Control = game._serving_view.get_node("OrderTicket/LiveOrderReceipt")
+	assert(receipt.get_parent().position.y + receipt.position.y + receipt.size.y < game._serving_view.get_node("ScoreBar").position.y, "receipt must not cover station scores")
 	assert(not game.session.serve_current(), "no duplicate scoring")
 	var result: Dictionary = game.session.rating.duplicate(true)
 	var clock: float = game.session.manager.elapsed_seconds

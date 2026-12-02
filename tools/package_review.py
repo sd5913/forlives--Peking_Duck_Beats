@@ -87,12 +87,12 @@ Replace `Godot` with the executable's actual path; run from this folder.
 
 请将 `Godot` 替换为实际可执行文件路径，在本目录运行。
 
-Start from the cover and guide, read the guest dialogue and accept a ticket. Roast: 1 put in, 2 take out, 3 slice. Prepare: 1 duck,
+Start from the cover and guide, read the guest dialogue and accept a ticket. Roast: 1/2/3 select each duck; first cue turns it, second takes it out. After all three are out, slice with 1 on the ring cue. Three cuts fill a plate; 2 sends it. Send all three plates before cooking. Later orders can use remaining prepared plates. Prepare: 1 duck,
 2 hawthorn, 3 scallion, 4 cucumber, 5 sauce; Space rolls. Click Complete order,
 wait three seconds, then return. Mouse cards work too. Esc pauses;
 focus loss clears held input without pausing. M toggles mute.
 
-从封面和引导进入，读完顾客对话并接单。烤炉：1 放入、2 取出、3 片鸭。料理：1 鸭肉、2 山楂、3 葱、
+从封面和引导进入，读完顾客对话并接单。烤炉：1／2／3 分别操作三只鸭的翻面和出炉。全部出炉后，按圆环提示用 1 切片，每只三刀，用 2 送出满盘。三盘送出后进入料理，后续订单可领取剩余备料。料理：1 鸭肉、2 山楂、3 葱、
 4 黄瓜、5 酱，空格卷制。点击完成订单，三秒后返回；也可鼠标点击卡片。
 Esc 暂停，失焦清除按住的输入但不停表；M 静音。
 

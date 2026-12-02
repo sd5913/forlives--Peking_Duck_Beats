@@ -1,108 +1,137 @@
 extends RefCounted
-## Enmin's turn/remove and three-cut rhythm, scoped to one actual guest ticket.
+## Three ducks, three cuts per duck and three plates, following Enmin's playtest.
 const BEAT := 0.6
 const PERFECT := 0.09
 const GOOD := 0.18
 const WINDOW := 0.28
 var started := false
 var completed := false
+var from_stock := false
 var time := 0.0
 var stage := "roast"
-var side := 0
-var target := 4.8
-var started_side := 0.0
-var original_due := 4.8
-var scorch := 0.0
-var burnt := false
+var sides := [0, 0, 0]
+var targets := [4.8, 6.0, 7.2]
+var starts := [0.0, 0.0, 0.0]
+var original_due := [4.8, 6.0, 7.2]
+var scorch := [0.0, 0.0, 0.0]
+var charred := [false, false, false]
+var duck_points := [0, 0, 0]
 var cuts := 0
+var served := 0
 var next_cut := 0.0
 var points := 0
-var possible := 0
 var combo := 0
 var mistakes := 0
 var revision := 0
-var judgment := "Start roasting this ticket's duck."
+var judgment := "Start the three-duck batch."
 var last_cut := -10.0
-
+var ready_at := 0.0
+var next_duck_at := 0.0
+var sending := false
+var burnt: bool:
+	get: return charred.has(true)
 
 func advance(delta: float) -> void:
 	if not started or completed or delta <= 0:
 		return
 	time += delta
 	if stage == "roast":
-		# A retried cue never resets the original burning deadline.
-		scorch = maxf(scorch, clampf((time - original_due - WINDOW) / (6 * BEAT), 0, 1))
-		if scorch >= 1 and not burnt:
-			burnt = true
-			fail("Burnt — finish the duck to continue", 100)
-		while time > target + WINDOW:
-			fail("Late — watch the glow")
-			target += 4 * BEAT
-	elif stage == "slice" and cuts < 3:
-		while time > next_cut + WINDOW:
-			fail("Miss — wait for the next ring")
-			next_cut += 2 * BEAT
+		for i in range(3):
+			if sides[i] >= 2:
+				continue
+			scorch[i] = maxf(scorch[i], clampf((time - original_due[i] - WINDOW) / (6 * BEAT), 0, 1))
+			if scorch[i] >= 1 and not charred[i]:
+				charred[i] = true
+				fail("Duck %d burnt — finish the batch" % (i + 1), i, 100)
+			while time > targets[i] + WINDOW:
+				fail("Late — watch the glow", i)
+				targets[i] += 4 * BEAT
+	elif stage == "transition" and time >= ready_at:
+		stage = "slice"
+		next_cut = strong_beat(time)
+	elif stage == "slice":
+		if sending:
+			if time >= next_duck_at:
+				sending = false
+				if served == 3:
+					completed = true
+					stage = "ready"
+					judgment = "Plate ready — three plates for Cooking Station"
+				else:
+					cuts = 0
+					next_cut = strong_beat(time)
+					judgment = "Next duck — fresh plate"
+				revision += 1
+		elif cuts < 3:
+			while time > next_cut + WINDOW:
+				fail("Miss — wait for the next ring", served)
+				next_cut += 2 * BEAT
 
+func strong_beat(after: float) -> float:
+	return (floorf((after + 1.2) / (2 * BEAT)) + 1) * (2 * BEAT)
 
-func fail(text: String, penalty: int = 20) -> void:
-	possible += penalty
+func fail(text: String, duck: int, penalty: int = 20) -> void:
+	points = maxi(0, points - penalty)
+	duck_points[duck] = maxi(0, duck_points[duck] - penalty)
 	combo = 0
 	mistakes += 1
 	judgment = text
 	revision += 1
 
-
-func grade(offset: float) -> void:
-	possible += 100
+func grade(offset: float, duck: int) -> void:
 	var gap := absf(offset)
-	points += 100 if gap <= PERFECT else (70 if gap <= GOOD else 40)
+	var earned := 100 if gap <= PERFECT else (70 if gap <= GOOD else 40)
+	points += earned
+	duck_points[duck] += earned
 	combo = combo + 1 if gap <= GOOD else 0
 	judgment = "Perfect!" if gap <= PERFECT else (("Good — early" if offset < 0 else "Good — late") if gap <= GOOD else ("Early" if offset < 0 else "Late"))
 	revision += 1
 
-
 func strike(number: int) -> bool:
-	if not started or completed:
+	if not started or completed or sending:
 		return false
 	if stage == "roast":
-		if number != 1:
-			fail("Use 1 for this ticket's duck")
+		var i := number - 1
+		if i < 0 or i > 2 or sides[i] >= 2:
 			return false
-		if absf(time - target) > WINDOW:
-			fail("Wait for the aura")
+		if absf(time - targets[i]) > WINDOW:
+			fail("Wait for the aura", i)
 			return false
-		grade(time - target)
-		side += 1
-		if side == 1:
-			started_side = time
-			target = (floorf(time / BEAT) + 8) * BEAT
-			original_due = target
-		else:
-			stage = "slice"
-			next_cut = (floorf((time + 1.2) / (2 * BEAT)) + 1) * (2 * BEAT)
+		grade(time - targets[i], i)
+		sides[i] += 1
+		if sides[i] == 1:
+			starts[i] = time
+			targets[i] = (floorf(time / BEAT) + 8) * BEAT
+			original_due[i] = targets[i]
+		elif sides == [2, 2, 2]:
+			stage = "transition"
+			ready_at = time + 0.7
+			judgment = "All three ready — to the chopping board"
 		return true
 	if stage == "slice":
 		if number == 2:
 			if cuts != 3:
-				fail("Three cuts fill one plate")
+				judgment = "Three cuts fill one plate"
 				return false
-			completed = true
-			stage = "ready"
-			judgment = "Plate ready — go to Cooking Station"
+			served += 1
+			sending = true
+			next_duck_at = time + (1.1 if served == 3 else 0.35)
 			revision += 1
 			return true
 		if number != 1 or cuts >= 3:
 			return false
 		if absf(time - next_cut) > WINDOW:
-			fail("Wait until the rings meet")
+			fail("Wait until the rings meet", served)
 			return false
-		grade(time - next_cut)
+		grade(time - next_cut, served)
 		cuts += 1
 		last_cut = time
 		next_cut += 2 * BEAT
 		return true
 	return false
 
+func plate_score(index: int) -> int:
+	return 0 if charred[index] else clampi(roundi(duck_points[index] / 5.0), 0, 100)
 
 func score() -> int:
-	return 0 if burnt else clampi(roundi(100.0 * points / maxi(1, possible)), 0, 100)
+	return clampi(roundi(points / 15.0), 0, 100)
