@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dqd66bwo0rm4w"]
+
+[ext_resource type="Texture2D" uid="uid://bluq4ey4ogvdc" path="res://assets/ui/serve_station/customer_observe.png" id="1_4rf5m"]
+
+[node name="Customer" type="TextureRect" unique_id=798683828]
+offset_left = 684.0
+offset_top = 187.0
+offset_right = 1368.0
+offset_bottom = 732.0
+texture = ExtResource("1_4rf5m")
+expand_mode = 1
+stretch_mode = 5

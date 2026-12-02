@@ -15,19 +15,20 @@
 [ext_resource type="Texture2D" uid="uid://o0icnmy6058o" path="res://assets/ui/serve_station/coins_high.png" id="10_wifmj"]
 [ext_resource type="Texture2D" uid="uid://c1bnlv1ekqe24" path="res://assets/ui/serve_station/coins_medium.png" id="10_xueh4"]
 [ext_resource type="Texture2D" uid="uid://dca1pvpxjrunl" path="res://assets/ui/serve_station/coins_low.png" id="11_7rlkf"]
+[ext_resource type="PackedScene" uid="uid://dqd66bwo0rm4w" path="res://scenes/serve_station/components/guest_card.tscn" id="13_0n250"]
 [ext_resource type="Texture2D" uid="uid://cxang3djcsy7v" path="res://assets/ui/serve_station/goback_button.png" id="16_h1bxy"]
 [ext_resource type="Texture2D" uid="uid://ctunlq7v7tt6g" path="res://assets/ui/Cooking_station new/IconButton-Stop.png" id="17_xueh4"]
 [ext_resource type="Texture2D" uid="uid://d2sprejw6nvc4" path="res://assets/ui/Cooking_station new/BrandPlaquePeaking Duck Rolls.png" id="18_7rlkf"]
 
-[sub_resource type="SystemFont" id="SystemFont_7rlkf"]
+[sub_resource type="SystemFont" id="SystemFont_0n250"]
 font_names = PackedStringArray("Georgia", "Times New Roman", "Liberation Serif", "serif")
 font_weight = 700
 subpixel_positioning = 0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0n250"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13a4m"]
 bg_color = Color(1, 1, 1, 0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_13a4m"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fcm2a"]
 bg_color = Color(1, 0.85, 0.55, 0.2)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
@@ -63,69 +64,68 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("1_ldgwv")
+expand_mode = 1
 
 [node name="CustomerComment" type="TextureRect" parent="." unique_id=1563367483]
 layout_mode = 0
-offset_left = 1138.0
-offset_top = 312.0
-offset_right = 1522.0
-offset_bottom = 530.0
+offset_left = 1042.0
+offset_top = 275.0
+offset_right = 1426.0
+offset_bottom = 493.0
 mouse_filter = 2
 texture = ExtResource("7_qywsl")
 stretch_mode = 3
 
-[node name="Customer" type="TextureRect" parent="." unique_id=859028138]
+[node name="Customer" parent="." unique_id=798683828 instance=ExtResource("13_0n250")]
 layout_mode = 0
-offset_left = 684.0
-offset_top = 187.0
-offset_right = 1368.0
-offset_bottom = 732.0
-texture = ExtResource("3_n8323")
-expand_mode = 1
-stretch_mode = 5
+offset_left = 633.0
+offset_top = 188.0
+offset_right = 1213.844
+offset_bottom = 645.0
 
 [node name="FinishedWrap" type="TextureRect" parent="." unique_id=825015518]
 layout_mode = 0
-offset_left = 376.0
-offset_top = 628.0
-offset_right = 880.0
-offset_bottom = 880.0
+offset_left = 335.0
+offset_top = 534.0
+offset_right = 839.0
+offset_bottom = 786.0
 texture = ExtResource("7_q6mg0")
 stretch_mode = 5
 
 [node name="OrderTicket" type="TextureRect" parent="." unique_id=506838563]
 layout_mode = 0
-offset_left = 139.0
-offset_top = 534.0
-offset_right = 396.0
-offset_bottom = 877.0
+offset_left = 99.0
+offset_top = 436.0
+offset_right = 356.0
+offset_bottom = 779.0
 texture = ExtResource("8_cfqfx")
 stretch_mode = 5
 
 [node name="CoinsReward" type="TextureRect" parent="." unique_id=2131540560]
 layout_mode = 0
-offset_left = 1060.0
-offset_top = 647.0
-offset_right = 1366.0
-offset_bottom = 851.0
+offset_left = 1020.0
+offset_top = 547.0
+offset_right = 1326.0
+offset_bottom = 751.0
 mouse_filter = 2
 texture = ExtResource("10_wifmj")
 stretch_mode = 5
 
 [node name="ScoreBar" type="TextureRect" parent="." unique_id=606916983]
 layout_mode = 0
-offset_left = 37.0
-offset_top = 851.0
-offset_right = 1509.0
-offset_bottom = 1003.0
+offset_left = 38.0
+offset_top = 741.0
+offset_right = 1413.1578
+offset_bottom = 883.0
 texture = ExtResource("9_qywsl")
+expand_mode = 1
 
 [node name="OrderScore" type="Label" parent="ScoreBar" unique_id=255440188]
 layout_mode = 0
-offset_left = 272.0
-offset_top = 58.0
-offset_right = 312.0
-offset_bottom = 94.0
+offset_left = 251.0
+offset_top = 52.0
+offset_right = 291.0
+offset_bottom = 88.0
 theme_override_colors/font_color = Color(0.21960784, 0.14117648, 0.09803922, 1)
 theme_override_font_sizes/font_size = 26
 text = "--"
@@ -134,10 +134,10 @@ vertical_alignment = 1
 
 [node name="CookingScore" type="Label" parent="ScoreBar" unique_id=1390792872]
 layout_mode = 0
-offset_left = 952.0
-offset_top = 58.0
-offset_right = 992.0
-offset_bottom = 94.0
+offset_left = 889.0
+offset_top = 52.0
+offset_right = 929.0
+offset_bottom = 88.0
 theme_override_colors/font_color = Color(0.21960784, 0.14117648, 0.09803922, 1)
 theme_override_font_sizes/font_size = 26
 text = "--"
@@ -146,10 +146,10 @@ vertical_alignment = 1
 
 [node name="RoastingScore" type="Label" parent="ScoreBar" unique_id=1562560618]
 layout_mode = 0
-offset_left = 613.0
-offset_top = 58.0
-offset_right = 653.0
-offset_bottom = 94.0
+offset_left = 572.0
+offset_top = 52.0
+offset_right = 612.0
+offset_bottom = 88.0
 theme_override_colors/font_color = Color(0.21960784, 0.14117648, 0.09803922, 1)
 theme_override_font_sizes/font_size = 26
 text = "--"
@@ -158,10 +158,10 @@ vertical_alignment = 1
 
 [node name="TotalScoreLabel" type="Label" parent="." unique_id=1073278812]
 layout_mode = 0
-offset_left = 474.0
-offset_top = 573.0
-offset_right = 806.0
-offset_bottom = 661.0
+offset_left = 437.0
+offset_top = 494.0
+offset_right = 769.0
+offset_bottom = 582.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.9, 0.63375, 0.261, 1)
 theme_override_constants/outline_size = 10
@@ -172,38 +172,38 @@ vertical_alignment = 1
 
 [node name="GoBackButton" type="TextureButton" parent="." unique_id=242308869]
 layout_mode = 0
-offset_left = 1209.0
-offset_top = 891.0
-offset_right = 1457.0
-offset_bottom = 963.0
+offset_left = 1140.0
+offset_top = 779.0
+offset_right = 1370.7778
+offset_bottom = 846.0
 disabled = true
 texture_normal = ExtResource("16_h1bxy")
-
-[node name="Pause" type="Button" parent="." unique_id=345653250]
-layout_mode = 0
-offset_left = 1388.0
-offset_top = -24.0
-offset_right = 1449.0
-offset_bottom = 37.0
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.23, 0.13, 0.08, 1)
-theme_override_colors/font_hover_color = Color(0.23, 0.13, 0.08, 1)
-theme_override_fonts/font = SubResource("SystemFont_7rlkf")
-theme_override_font_sizes/font_size = 22
-theme_override_styles/normal = SubResource("StyleBoxFlat_0n250")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_13a4m")
-theme_override_styles/hover = SubResource("StyleBoxFlat_13a4m")
-theme_override_styles/disabled = SubResource("StyleBoxFlat_0n250")
-icon = ExtResource("17_xueh4")
-clip_text = true
-expand_icon = true
+ignore_texture_size = true
+stretch_mode = 0
 
 [node name="Brand" type="TextureRect" parent="." unique_id=1164092094]
 layout_mode = 0
-offset_left = -1.0
-offset_top = -34.0
-offset_right = 306.0
-offset_bottom = 74.0
+offset_right = 307.0
+offset_bottom = 108.0
 mouse_filter = 2
 texture = ExtResource("18_7rlkf")
 expand_mode = 1
+
+[node name="Pause2" type="Button" parent="." unique_id=1617377722]
+layout_mode = 0
+offset_left = 1365.0
+offset_top = 15.0
+offset_right = 1426.0
+offset_bottom = 76.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.23, 0.13, 0.08, 1)
+theme_override_colors/font_hover_color = Color(0.23, 0.13, 0.08, 1)
+theme_override_fonts/font = SubResource("SystemFont_0n250")
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_13a4m")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_fcm2a")
+theme_override_styles/hover = SubResource("StyleBoxFlat_fcm2a")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_13a4m")
+icon = ExtResource("17_xueh4")
+clip_text = true
+expand_icon = true
