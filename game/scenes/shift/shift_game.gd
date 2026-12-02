@@ -292,6 +292,7 @@ func _process(delta: float) -> void:
 		_order_view.sync_order_reminder()
 	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open()
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
+	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
 	receiver.gate.release_seconds = 0.12 if rhythm_input else float(session.rules.gesture_release_seconds)
 	_refresh_timers()
@@ -451,7 +452,7 @@ func sync_pause_overlay() -> void:
 	var body := _label(panel, _t("Orders and timers are paused.", "订单和计时均已暂停。"), Rect2(60, 132, 540, 40), 20)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(panel, _t("Resume", "继续"), Rect2(206, 192, 248, 72), _pause)
-	_button(panel, _t("Back to start", "重新开始"), Rect2(206, 292, 248, 72), _confirm_restart)
+	_button(panel, _t("Restart", "重新开始"), Rect2(206, 292, 248, 72), _restart_to_title)
 
 
 func _input(event: InputEvent) -> void:
@@ -784,6 +785,15 @@ func _restart() -> void:
 	session.restart()
 	receiver.invalidate()
 	_key_holds.clear()
+
+
+func _restart_to_title() -> void:
+	# A new game creates a fresh session after the cover and guide.
+	var tree := get_tree()
+	tree.paused = false
+	if tree.has_meta("mk_guest_intro"):
+		tree.remove_meta("mk_guest_intro")
+	tree.change_scene_to_file("res://scenes/title/title_screen.tscn")
 
 
 func _confirm_restart() -> void:

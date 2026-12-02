@@ -142,7 +142,14 @@ func _update() -> void:
 	for i in plate_fillings.size():
 		plate_fillings[i].visible = i + 1 in round.collected and not round.completed
 	score_label.text = "Score %04d    Timing %d / 100" % [round.points, round.score()]
-	view.feedback.text = round.judgment if stage == "preparing" else ("Wrap ready — Complete Order to serve" if stage == "ready" else session.message)
+	if stage == "preparing":
+		view.feedback.text = round.judgment if round.started else "Ready — click Start Game."
+	elif stage == "ready":
+		view.feedback.text = "Wrap ready — Complete Order to serve"
+	elif session.manager.get_order(order_id).get("status") == "pending":
+		view.feedback.text = "Accept this ticket at Order Station first."
+	else:
+		view.feedback.text = "Finish roasting and slicing this duck first."
 	view.get_node("Gestures/Card1/Status").text = "Key 1 / show 1 on the beat"
 	view.get_node("Gestures/Card3/Status").text = "Space / fist on ROLL cue"
 	if round.completed:

@@ -421,7 +421,7 @@ func _pause_contents(panel: Control) -> void:
 	var body := _label(panel, _t("Orders and timers are paused.", "订单和计时均已暂停。"), Rect2(80, 136, 500, 28), 20, MUTED)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(panel, _t("Resume", "继续"), Rect2(206, 192, 248, 72), "resume", host._pause)
-	_button(panel, _t("Back to start", "重新开始"), Rect2(206, 292, 248, 72), "back_start", host._confirm_restart)
+	_button(panel, _t("Restart", "重新开始"), Rect2(206, 292, 248, 72), "back_start", host._restart_to_title)
 
 
 func _skin(parent: Control, skin: String, rect: Rect2, border: float) -> void:
