@@ -16,6 +16,8 @@ var fx_root: Control
 var last_hit := 0
 var flights: Array[Tween] = []
 var plate_fillings: Array[TextureRect] = []
+const SAUCE_SPREAD = preload("res://assets/ui/preparation_handoff/filling_sauce.png")
+var sauce_material: ShaderMaterial
 
 
 func initialize(game: Control) -> void:
@@ -48,13 +50,28 @@ func initialize(game: Control) -> void:
 	for number in range(1, 6):
 		var filling := TextureRect.new()
 		filling.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		filling.texture = Piece.FOOD_TEXTURES[number]
+		# A bowl identifies the incoming cue; only sauce belongs on the pancake.
+		filling.texture = SAUCE_SPREAD if number == 5 else Piece.FOOD_TEXTURES[number]
 		filling.position = Vector2(60, 87 + number * 7)
 		filling.size = Vector2(165, 80)
 		filling.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		filling.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plate.add_child(filling)
 		plate_fillings.append(filling)
+		if number == 5:
+			var sauce_patch:=AtlasTexture.new()
+			sauce_patch.atlas=SAUCE_SPREAD
+			sauce_patch.region=Rect2(160,175,245,180)
+			filling.texture=sauce_patch
+			filling.stretch_mode=TextureRect.STRETCH_SCALE
+			filling.position=Vector2(55,85)
+			filling.size=Vector2(180,65)
+			plate.move_child(filling,0) # Sauce goes under the solid ingredients.
+			var shader:=Shader.new()
+			shader.code="shader_type canvas_item; uniform float spread : hint_range(0.0,1.0) = 1.0; void fragment(){ vec4 c=texture(TEXTURE,UV); c.a *= 1.0-smoothstep(spread-0.04,spread,UV.x); COLOR=c; }"
+			sauce_material=ShaderMaterial.new()
+			sauce_material.shader=shader
+			filling.material=sauce_material
 	target = _piece("hit_target", Rect2(555, 452, 160, 160))
 	combo_feedback = _piece("rhythm_feedback", Rect2(535, 353, 185, 95))
 	var frame := _piece("instruction_plaque", Rect2(741, 355, 648, 51))
@@ -157,6 +174,9 @@ func _update() -> void:
 
 
 func _fly(number: int) -> void:
+	if number==5:
+		_spread_sauce()
+		return
 	var food := _piece("ingredient_note", Rect2(TARGET - Vector2(51, 51), Vector2(102, 102)))
 	remove_child(food)
 	fx_root.add_child(food)
@@ -168,3 +188,12 @@ func _fly(number: int) -> void:
 	tween.tween_property(food, "scale", Vector2(0.34, 0.34), 0.32)
 	tween.tween_property(food, "modulate:a", 0.0, 0.12).set_delay(0.23)
 	tween.chain().tween_callback(food.queue_free)
+
+
+func _spread_sauce() -> void:
+	# The bowl stays in the rhythm lane. A short wipe spreads the actual sauce.
+	sauce_material.set_shader_parameter("spread",0.0)
+	var tween:=create_tween()
+	flights.append(tween)
+	tween.tween_method(func(value: float): sauce_material.set_shader_parameter("spread",value),0.0,1.04,0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.finished.connect(func(): flights.erase(tween))

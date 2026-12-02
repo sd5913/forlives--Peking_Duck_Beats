@@ -15,11 +15,12 @@ var tracks: Dictionary = {}
 
 func initialize(game: Control) -> void:
 	host = game
-	player.stream = load("res://assets/rhythm/beat_groove_v4.ogg").duplicate()
-	player.stream.loop = true
+	var shared_track: AudioStreamOggVorbis = load("res://assets/rhythm/shared_kitchen_rhythm.ogg")
+	shared_track = shared_track.duplicate()
+	shared_track.loop = true
+	player.stream = shared_track
 	tracks.prepare = player.stream
-	tracks.roast = load("res://assets/roast_rhythm/roasting_round.ogg").duplicate()
-	tracks.roast.loop = true
+	tracks.roast = shared_track.duplicate()
 	player.volume_db = -10
 	add_child(player)
 	for cue in ["success", "error", "roll"]:
