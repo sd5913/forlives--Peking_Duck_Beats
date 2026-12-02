@@ -22,7 +22,7 @@ We now play one shift across ordering, roasting, preparation and serving. The [s
 5. Read the three scores. **Return to work** unlocks after three seconds. Five served or expired tickets end the shift.
 
 1. 看清小票，点击 **确认接单**，切换到 **烤炉台**。
-2. 烤炉台按 **1 放入、2 取出、3 片鸭**。片鸭需要一秒。两个炉位可同时烤制，切换订单不会停表。
+2. 烤炉台使用[三鸭音游流程](ROAST-RHYTHM-INTEGRATION.md)：**1／2／3** 分别对应三只鸭的翻面与出炉。全部出炉后，每只按圆环提示用 **1** 切三刀，用 **2** 送出满盘。送满三盘后进入料理，余下备料供后续订单使用。旧的一秒片鸭仅用于兼容测试。
 3. 进入 **料理台**，按 **1 鸭肉、2 山楂条、3 葱丝、4 黄瓜丝、5 甜面酱**。卷制前，点击小票上已加入的配菜可移除。只加配方要求的内容。
 4. 按 **空格** 或点击握拳卡卷制，一秒后点击 **完成订单**。有鸭肉但漏加或多加配菜的卷仍可交付，错误会反映在料理分中。
 5. 查看三站评分，三秒后可返回。交付或过期共五单后进入营业汇总。

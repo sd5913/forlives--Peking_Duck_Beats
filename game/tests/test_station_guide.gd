@@ -23,6 +23,11 @@ func _run() -> void:
 	assert(started.is_empty(), "first start does not begin the game yet")
 	assert(game.get_tree().has_meta("mk_guide_seen_roast"), "seen flag recorded")
 	await process_frame
+	# Real camera status updates can request a view refresh during the guide.
+	game.receiver._set_status("Automated status update while reading guide")
+	game._process(.016)
+	assert(is_instance_valid(game._guide_overlay), "status refresh must preserve the unconfirmed guide")
+	assert(started.is_empty(), "refresh must not invoke the start callback")
 
 	# Clock must be frozen while the guide is open.
 	var before: float = game.session.manager.elapsed_seconds

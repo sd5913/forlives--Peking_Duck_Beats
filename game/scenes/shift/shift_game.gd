@@ -511,15 +511,18 @@ func _close_station_guide() -> void:
 			_canvas.remove_child(_guide_overlay)
 		_guide_overlay.queue_free()
 		_guide_overlay = null
+	receiver.invalidate()
+	_key_holds.clear()
+	_dirty = true
 
 
 func _station_guide_lines(station: String) -> Array[String]:
 	if station == "roast":
 		return [
 			"Roasting Station",
-			"01  After Start roast, press 1 at each cue to turn and roast the duck.",
-			"02  When the rings meet, press 1 three times to slice.",
-			"03  Press 2 to send the plate to the cooking station.",
+			"01  Press 1 / 2 / 3 at each duck’s cue to turn, then take it out.",
+			"02  Slice each of the three ducks: press 1 when the rings meet.",
+			"03  Three cuts fill a plate; press 2. Send all three to continue.",
 			"Tip: watch the aura — avoid RAW and BURNS.",
 		]
 	return [
@@ -572,6 +575,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
+	# Camera/status changes must not discard an unconfirmed station guide.
+	if is_instance_valid(_guide_overlay) and _guide_overlay.visible:
+		return
 	if session.roast_rhythm_enabled and is_instance_valid(_roasting_view) and session.station == "roast" and session.rating.is_empty() and not session.summary_visible and _roasting_view.worktop.round == session.roast_round():
 		_roasting_view.refresh_times()
 		_header_buttons["camera"].text = "Restart Camera" if receiver.camera_pid > 0 else "Start Camera"
@@ -624,7 +630,7 @@ func _refresh() -> void:
 			_serving_view.set(key, source_properties[key])
 		_canvas.add_child(_serving_view)
 		_serving_view.initialize(self)
-		_fit_source_view(_serving_view, Vector2(1536, 1024))
+		_fit_source_view(_serving_view, DESIGN_SIZE)
 		_hide_own_pause(_serving_view.get_node_or_null("Pause"))
 		_hide_own_pause(_serving_view.get_node_or_null("Pause2"))
 		_add_shared_header_controls(false)

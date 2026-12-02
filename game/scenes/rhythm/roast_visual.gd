@@ -14,8 +14,8 @@ var round
 var play: Control
 var stage := "start"
 var now := 0.0
-var sides := [0]
-var targets := [4.8]
+var sides := [0, 0, 0]
+var targets := [4.8, 6.0, 7.2]
 var flash := 0.0
 var cuts := 0
 var sending := false
@@ -27,7 +27,8 @@ var hit_positive := true
 var judge: Node2D
 var roast_layer: Control
 var slice_layer: Control
-var duck: Control
+var duck_nodes: Array[Control] = []
+var waiting: Array[TextureRect] = []
 var board_duck: TextureRect
 var plate_food: TextureRect
 var cleaver: TextureRect
@@ -45,15 +46,17 @@ func initialize(game: Control) -> void:
 	roast_layer = Control.new()
 	roast_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(roast_layer)
-	duck = Control.new()
-	duck.position = Vector2(805, 370)
-	duck.size = Vector2(240, 300)
-	duck.pivot_offset = Vector2(120, 150)
-	duck.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	roast_layer.add_child(duck)
-	pic(duck, PALE, Rect2(30,0,180,260))
-	pic(duck, READY, Rect2(30,0,180,260))
-	pic(duck, BURNT, Rect2(30,0,180,260))
+	for i in range(3):
+		var duck := Control.new()
+		duck.position = Vector2(410 + i * 320, 370)
+		duck.size = Vector2(240, 300)
+		duck.pivot_offset = Vector2(120, 150)
+		duck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		roast_layer.add_child(duck)
+		pic(duck, PALE, Rect2(30, 0, 180, 260))
+		pic(duck, READY, Rect2(30, 0, 180, 260))
+		pic(duck, BURNT, Rect2(30, 0, 180, 260))
+		duck_nodes.append(duck)
 	slice_layer = Control.new()
 	slice_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(slice_layer)
@@ -61,6 +64,8 @@ func initialize(game: Control) -> void:
 	plate_food = pic(slice_layer, plate_state(0), Rect2(385,415,340,260))
 	cleaver = pic(slice_layer, load("res://assets/roast_rhythm/cleaver_painted.png"), Rect2(990,390,150,180))
 	cleaver.pivot_offset = Vector2(110,35)
+	for i in range(2):
+		waiting.append(pic(slice_layer, WHOLE, Rect2(1185, 445 + i * 110, 210, 112)))
 	judge = Node2D.new()
 	judge.z_index = 5
 	judge.draw.connect(draw_judgement)
@@ -74,7 +79,7 @@ func initialize(game: Control) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	for i in range(3):
 		pic(self, load("res://assets/roasting/ui/gesture_card_base.png"), Rect2(16+i*480,724,466,157))
-		if i < 2:
+		if i < 3:
 			pic(self, host._textures["hand_%d" % (i+1)], Rect2(40+i*480,740,95,125))
 		var card: Button = host._button(self, "", Rect2(145+i*480,740,320,122), func(): host._perform_action(i+1))
 		card.focus_mode = Control.FOCUS_NONE
@@ -109,20 +114,19 @@ func update_view() -> void:
 	stage = ("handoff" if round.completed else round.stage) if round.started else "start"
 	cuts = round.cuts
 	next_cut = round.next_cut
-	sides[0] = round.side
-	targets[0] = round.target
-	roast_layer.visible = stage in ["start","roast"]
+	sides = round.sides
+	targets = round.targets
+	sending = round.sending
+	roast_layer.visible = stage in ["start","roast","transition"]
 	slice_layer.visible = stage in ["slice","handoff"]
 	var accepted: bool = host.session.manager.get_order(host.session.manager.selected_order_id).get("status") == "accepted"
 	start_button.visible = not round.started
 	start_button.disabled = not accepted or not host.session.can_interact() or host.session.oven_count() >= int(host.session.rules.oven_slots)
 	var running: bool = round.started and not round.completed and host.session.can_interact() and not host._popup_open()
-	cards[0].disabled = not running or (stage == "slice" and cuts >= 3)
-	cards[1].disabled = not running or stage != "slice" or cuts != 3
-	cards[2].disabled = true
-	cards[0].text = "1. Turn this duck\nNext cue: take it out" if stage in ["start","roast"] else "1. Slice when rings meet\nThree cuts fill the plate"
-	cards[1].text = "Watch the next aura" if stage in ["start","roast"] else "2. Send full plate\nContinue to Cooking"
-	cards[2].text = "This ticket's duck\nTiming %d / 100" % round.score()
+	start_button.text = "Use prepared plate" if not host.session.roast_stock.is_empty() else "Start roast"
+	for i in range(3):
+		cards[i].disabled = not running or (round.stage == "roast" and sides[i] >= 2) or (round.stage != "roast" and (i == 2 or sending or (i == 0 and cuts >= 3) or (i == 1 and cuts != 3)))
+		cards[i].text = "%d. Turn duck %d\nSecond cue: take out" % [i + 1, i + 1] if stage in ["start", "roast", "transition"] else ["1. Slice when rings meet\nThree cuts fill one plate", "2. Send full plate\nThen the next duck arrives", "Plates sent: %d / 3\nScore: %d" % [round.served, round.points]][i]
 	if round.started:
 		feedback.text = round.judgment
 	elif not accepted:
@@ -133,11 +137,18 @@ func update_view() -> void:
 		feedback.text = "Oven full — finish another roast first."
 	else:
 		feedback.text = "Ticket accepted — click Start roast."
-	hint.text = "Watch the colour and aura — press 1 at each cue" if stage in ["start","roast"] else "Cuts %d / 3 — press 1 when the rings meet; 2 sends a full plate" % cuts
-	duck.get_child(1).modulate.a = clampf((now-round.started_side)/maxf(BEAT,round.target-round.started_side),0,1)
-	duck.get_child(2).modulate.a = round.scorch
-	var turn_age: float = now-round.started_side
-	duck.scale.x = maxf(.08,absf(cos(turn_age*PI/.4))) if round.side == 1 and turn_age < .4 else 1.0
+	hint.text = "Watch each aura — 1 / 2 / 3 select the matching duck" if stage in ["start", "roast", "transition"] else "Cuts %d / 3 — press 1 when rings meet; 2 sends a full plate" % cuts
+	for i in range(3):
+		var duck: Control = duck_nodes[i]
+		duck.visible = sides[i] < 2
+		duck.get_child(1).modulate.a = clampf((now - round.starts[i]) / maxf(BEAT, round.original_due[i] - round.starts[i]), 0, 1)
+		duck.get_child(2).modulate.a = round.scorch[i]
+		var turn_age: float = now - round.starts[i]
+		duck.scale.x = maxf(.08, absf(cos(turn_age * PI / .4))) if sides[i] == 1 and turn_age < .4 else 1.0
+	for i in range(2):
+		waiting[i].visible = i < 2 - round.served
+	plate_food.position.x = 385.0 - (105.0 * clampf((now - (round.next_duck_at - .35)) / .35, 0, 1) if sending else 0.0)
+	plate_food.modulate.a = 0.0 if sending and round.served == 3 else 1.0
 	if cuts == 0:
 		board_duck.texture = WHOLE
 		board_duck.size = Vector2(340,185)
@@ -165,10 +176,10 @@ func _draw() -> void:
 	var rect := Rect2(350,350,1065,330)
 	draw_style_box(panel(Color("39200e")),rect)
 	draw_texture_rect_region(ROOM,Rect2(355,355,1055,320),Rect2(50,830,1400,160))
-	if stage in ["start","roast"]:
+	if stage in ["start","roast","transition"]:
 		draw_texture_rect_region(ROOM,Rect2(385,370,995,280),Rect2(940,350,570,365))
-		for i in range(1):
-			var x := 925+i*320
+		for i in range(3):
+			var x := 530+i*320
 			draw_line(Vector2(x,365),Vector2(x,390),Color("c99a56"),3)
 			if sides[i]<2:
 				var near := absf(targets[i]-now)
@@ -178,7 +189,7 @@ func _draw() -> void:
 					draw_arc(Vector2(x,515),115,-1.4,0.5,32,Color(1,0.84,0.45,alpha),3,true)
 					draw_colored_polygon(PackedVector2Array([Vector2(x+98,570),Vector2(x+113,558),Vector2(x+112,580)]),Color(1,0.84,0.45,alpha))
 			for j in range(6):
-				var p := Vector2(805+i*320+j*36,640)
+				var p := Vector2(410+i*320+j*36,640)
 				draw_circle(p,6+sin(now*5+j)*2,Color(1,0.39,0.05,0.5))
 	else:
 		# Separate raised maple board, visibly lighter than the surrounding table.

@@ -62,9 +62,6 @@ func initialize(shared_host: Control) -> void:
 		"返回点单台"
 	)
 
-	# Replace the sample ticket with the actual served recipe.
-	$OrderTicket.texture = host._textures.order_main_frame
-
 	var result: Dictionary = session.rating
 	var ticket: Dictionary = result.order
 	var profile: Dictionary = ticket.get("guest_profile", {})
@@ -82,24 +79,33 @@ func initialize(shared_host: Control) -> void:
 		if not path.is_empty() and ResourceLoader.exists(path):
 			set(state + "_texture", Guest.texture_for(profile, state))
 
-	# Display the actual order information.
-	var lines := "%s\n%s\n" % [
-		result.order_id,
-		ticket.recipe_name[host.language]
-	]
-
+	# Keep the contributor's illustrated easel and paper, replacing only its sample content.
+	var paper: TextureRect = $OrderTicket
+	var fill := AtlasTexture.new()
+	fill.atlas = paper.texture
+	fill.region = Rect2(105, 252, 60, 8)
+	host._picture(paper, fill, Rect2(54, 46, 151, 218), false)
+	paper.get_child(paper.get_child_count() - 1).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var receipt := Control.new()
+	receipt.name = "LiveOrderReceipt"
+	receipt.position = Vector2(53, 46)
+	receipt.size = Vector2(151, 218)
+	paper.add_child(receipt)
+	var title: Label = host._label(receipt, result.order_id, Rect2(0, 0, 151, 24), 15)
+	title.add_theme_font_override("font", host._serif_font)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var rows: Array = [{"id": "wrap", "text": "Peking Duck\nWrap × 1"}]
 	for item in ticket.ingredients:
-		lines += "\n%s × %d" % [
-			session.manager.catalog.ingredients[item.id][host.language],
-			int(item.quantity)
-		]
-
-	host._label(
-		self,
-		lines,
-		Rect2(158, 556, 216, 278),
-		18
-	)
+		if item.id == "wrapper":
+			continue
+		rows.append({"id": item.id, "text": "%s × %d" % [session.manager.catalog.ingredients[item.id][host.language], int(item.quantity)]})
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var y := 26.0 if i == 0 else 64.0 + (i - 1) * 28.0
+		if host._textures.has(row.id):
+			host._picture(receipt, host._textures[row.id], Rect2(0, y, 33, 28))
+		var label: Label = host._label(receipt, row.text, Rect2(38, y, 113, 38 if i == 0 else 28), 12)
+		label.add_theme_font_override("font", host._serif_font)
 
 	# Refresh the base customer layout after sizing the scene.
 	base_customer_position = customer.position

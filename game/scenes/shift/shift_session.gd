@@ -10,6 +10,7 @@ const RhythmRound = preload("res://scenes/rhythm/rhythm_round.gd")
 const RoastRound = preload("res://scenes/rhythm/roast_round.gd")
 var roast_rhythm_enabled := false
 var roast_rounds: Dictionary = {}
+var roast_stock: Array[Dictionary] = []
 var rhythm_enabled := false
 var rhythm_rounds: Dictionary = {}
 ## English templates mapped to their Chinese counterparts. Templates keep %s
@@ -111,6 +112,7 @@ func _ready() -> void:
 
 func restart() -> void:
 	roast_rounds.clear()
+	roast_stock.clear()
 	rhythm_rounds.clear()
 	food.clear()
 	results.clear()
@@ -441,7 +443,13 @@ func start_roast_rhythm() -> bool:
 	var round = roast_round()
 	round.started = true
 	food[id].stage = "roasting"
-	_notify("Watch the aura: 1 turns this duck; 1 again takes it out on the next cue.")
+	if not roast_stock.is_empty():
+		round.completed = true
+		round.stage = "ready"
+		_use_roast_plate(id)
+		_notify("Prepared duck plate reserved for this order. Go to Cooking Station.")
+	else:
+		_notify("Three ducks: use 1 / 2 / 3 at each duck’s turn and take-out cues.")
 	return true
 
 
@@ -463,17 +471,29 @@ func roast_strike(number: int) -> bool:
 		return false
 	var id: String = manager.selected_order_id
 	food[id].roast_seconds = round.time
-	if round.stage == "slice":
-		food[id].stage = "slicing"
-		food[id].quality = "burnt" if round.burnt else "cooked"
-	if round.completed:
-		if not manager.transition_order(id, "preparing"):
-			return false
-		food[id].stage = "preparing"
-		food[id].roast_rhythm_score = round.score()
-		station = "prepare"
+	_sync_roast_batch(id, round)
 	changed.emit()
 	return true
+
+
+func _sync_roast_batch(id: String, round) -> void:
+	if round.stage in ["transition", "slice"]:
+		food[id].stage = "slicing"
+	if round.completed and food[id].stage != "preparing":
+		for i in range(3):
+			roast_stock.append({"score": round.plate_score(i), "quality": "burnt" if round.charred[i] else "cooked"})
+		_use_roast_plate(id)
+		changed.emit()
+
+
+func _use_roast_plate(id: String) -> void:
+	if roast_stock.is_empty() or not manager.transition_order(id, "preparing"):
+		return
+	var plate: Dictionary = roast_stock.pop_front()
+	food[id].stage = "preparing"
+	food[id].quality = plate.quality
+	food[id].roast_rhythm_score = plate.score
+	station = "prepare"
 
 
 func rhythm_round():
@@ -507,6 +527,7 @@ func advance_rhythm(delta: float) -> void:
 		var round = active_rhythm_round()
 		if round != null:
 			round.advance(delta)
+			_sync_roast_batch(manager.selected_order_id, round)
 		return
 	if rhythm_enabled and can_interact() and station == "prepare" and current_food().get("stage") == "preparing":
 		rhythm_round().advance(delta)
