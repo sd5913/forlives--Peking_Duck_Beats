@@ -6,6 +6,7 @@ const GOOD := 0.18
 const WINDOW := 0.28
 var started := false
 var completed := false
+var from_stock := false
 var time := 0.0
 var stage := "roast"
 var sides := [0, 0, 0]

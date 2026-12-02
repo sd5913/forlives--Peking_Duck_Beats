@@ -73,7 +73,7 @@ func _run() -> void:
 			assert(round.completed and round.points == 1500 and round.score() == 100)
 			assert(session.roast_stock.size() == 2)
 		else:
-			assert(round.completed and session.roast_stock.size() == available - 1, "later tickets reserve one existing plate, without creating fake orders")
+			assert(round.completed and round.from_stock and round.cuts == 3 and session.roast_stock.size() == available - 1, "later tickets reserve one existing plate, without creating fake orders")
 		assert(session.station == "prepare" and session.current_food().stage == "preparing")
 		game._refresh()
 		assert(session.start_rhythm())

@@ -138,6 +138,9 @@ func update_view() -> void:
 	else:
 		feedback.text = "Ticket accepted — click Start roast."
 	hint.text = "Watch each aura — 1 / 2 / 3 select the matching duck" if stage in ["start", "roast", "transition"] else "Cuts %d / 3 — press 1 when rings meet; 2 sends a full plate" % cuts
+	if round.from_stock:
+		cards[2].text = "Prepared plate reserved\nRemaining stock: %d" % host.session.roast_stock.size()
+		hint.text = "This order has a duck plate — continue at Cooking Station"
 	for i in range(3):
 		var duck: Control = duck_nodes[i]
 		duck.visible = sides[i] < 2
@@ -146,7 +149,7 @@ func update_view() -> void:
 		var turn_age: float = now - round.starts[i]
 		duck.scale.x = maxf(.08, absf(cos(turn_age * PI / .4))) if sides[i] == 1 and turn_age < .4 else 1.0
 	for i in range(2):
-		waiting[i].visible = i < 2 - round.served
+		waiting[i].visible = not round.from_stock and i < 2 - round.served
 	plate_food.position.x = 385.0 - (105.0 * clampf((now - (round.next_duck_at - .35)) / .35, 0, 1) if sending else 0.0)
 	plate_food.modulate.a = 0.0 if sending and round.served == 3 else 1.0
 	if cuts == 0:

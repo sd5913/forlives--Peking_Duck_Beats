@@ -445,6 +445,9 @@ func start_roast_rhythm() -> bool:
 	food[id].stage = "roasting"
 	if not roast_stock.is_empty():
 		round.completed = true
+		round.from_stock = true
+		round.cuts = 3
+		round.judgment = "Prepared plate reserved — go to Cooking Station"
 		round.stage = "ready"
 		_use_roast_plate(id)
 		_notify("Prepared duck plate reserved for this order. Go to Cooking Station.")
