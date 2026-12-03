@@ -13,6 +13,7 @@ These seven tracks were supplied by a group member. JIN Minyi confirmed that the
 | `sauce_spread.ogg` | Successfully adding sauce / 成功涂酱 |
 | `oven_fire.ogg` | Loop while viewing roasting with an occupied oven / 烤炉台有烤鸭时循环 |
 | `score_reveal.ogg` | Final result revealed once / 最终评分揭示一次 |
+| `score_reveal.ogg` (pitched down) | Expired ticket modal — no dedicated "guest is cross" track exists, so the same sting plays at `pitch_scale 0.72` and −4 dB. Replace the `angry` row in `shift_audio.gd` when the team records one. / 订单超时弹窗。组内没有“生气”音效，暂用同一段打分音降调 0.72、音量 −4 dB；组内录好后替换 `shift_audio.gd` 的 `angry` 一行即可。 |
 
 The audio controller lives outside the rebuilt station views. Rendering, changing stations or reopening a ticket does not restart music or replay ingredient cues. Pause suspends sound, and **M** toggles mute even while an overlay is open. Restarting the shift keeps the current mute choice. Audio does not change scoring, gesture mappings or cooking rules.
 

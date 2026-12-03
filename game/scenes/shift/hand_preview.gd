@@ -23,6 +23,10 @@ var landmarks: Array = []
 var gesture_number := -1
 var hand_side := ""
 var _display_points: Array[Vector2] = []
+## "" when the hand is framed properly, otherwise the receiver's state. Only
+## changes the ring: the skeleton itself must keep reading as the same control.
+var proximity := ""
+var _pulse := 0.0
 
 
 func _ready() -> void:
@@ -40,6 +44,13 @@ func set_landmarks(points: Array) -> void:
 func set_gesture(number: int, side: String = "") -> void:
 	gesture_number = number
 	hand_side = side
+
+
+func set_proximity(state: String) -> void:
+	if proximity == state:
+		return
+	proximity = state
+	queue_redraw()
 
 
 func _flat_gesture(number: int) -> Array:
@@ -63,6 +74,9 @@ func _flat_gesture(number: int) -> Array:
 
 
 func _process(delta: float) -> void:
+	if not proximity.is_empty():
+		_pulse = fmod(_pulse + delta, 1.0)
+		queue_redraw()
 	if landmarks.size() != 21:
 		return
 	var target := normalized_positions(_flat_gesture(gesture_number if gesture_number >= 0 else 5), _flat_gesture(5))
@@ -102,7 +116,13 @@ func _draw() -> void:
 	var center := size * 0.5
 	var radius := minf(size.x, size.y) * 0.49
 	draw_circle(center, radius, Color(0.12, 0.055, 0.025, 0.91))
-	draw_arc(center, radius - 2.0, 0.0, TAU, 72, Color("f5bd64"), 2.5, true)
+	var ring := Color("f5bd64")
+	var ring_width := 2.5
+	if not proximity.is_empty():
+		# Slow one-second breath, same language as the workbench hint frame.
+		ring = Color("ffb454")
+		ring_width = 2.5 + 1.8 * (0.5 + 0.5 * sin(_pulse * TAU))
+	draw_arc(center, radius - 2.0, 0.0, TAU, 72, ring, ring_width, true)
 	draw_arc(center, radius - 11.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.48, 0.36), 1.5, true)
 	var active := landmarks.size() == 21
 	var points := _display_points if active and _display_points.size() == 21 else normalized_positions(_flat_gesture(gesture_number if active and gesture_number >= 0 else 5), _flat_gesture(5))

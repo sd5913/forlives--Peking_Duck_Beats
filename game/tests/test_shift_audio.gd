@@ -16,9 +16,12 @@ func _run() -> void:
 	game.receiver.set_process(false)
 	root.focus_exited.disconnect(game._on_focus_lost)
 	game.audio.cue_played.connect(func(cue: String): cues.append(cue))
-	assert(game.audio.players.size() == 7)
+	assert(game.audio.players.size() == 8, "seven team tracks plus the pitched-down bad-news cue")
 	for player in game.audio.players.values():
-		assert(player.stream.get_length() > 0.0, "all seven streams decode")
+		assert(player.stream.get_length() > 0.0, "all eight streams decode")
+	# The expiry cue reuses the scoring sting, so it must be pitched and quieter.
+	assert(game.audio.players.angry.pitch_scale < 1.0, "the bad-news cue is pitched down")
+	assert(game.audio.players.angry.volume_db < game.audio.players.score.volume_db, "the bad-news cue is quieter than the score sting")
 	var music: AudioStreamPlayer = game.audio.players.music
 	assert(music.stream.loop and (not game.audio.playback_enabled or music.playing))
 	check_paused("fire", true)
@@ -86,7 +89,7 @@ func _run() -> void:
 	game.queue_free()
 	await process_frame
 	await create_timer(0.1).timeout
-	print("Shift audio: seven streams, button binding, valid actions, ambience, pause, reveal, arrivals, mute and persistence passed")
+	print("Shift audio: eight streams, button binding, valid actions, ambience, pause, reveal, arrivals, mute and persistence passed")
 	quit()
 
 

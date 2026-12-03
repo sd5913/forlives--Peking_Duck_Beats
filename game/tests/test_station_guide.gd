@@ -13,6 +13,9 @@ func _run() -> void:
 	await process_frame
 	game.receiver.set_process(false)
 	root.focus_exited.disconnect(game._on_focus_lost)
+	# The camera gate lives in its own suite; here the guide is the subject, so the
+	# roast station must not refuse to start for a missing feed.
+	game.require_camera_for_roast = false
 
 	var started: Array[String] = []
 	var cb := func(): started.append("roast")

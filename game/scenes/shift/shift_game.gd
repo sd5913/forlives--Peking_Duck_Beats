@@ -12,6 +12,9 @@ const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const HandPreview = preload("res://scenes/shift/hand_preview.gd")
 const SharedRhythm = preload("res://scenes/rhythm/shared_rhythm.gd")
 const SharedRoastRhythm = preload("res://scenes/rhythm/shared_roast.gd")
+const StationPulse = preload("res://scenes/shift/station_pulse.gd")
+const CameraSpotlight = preload("res://scenes/shift/camera_spotlight.gd")
+const GuestComponent = preload("res://scenes/actors/guest_component.gd")
 @export var roast_rhythm_enabled := true
 const RhythmClock = preload("res://scenes/rhythm/rhythm_clock.gd")
 @export var rhythm_cooking_enabled := true
@@ -53,10 +56,35 @@ var _roast_camera_hint_visible := false
 var _header_buttons: Dictionary = {}
 var _pause_overlay: Control
 var _guide_overlay: Control
+## Dashed frame over the tab the player should open next. Rebuilt only when the
+## recommended station changes, so the pulse animation never restarts.
+var _station_pulse: Control
+var _station_hint_target := ""
+## Dim layer that spotlights the camera button, plus the reminder shown when the
+## player tries to start the roasting game without a live feed.
+var _camera_spotlight: Control
+var _camera_prompt: Control
+var _camera_prompt_until := 0
+## Why the reminder is up: "open" (camera off) or "starting" (worker booting).
+var _camera_prompt_reason := ""
+## Modal shown when a ticket runs out of patience: the guest's angry face, the
+## bad-news cue, and one button back to the counter. Queued so two expiries in the
+## same frame do not stack windows.
+var _expired_notice: Control
+var _expired_queue: Array = []
+## Shift the queued expiries belong to; a restart invalidates them.
+var _expired_shift_id := -1
+## The roasting mini-game is gesture-only, so it waits for a live camera feed.
+## Turn this off to fall back to the action cards / keyboard during a demo.
+@export var require_camera_for_roast := true
 var _pause_button: Button
 var _serif_font: Font
+var _serif_bold: FontVariation
 var _hand_preview: Control
 var _camera_feedback: Label
+## Plate behind the framing coaching line, plus the state it currently mirrors.
+var _proximity_box: StyleBoxFlat
+var _feedback_tone := ""
 var _rail_clocks: Dictionary = {}
 var _oven_clocks: Dictionary = {}
 var _oven_bars: Dictionary = {}
@@ -86,6 +114,10 @@ func _ready() -> void:
 	receiver.status_changed.connect(func(_status): _dirty = true)
 	receiver.hand_changed.connect(_on_hand_changed)
 	session.changed.connect(func(): _dirty = true)
+	# An expired ticket gets its own modal, so the guest's reaction is not buried
+	# in the one-line notice strip.
+	if not session.manager.order_expired.is_connected(_on_order_expired):
+		session.manager.order_expired.connect(_on_order_expired)
 	audio.name = "ShiftAudio"
 	add_child(audio)
 	audio.initialize(self)
@@ -164,15 +196,25 @@ func _add_shared_header_controls(with_station_actions: bool) -> void:
 	_header_buttons["tickets"].add_theme_font_size_override("font_size", 16)
 	_header_buttons["tickets"].size = Vector2(120, 38)
 	if session.station in ["roast", "prepare"]:
-		_camera_feedback = _label(_canvas, "", Rect2(1080, 84, 340, 45), 17, PAPER)
+		_camera_feedback = _label(_canvas, "", Rect2(1080, 80, 340, 40), 17, PAPER)
 		_camera_feedback.name = "LiveCameraStatus"
 		_camera_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_camera_feedback.add_theme_color_override("font_shadow_color", Color(0.12, 0.04, 0.01))
 		_camera_feedback.add_theme_constant_override("shadow_offset_x", 1)
 		_camera_feedback.add_theme_constant_override("shadow_offset_y", 1)
 		_camera_feedback.mouse_filter = Control.MOUSE_FILTER_PASS
+		# Coaching lines carry real words, so they get a plate behind them: gold on
+		# dark wood alone is too quiet to spot mid-round.
+		_proximity_box = StyleBoxFlat.new()
+		_proximity_box.bg_color = Color(0.18, 0.06, 0.02, 0.86)
+		_proximity_box.border_color = Color(0.87, 0.61, 0.24, 0.75)
+		_proximity_box.set_border_width_all(1)
+		_proximity_box.set_corner_radius_all(7)
+		_proximity_box.content_margin_left = 10
+		_proximity_box.content_margin_right = 10
+		_feedback_tone = ""
 		_refresh_camera_feedback()
-	if session.station == "roast" and _roast_camera_hint_visible:
+	if session.station == "roast" and _roast_camera_hint_visible and _camera_prompt_until <= Time.get_ticks_msec():
 		_header_buttons["camera"].modulate = Color(1.20, 1.15, 0.72)
 		var hint_panel := Panel.new()
 		hint_panel.name = "CameraFirstVisitHint"
@@ -204,11 +246,28 @@ func _on_header_camera() -> void:
 
 func _refresh_camera_feedback() -> void:
 	if is_instance_valid(_camera_feedback):
-		_camera_feedback.visible = not (session.station == "roast" and _roast_camera_hint_visible)
-		_camera_feedback.text = receiver.preview_status()
+		var prompted: bool = _camera_prompt_until > Time.get_ticks_msec()
+		# Framing coaching outranks the neutral status: if the hand is out of
+		# frame or badly placed, that is the only thing worth saying.
+		var proximity := receiver.proximity_status()
+		_camera_feedback.visible = not (session.station == "roast" and _roast_camera_hint_visible) and not prompted
+		_camera_feedback.text = receiver.preview_status() if proximity.is_empty() else proximity
+		_camera_feedback.add_theme_color_override("font_color", PAPER if proximity.is_empty() else GOLD)
+		if proximity != _feedback_tone:
+			_feedback_tone = proximity
+			if proximity.is_empty() or _proximity_box == null:
+				_camera_feedback.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+			else:
+				_camera_feedback.add_theme_stylebox_override("normal", _proximity_box)
 		_camera_feedback.tooltip_text = receiver.status
 	if _header_buttons.has("camera"):
-		_header_buttons["camera"].tooltip_text = receiver.status
+		var camera_button: Button = _header_buttons["camera"]
+		var starting := receiver.camera_starting()
+		# The click must visibly land: while the worker imports MediaPipe the only
+		# honest label is "Starting…", otherwise the level looks frozen.
+		camera_button.text = "Starting…" if starting else ("Restart Camera" if receiver.camera_pid > 0 else "Start Camera")
+		camera_button.disabled = starting or not session.can_interact()
+		camera_button.tooltip_text = receiver.status
 
 
 func _load_art() -> void:
@@ -233,6 +292,9 @@ func _fit() -> void:
 	if is_instance_valid(_popup):
 		_popup.scale = Vector2.ONE * factor
 		_popup.position = (size - _popup.size * factor) / 2.0
+	if is_instance_valid(_expired_notice):
+		_expired_notice.scale = Vector2.ONE * factor
+		_expired_notice.position = (size - _expired_notice.size * factor) / 2.0
 
 
 func _fit_source_view(view: Control, source_size: Vector2) -> void:
@@ -289,8 +351,17 @@ func _hide_own_pause(node) -> void:
 
 
 func _process(delta: float) -> void:
+	# A restart invalidates the modal: it explains a ticket that no longer exists
+	# and would otherwise keep the fresh shift frozen.
+	if _expired_shift_id >= 0 and _expired_shift_id != session.shift_id:
+		_expired_shift_id = -1
+		_expired_queue.clear()
+		_clear_expired_notice()
 	var guide_open: bool = is_instance_valid(_guide_overlay) and _guide_overlay.visible
-	if not guide_open:
+	# The expiry modal freezes the shift: reading it must not cost the next ticket
+	# its patience, and it must not eat rhythm beats either.
+	var notice_open := expired_notice_open()
+	if not guide_open and not notice_open:
 		session.advance_time(delta)
 		rhythm_clock.tick(delta)
 	if session.advance_intro(delta):
@@ -298,18 +369,250 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_order_view):
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
-	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open() and not guide_open
+	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open() and not guide_open and not notice_open
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
 	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
 	receiver.gate.release_seconds = 0.12 if rhythm_input else float(session.rules.gesture_release_seconds)
 	_refresh_timers()
 	_refresh_camera_feedback()
+	if is_instance_valid(_hand_preview):
+		_hand_preview.set_proximity("" if receiver.proximity_status().is_empty() else receiver.hand_state)
 	if _dirty and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		if _view_signature() != _last_signature:
 			_refresh()
 		_dirty = false
 	sync_pause_overlay()
+	sync_station_hint()
+	sync_camera_prompt()
+	sync_expired_notice()
+
+
+## True once the camera worker is streaming frames, not merely spawned.
+func camera_ready() -> bool:
+	return receiver.camera_streaming()
+
+
+## The camera slot is only pushed while an accepted ticket is waiting on the
+## roasting station, so idling there with nothing to cook does not nag. A worker
+## that is still booting is not nagged either: dimming the level while the
+## player waits for the lens made the game look frozen.
+func camera_needs_attention() -> bool:
+	if not require_camera_for_roast or camera_ready() or receiver.camera_starting():
+		return false
+	var order: Dictionary = session.manager.get_order(session.manager.selected_order_id)
+	return not order.is_empty() and str(order.get("status", "")) not in ["pending", "served", "expired"]
+
+
+## Which workbench the selected ticket needs next, or "" when there is nothing
+## to switch to. Raw stage mapping rather than order status keeps it correct
+## while the player wanders between stations mid-ticket.
+func station_hint_target() -> String:
+	if session.paused or session.summary_visible or not session.rating.is_empty():
+		return ""
+	if is_instance_valid(_guide_overlay) and _guide_overlay.visible:
+		return ""
+	# Opening the camera comes before the roasting mini-game, so it outranks the
+	# station tabs while the player is on that station.
+	if session.station == "roast" and camera_needs_attention():
+		return "camera"
+	var id: String = session.manager.selected_order_id
+	var order: Dictionary = session.manager.get_order(id)
+	if order.is_empty() or str(order.get("status", "")) in ["pending", "served", "expired"]:
+		return ""
+	var stage: String = str(session.food.get(id, {}).get("stage", "waiting"))
+	var target := "prepare" if stage in ["preparing", "wrapping", "ready"] else "roast"
+	return "" if target == session.station else target
+
+
+## Keeps the dashed frame on the right tab without rebuilding it every frame.
+func sync_station_hint() -> void:
+	var target := station_hint_target()
+	if target == _station_hint_target and (target.is_empty() or is_instance_valid(_station_pulse)):
+		return
+	_station_hint_target = target
+	if is_instance_valid(_station_pulse):
+		if _station_pulse.get_parent() == _canvas:
+			_canvas.remove_child(_station_pulse)
+		_station_pulse.queue_free()
+	_station_pulse = null
+	if is_instance_valid(_camera_spotlight):
+		if _camera_spotlight.get_parent() == _canvas:
+			_canvas.remove_child(_camera_spotlight)
+		_camera_spotlight.queue_free()
+	_camera_spotlight = null
+	if target.is_empty():
+		return
+	var tab: Button
+	if target == "camera":
+		tab = _header_buttons.get("camera") as Button
+	else:
+		tab = _header_buttons.get("nav_" + target) as Button
+	if tab == null or not is_instance_valid(tab) or tab.get_parent() != _canvas:
+		return
+	# Dim everything else first, then draw the frame on top of the slot.
+	if target == "camera":
+		var spotlight := CameraSpotlight.new()
+		spotlight.name = "CameraSpotlight"
+		spotlight.size = DESIGN_SIZE
+		spotlight.hole = tab.get_rect().grow(8.0)
+		_canvas.add_child(spotlight)
+		_camera_spotlight = spotlight
+		# The coaching line next to the button explains the click, so it has to
+		# stay above the dim instead of being swallowed by it.
+		var visit_hint := _canvas.get_node_or_null("CameraFirstVisitHint")
+		if visit_hint != null:
+			_canvas.move_child(visit_hint, _canvas.get_child_count() - 1)
+	var pulse := StationPulse.new()
+	pulse.name = "StationSwitchHint"
+	# 10px of padding on every side leaves room for the frame to breathe outward
+	# without spilling onto the neighbouring tab.
+	pulse.position = tab.position - Vector2(10, 10)
+	pulse.size = tab.size + Vector2(20, 20)
+	_canvas.add_child(pulse)
+	_station_pulse = pulse
+
+
+## Reminder shown when the roasting game is requested without a live feed.
+func show_camera_prompt() -> void:
+	_camera_prompt_until = Time.get_ticks_msec() + 4500
+	_dirty = true
+	sync_camera_prompt()
+
+
+func sync_camera_prompt() -> void:
+	# A live feed dismisses the reminder immediately; otherwise it fades on its
+	# own so the nudge never turns into a permanent wall of text.
+	var active := Time.get_ticks_msec() < _camera_prompt_until and not camera_ready()
+	if not active:
+		_clear_camera_prompt()
+		return
+	if not _header_buttons.has("camera"):
+		return
+	# Booting the camera is a different message from forgetting to open it, so a
+	# stale panel is rebuilt rather than left saying the wrong thing.
+	var reason := "starting" if receiver.camera_starting() else "open"
+	if is_instance_valid(_camera_prompt) and reason == _camera_prompt_reason:
+		return
+	_clear_camera_prompt()
+	_camera_prompt_reason = reason
+	_camera_prompt = Control.new()
+	_camera_prompt.name = "CameraRequiredPrompt"
+	_camera_prompt.position = Vector2(992, 74)
+	_camera_prompt.size = Vector2(438, 64)
+	_camera_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_camera_prompt)
+	var panel := Panel.new()
+	panel.size = _camera_prompt.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.28, 0.11, 0.03, 0.94)
+	style.border_color = Color("ffd06f")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	panel.add_theme_stylebox_override("panel", style)
+	_camera_prompt.add_child(panel)
+	var message := _t("Camera is starting · top right\nGive it a second, then press Start roast.", "摄像头正在启动 · 右上角\n稍等一下再点 Start roast。") if reason == "starting" else _t("Open the camera first · top right\nThe roasting game needs a live camera feed.", "请先打开右上角摄像头\n烤鸭小游戏需要摄像头画面。")
+	var label := _label(_camera_prompt, message, Rect2(10, 4, 418, 56), 16, PAPER)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _clear_camera_prompt() -> void:
+	if is_instance_valid(_camera_prompt):
+		if _camera_prompt.get_parent() == _canvas:
+			_canvas.remove_child(_camera_prompt)
+		_camera_prompt.queue_free()
+	_camera_prompt = null
+	_camera_prompt_reason = ""
+
+
+## Capture the guest now: an expired order may be dropped from the manager, and
+## the modal needs the angry face after that.
+func _on_order_expired(id: String) -> void:
+	var order: Dictionary = session.manager.get_order(id)
+	var profile: Dictionary = order.get("guest_profile", {})
+	_expired_shift_id = session.shift_id
+	_expired_queue.append({"id": id, "profile": profile.duplicate(true)})
+
+
+func expired_notice_open() -> bool:
+	return is_instance_valid(_expired_notice)
+
+
+## Opens one queued expiry at a time, and never on top of the guide, the pause
+## panel or the shift summary.
+func sync_expired_notice() -> void:
+	if _expired_queue.is_empty() or expired_notice_open():
+		return
+	if session.paused or session.summary_visible:
+		return
+	if is_instance_valid(_guide_overlay) and _guide_overlay.visible:
+		return
+	_show_expired_notice(_expired_queue.pop_front())
+
+
+func _show_expired_notice(entry: Dictionary) -> void:
+	var profile: Dictionary = entry.get("profile", {})
+	var notice := Control.new()
+	notice.name = "ExpiredOrderNotice"
+	notice.size = DESIGN_SIZE
+	# Blocks the station underneath: the guest has already left, so nothing there
+	# is worth clicking until the player acknowledges it.
+	notice.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(notice)
+	_expired_notice = notice
+	var scrim := ColorRect.new()
+	scrim.color = Color(0.07, 0.03, 0.01, 0.78)
+	scrim.size = DESIGN_SIZE
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	notice.add_child(scrim)
+	var panel := Panel.new()
+	panel.name = "ExpiredPanel"
+	panel.position = Vector2(300, 218)
+	panel.size = Vector2(840, 464)
+	panel.add_theme_stylebox_override("panel", _style("parchment_panel"))
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	notice.add_child(panel)
+	# Same angry texture the result screen uses for a bad plate.
+	var angry: Texture2D = GuestComponent.texture_for(profile, "angry")
+	if angry != null:
+		_picture(panel, angry, Rect2(28, 44, 316, 360)).name = "AngryGuest"
+	# One heading, no ticket id or guest name: the face already says who it is, and
+	# the guest's name is on the ticket behind the modal.
+	var title := _label(panel, _t("Order Expired", "订单超时"), Rect2(368, 84, 440, 64), 42, INK)
+	title.name = "ExpiredTitle"
+	title.clip_text = false
+	title.add_theme_font_override("font", _bold_serif())
+	_label(panel, _t("The guest waited too long and left.\nThe oven slot, duck and wrap were cleared.", "顾客等太久离开了。\n炉位、烤鸭和饼卷已清空。"), Rect2(368, 168, 440, 104), 21, INK)
+	var back := _button(panel, _t("Back to Order Station", "返回点单台"), Rect2(368, 300, 330, 68), _dismiss_expired_notice)
+	back.name = "ExpiredBackButton"
+	# Paper button, so the caption must be ink and in the same serif as the
+	# heading. The focus colour is set too: a focused Button falls back to the
+	# theme's white, which is what made this caption unreadable.
+	back.add_theme_font_override("font", _serif_font)
+	back.add_theme_font_size_override("font_size", 24)
+	for key in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		back.add_theme_color_override(key, INK)
+	receiver.invalidate()
+	_key_holds.clear()
+	audio.play_cue("angry")
+	_fit()
+	back.grab_focus()
+
+
+func _dismiss_expired_notice() -> void:
+	_clear_expired_notice()
+	# The counter is where the next guest shows up, so the modal always lands there.
+	_navigate("order")
+
+
+func _clear_expired_notice() -> void:
+	if is_instance_valid(_expired_notice):
+		remove_child(_expired_notice)
+		_expired_notice.queue_free()
+	_expired_notice = null
+	receiver.invalidate()
+	_key_holds.clear()
 
 
 func _popup_open() -> bool:
@@ -421,6 +724,9 @@ func _select(id: String) -> void:
 
 
 func _pause() -> void:
+	# The expiry modal owns the screen; pausing underneath it would only confuse.
+	if expired_notice_open():
+		return
 	preparation_highlight = -1
 	session.set_paused(not session.paused)
 	receiver.invalidate()
@@ -485,6 +791,11 @@ func _cycle_scoring_mode() -> void:
 ## across station switches and order cycles within one play session.
 func start_station_game(station: String, start_callback: Callable) -> void:
 	if _guide_overlay != null or _popup_open() or session.paused:
+		return
+	# The roasting station is gesture-only; a dead camera would leave the player
+	# pressing keys at a mini-game that never acknowledges them.
+	if station == "roast" and require_camera_for_roast and not camera_ready():
+		show_camera_prompt()
 		return
 	var key := "mk_guide_seen_" + station
 	var seen: bool = get_tree().has_meta(key) and bool(get_tree().get_meta(key))
@@ -635,8 +946,15 @@ func _refresh() -> void:
 	_header_buttons.clear()
 	_hand_preview = null
 	_camera_feedback = null
+	_proximity_box = null
+	_feedback_tone = ""
 	_pause_button = null
 	_guide_overlay = null
+	_station_pulse = null
+	_station_hint_target = ""
+	_camera_spotlight = null
+	_camera_prompt = null
+	_camera_prompt_reason = ""
 	for child in _canvas.get_children():
 		_canvas.remove_child(child)
 		child.queue_free()
@@ -889,6 +1207,8 @@ func _build_summary() -> void:
 
 func _restart() -> void:
 	preparation_highlight = -1
+	_expired_queue.clear()
+	_clear_expired_notice()
 	session.restart()
 	receiver.invalidate()
 	_key_holds.clear()
@@ -1105,7 +1425,7 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: C
 	return label
 
 
-func _picture(parent: Control, texture: Texture2D, rect: Rect2, preserve: bool = true) -> void:
+func _picture(parent: Control, texture: Texture2D, rect: Rect2, preserve: bool = true) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.position = rect.position
 	picture.size = rect.size
@@ -1115,6 +1435,7 @@ func _picture(parent: Control, texture: Texture2D, rect: Rect2, preserve: bool =
 	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(picture)
+	return picture
 
 
 ## Kept as a no-op so external callers stay valid; the build is English-only.
@@ -1146,3 +1467,13 @@ func _roast_quality(quality: String) -> String:
 
 func _t(en: String, zh: String) -> String:
 	return zh if language == "zh" else en
+
+
+## Faux bold for headings: the project ships one weight of Bree Serif, so the
+## only way to get a heavier line is to embolden the base font.
+func _bold_serif() -> FontVariation:
+	if _serif_bold == null:
+		_serif_bold = FontVariation.new()
+		_serif_bold.base_font = _serif_font
+		_serif_bold.variation_embolden = 0.75
+	return _serif_bold

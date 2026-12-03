@@ -55,6 +55,26 @@ The original recipe catalog is preserved. The integrated session uses a private 
 
 原配方文件保留。整合流程使用独立副本：暂不生成白糖和哈密瓜配方，每种食材一份，以符合本次五输入流程；最终配方与份量需策划确认。
 
+### Expired ticket modal / 超时订单弹窗
+
+When patience runs out, `shift_game` raises a modal instead of leaving the news in the notice strip: a parchment panel with the guest's `angry` expression (the same `expressions.angry` texture the rating screen uses), the order id and guest name, what was cleared, and one **Back to Order Station** button. The bad-news cue plays once.
+
+耐心归零时，`shift_game` 会弹出窗口，而不是只在提示条里写一行：羊皮纸面板 + 顾客的 `angry` 立绘（与评分场景共用 `expressions.angry` 贴图）、订单号与客人名、被清空了哪些东西，以及一个 **返回点单台** 按钮，并播一次“坏消息”音效。
+
+- The shift clock and the rhythm clock **freeze** while it is open, so reading it cannot cost the next ticket its patience or eat beats. Order patience resumes the moment it closes.
+- Expiries are queued: two tickets timing out in the same frame produce two modals in sequence, never a stacked window.
+- It defers while the shift is paused or the summary is on screen, and it is dropped on restart (`session.shift_id` mismatch) so a stale modal can never freeze a fresh shift.
+- The modal lives on the game root, not on `_canvas`, so the view refresh that follows an expiry cannot delete it.
+
+- 窗口打开时**冻结**营业时钟与节奏时钟：读提示不会让下一单的耐心流失，也不会白吃节拍。关闭后立即恢复。
+- 超时事件排队：同一帧两单超时会先后弹出，不会叠窗。
+- 暂停中或结算页时不弹；重开后（`session.shift_id` 不匹配）直接丢弃，避免旧弹窗冻住新一轮营业。
+- 弹窗挂在游戏根节点而非 `_canvas`，因此超时后触发的界面重绘不会把它删掉。
+
+The guest library has no dedicated cross sound, so the modal reuses `score_reveal.ogg` pitched to 0.72 and 4 dB quieter (see `assets/audio/README.md`). Replace the `angry` row in `shift_audio.gd` once the team records one.
+
+组内没有专门的“生气”音效，弹窗复用 `score_reveal.ogg`，降调至 0.72、音量再低 4 dB（见 `assets/audio/README.md`）。组内录好后替换 `shift_audio.gd` 里的 `angry` 一行即可。
+
 ## Camera / 摄像头
 
 Use Python 3.10–3.12, preferably 3.12, from the repository root:
@@ -72,6 +92,49 @@ Then click **Camera**. On Windows, `py -3.12 tools/setup_shift_camera.py` create
 Pause, switching stations/tickets and restart require a neutral release before another camera action. Stale signals are released. Camera setup errors leave keyboard/mouse controls usable. Exported packs currently support keyboard/mouse; camera launch requires the source checkout and its local environment.
 
 暂停、切换工作区或订单、重开后，都要释放手势再触发；信号中断会释放输入。相机环境异常不会阻断键鼠。导出资源包支持键鼠；从游戏启动摄像头需要源码目录和本地环境。
+
+### Camera gate on the roasting station / 烤鸭台摄像头门槛
+
+The roasting mini-game is gesture-only, so it refuses to start until the worker is actually streaming: `gesture_receiver.camera_streaming()` requires a worker pid, at least one received sample and a sample age under 0.8 s. Merely spawning the worker does not count.
+
+烤鸭小游戏只能用手势玩，所以在画面真正流入前不允许开始：`camera_streaming()` 要求 worker 进程号、至少收到过一帧样本、且样本新鲜度在 0.8 秒内。仅启动进程不算就绪。
+
+While a ticket is accepted and waiting on that station without a feed, `shift_game.sync_station_hint()` dims the rest of the canvas (`camera_spotlight.gd`, four bands around a transparent slot plus a warm halo) and draws the same breathing dashed frame on the Camera tab, so the next action is unmistakable. The first-visit coaching line is lifted above the dim so it stays readable. Clicking **Start roast** anyway shows a 4.5 s reminder instead of opening the station guide; a live feed clears both the dim and the reminder immediately.
+
+订单已接、停在该站、画面未流入时，`sync_station_hint()` 会把画布其余区域压暗（`camera_spotlight.gd`：四段矩形留出透明窗口 + 暖色光晕），并在摄像头标签上画同样的呼吸虚线框。首次指引文字被提到遮罩之上，保持可读。此时点 **Start roast** 不会打开工作区指引，而是弹出 4.5 秒提示；画面流入后遮罩与提示同时消失。
+
+`shift_game.require_camera_for_roast` (default `true`) is the demo escape hatch: turning it off restores the old behaviour with no gate, no dim and no reminder.
+
+`require_camera_for_roast`（默认 `true`）是演示用逃生开关：关掉即回到无门槛、无遮罩、无提示的旧行为。
+
+Booting is not nagging. The worker needs several seconds to import MediaPipe and open the lens, so `gesture_receiver.camera_starting()` reports that window and the level stops pushing: no dim, no dashed frame, and the button reads **Starting…** while it is disabled. Only after `STARTUP_TIMEOUT` (8 s) of silence does the prompt come back, because silence past that deadline means a real failure. Pressing the button again during the boot is ignored on purpose — a second click used to kill a worker that was one frame from being ready, which is what made the level look frozen.
+
+启动中不算“需要处理”。worker 需要几秒导入 MediaPipe 并打开镜头，这段时间由 `camera_starting()` 报出，界面就不推销了：不压暗、不画虚线框，按钮显示 **Starting…** 并禁用。只有超过 `STARTUP_TIMEOUT`（8 秒）还没有画面，才重新提示——那说明是真失败。启动期间再点按钮会被故意忽略：以前第二次点击会杀掉只差一帧就绪的 worker，这也是“画面像卡住”的原因之一。
+
+### Hand framing feedback / 手部取景反馈
+
+MediaPipe only returns normalised 2D landmarks, so distance is inferred, never measured. `gesture_receiver.gd` classifies the hand every frame into `ok` / `far` / `near` / `absent`:
+
+MediaPipe 只返回归一化二维坐标，所以“远近”只能推断、无法实测。`gesture_receiver.gd` 每帧把手分成 `ok` / `far` / `near` / `absent` 四档：
+
+| State | Rule | Coaching line |
+|---|---|---|
+| `absent` | no landmarks in the sample | No hand seen · move closer |
+| `far` | palm span (index↔pinky knuckle) below `far_span` | Too far · move closer |
+| `near` | landmarks inside the 1.2% border, or palm span above `near_span` | Too close · step back |
+| `ok` | everything else | — (neutral camera status stays) |
+
+Palm span is measured in frame-height units: x is multiplied by 16/9 first, because MediaPipe normalises x and y separately and a raw 2D distance would call every player "too far". Defaults are 0.085 and 0.34 (roughly 1.15 m and 0.3 m from a 60° webcam); override per venue without a rebuild:
+
+掌心跨度按“画幅高度”计：x 先乘 16/9，因为 MediaPipe 的 x、y 分别归一化，直接用二维距离会把所有人都判成“太远”。默认阈值 0.085 / 0.34（约 60° 摄像头下 1.15 m 与 0.3 m），现场可用环境变量改，无需重编译：
+
+```sh
+MAGIC_KITCHEN_HAND_FAR=0.095 MAGIC_KITCHEN_HAND_NEAR=0.30
+```
+
+A state must hold `STATE_HOLD` (0.15 s) before it is reported, so a single dropped frame never flashes a hint. The line appears in the camera status slot with a dark plate behind it, and the hand-preview ring breathes amber while the framing is off. Both rhythm stations share this feedback, and nothing here pauses or scores anything — it is coaching only.
+
+状态需要连续保持 0.15 秒才会上报，单帧掉手不会闪提示。提示出现在摄像头状态栏（带深色底板），同时手势预览圆环以琥珀色呼吸。烤鸭与料理两个节奏站都共用这套反馈；它只负责提示，不暂停、不判分。
 
 ## Checks / 检查
 

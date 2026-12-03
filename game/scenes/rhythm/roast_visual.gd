@@ -9,6 +9,11 @@ const BEAT := 0.6
 const APPROACH := 1.2
 const GOOD := 0.18
 const PERFECT := 0.09
+## Shared anchor for the instruction line. Keeping one rect for every stage and
+## every cut count stops the text from drifting between cuts 1/2/3.
+const HINT_RECT := Rect2(350, 682, 1060, 34)
+const HINT_ROAST := "1 / 2 / 3 fingers turn the matching duck when its aura closes"
+const HINT_SLICE := "Slice — 1 finger   ·   Send plate / switch station — 2 fingers"
 var host: Control
 var round
 var play: Control
@@ -74,9 +79,14 @@ func initialize(game: Control) -> void:
 	feedback.add_theme_font_override("font", host._serif_font)
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint = host._label(self, "", Rect2(350,685,1060,36), 20, Color("ffe6ad"))
+	# One fixed line under the play area. The text never depends on cut progress,
+	# so all three cuts keep exactly the same anchor and width.
+	hint = host._label(self, "", HINT_RECT, 21, Color("ffe6ad"))
+	hint.name = "RoastHint"
 	hint.add_theme_font_override("font", host._serif_font)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint.clip_text = false
 	for i in range(3):
 		pic(self, load("res://assets/roasting/ui/gesture_card_base.png"), Rect2(16+i*480,724,466,157))
 		if i < 3:

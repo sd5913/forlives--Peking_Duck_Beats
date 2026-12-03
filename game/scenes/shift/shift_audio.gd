@@ -1,7 +1,13 @@
 extends Node
 ## Persistent audio presentation; gameplay state and score calculations stay in the session.
 signal cue_played(cue: String)
-const FILES := {"music": "kitchen_music", "fire": "oven_fire", "ingredient": "ingredient_add", "sauce": "sauce_spread", "arrival": "order_arrival", "score": "score_reveal", "ui": "ui_click"}
+const FILES := {"music": "kitchen_music", "fire": "oven_fire", "ingredient": "ingredient_add", "sauce": "sauce_spread", "arrival": "order_arrival", "score": "score_reveal", "ui": "ui_click", "angry": "score_reveal"}
+## The team supplied seven tracks and none of them is a disappointed guest, so
+## the bad-news cue is the scoring sting pitched down. Swap the FILES row for a
+## dedicated line the moment the team records one.
+const PITCH := {"angry": 0.72}
+## Slightly quieter than the score sting: it is bad news, not a reward.
+const GAIN := {"angry": -4.0}
 var host: Control
 var session: Node
 var players: Dictionary = {}
@@ -22,6 +28,8 @@ func initialize(game: Control) -> void:
 		stream.loop = cue in ["music", "fire"]
 		player.stream = stream
 		player.volume_db = -20.0 if cue == "music" else (-28.0 if cue == "fire" else -10.0)
+		player.volume_db += float(GAIN.get(cue, 0.0))
+		player.pitch_scale = float(PITCH.get(cue, 1.0))
 		add_child(player)
 		players[cue] = player
 	_created = session.created_count
@@ -80,7 +88,7 @@ func sync() -> void:
 	var rhythm_active: bool = active_round != null and active_round.started and not active_round.completed
 	players.music.stream_paused = session.paused or muted or rhythm_active
 	players.fire.stream_paused = session.paused or muted or session.station != "roast" or session.oven_count() == 0 or not session.rating.is_empty() or session.summary_visible
-	for cue in ["ingredient", "sauce", "arrival", "score", "ui"]:
+	for cue in ["ingredient", "sauce", "arrival", "score", "ui", "angry"]:
 		players[cue].stream_paused = session.paused or muted
 
 

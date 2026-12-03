@@ -49,6 +49,9 @@ var rating_elapsed := 0.0
 var summary_visible := false
 var arrivals_elapsed := 0.0
 var created_count := 0
+## Bumped by every restart; the UI uses it to drop anything that belonged to the
+## previous shift (an expiry modal, for example).
+var shift_id := 0
 var difficulty := 1
 ## Score balancing profile read from data/shift_rules.json -> scoring.modes.
 ## "relaxed" (the default) gives a generous clock, a softer burn penalty and
@@ -125,6 +128,7 @@ func _ready() -> void:
 
 
 func restart() -> void:
+	shift_id += 1
 	roast_rounds.clear()
 	roast_stock.clear()
 	rhythm_rounds.clear()
