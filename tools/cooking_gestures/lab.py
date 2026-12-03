@@ -183,10 +183,10 @@ def main():
                 with lab.lock: jpg=lab.jpg
                 return self.reply(jpg or b'', 'image/jpeg',200 if jpg else 204)
             if path=='/': file=ROOT/'web/index.html'
-            elif path.startswith('/icons/') and path[7:] in [a+'.svg' for a in ACTIONS]:
+            elif path.startswith('/icons/') and path[7:] in [a+'.png' for a in ACTIONS]:
                 file=ROOT.parents[1]/'docs/design/cooking_gestures_v2/icons'/path[7:]
             else: return self.reply({'error':'Not found'},status=404)
-            return self.reply(file.read_bytes(),'image/svg+xml' if file.suffix=='.svg' else 'text/html; charset=utf-8')
+            return self.reply(file.read_bytes(),'image/png' if file.suffix=='.png' else 'text/html; charset=utf-8')
         def do_POST(self):
             origin=self.headers.get('Origin','')
             if origin and origin not in (f'http://127.0.0.1:{args.port}',f'http://localhost:{args.port}'):
