@@ -5,6 +5,7 @@ signal start_requested
 signal guide_acknowledged
 
 const DESIGN_SIZE := Vector2(1440, 900)
+const UI_FONT = preload("res://assets/fonts/bree_serif_regular.ttf")
 const GAME_SCENE := "res://scenes/shift/shift_game.tscn"
 ## Scoring profiles live with the rest of the shift balance so both screens
 ## agree on the default without duplicating numbers here.
@@ -128,9 +129,9 @@ func _show_guide() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	margin.add_child(box)
-	box.add_child(_text(_t("玩法指引", "How to play"), 32, INK))
+	box.add_child(_text(_t("玩法指引", "How to play"), 34, INK))
 	for line in _guide_lines():
-		box.add_child(_text(line, 20, INK))
+		box.add_child(_text(line, 21, INK))
 	box.add_child(_scoring_row())
 	var ack := _text_button(_t("我知道了", "Got it"), 24, _on_guide_ack)
 	ack.custom_minimum_size = Vector2(260, 62)
@@ -241,7 +242,7 @@ func _t(zh: String, en: String) -> String:
 func _text(content: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = content
-	label.add_theme_font_override("font", _font)
+	label.add_theme_font_override("font", UI_FONT if language == "en" else _font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -253,7 +254,7 @@ func _text_button(content: String, font_size: int, callback: Callable) -> Button
 	var button := Button.new()
 	button.text = content
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_font_override("font", _font)
+	button.add_theme_font_override("font", UI_FONT if language == "en" else _font)
 	button.add_theme_font_size_override("font_size", font_size)
 	button.add_theme_color_override("font_color", INK)
 	button.add_theme_color_override("font_hover_color", INK)
