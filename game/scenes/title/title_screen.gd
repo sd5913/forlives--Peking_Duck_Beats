@@ -5,6 +5,7 @@ signal start_requested
 signal guide_acknowledged
 
 const DESIGN_SIZE := Vector2(1440, 900)
+const UI_FONT = preload("res://assets/fonts/bree_serif_regular.ttf")
 const GAME_SCENE := "res://scenes/shift/shift_game.tscn"
 ## Scoring profiles live with the rest of the shift balance so both screens
 ## agree on the default without duplicating numbers here.
@@ -128,9 +129,9 @@ func _show_guide() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	margin.add_child(box)
-	box.add_child(_text(_t("玩法指引", "How to play"), 32, INK))
+	box.add_child(_text(_t("玩法指引", "How to play"), 34, INK))
 	for line in _guide_lines():
-		box.add_child(_text(line, 20, INK))
+		box.add_child(_text(line, 21, INK))
 	box.add_child(_scoring_row())
 	var ack := _text_button(_t("我知道了", "Got it"), 24, _on_guide_ack)
 	ack.custom_minimum_size = Vector2(260, 62)
@@ -201,7 +202,7 @@ func _guide_lines() -> Array[String]:
 		return [
 			"01  接单：顾客走到柜台前说出诉求，点鼠标读完对话。",
 			"02  核对：左侧小票列出配料与忌口，看清再接单。",
-			"03  烤炉：开始烤制，在两次提示点按 1 翻面／出炉；圆环对齐时按 1 切三刀，按 2 送盘。",
+			"03  烤炉：1／2／3 分别对应三只鸭，按提示翻面／出炉；全部出炉后用 1 切片，每只三刀，用 2 送盘，共三盘。",
 			"04  料理：开始节奏，在判定圈按 1–5 接所需配料，放过多余配料，卷制提示时握拳／空格。",
 			"05  交付：完成后交付；三站评分取平均。",
 			"暂停：右上角按钮或 Esc 才会暂停，切走窗口不会暂停。",
@@ -209,7 +210,7 @@ func _guide_lines() -> Array[String]:
 	return [
 		"01  Orders: the guest walks up and speaks. Click to read on.",
 		"02  Check the ticket on the left: ingredients and exclusions.",
-		"03  Roast: start; 1 turns/removes on cue. Slice three times with 1 when rings meet; 2 sends the plate.",
+		"03  Roast: 1–3 select ducks; turn/take out on cue. Then 1 cuts on the rings, 2 sends: 3 cuts per duck, 3 plates.",
 		"04  Cook: start rhythm; catch needed food at HIT TARGET with 1–5. Skip extras; fist / Space on ROLL.",
 		"05  Serve: deliver the wrap; the three station scores are averaged.",
 		"Pause: only the top-right button or Esc pauses. Switching windows does not pause.",
@@ -241,7 +242,7 @@ func _t(zh: String, en: String) -> String:
 func _text(content: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = content
-	label.add_theme_font_override("font", _font)
+	label.add_theme_font_override("font", UI_FONT if language == "en" else _font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -253,7 +254,7 @@ func _text_button(content: String, font_size: int, callback: Callable) -> Button
 	var button := Button.new()
 	button.text = content
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.add_theme_font_override("font", _font)
+	button.add_theme_font_override("font", UI_FONT if language == "en" else _font)
 	button.add_theme_font_size_override("font_size", font_size)
 	button.add_theme_color_override("font_color", INK)
 	button.add_theme_color_override("font_hover_color", INK)
