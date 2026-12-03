@@ -34,6 +34,8 @@ const MESSAGE_ZH := {
 	"This ticket is no longer available.": "这张小票已不可交付。",
 	"Order served. Showing the three station scores.": "订单已交付，正在展示三站评分。",
 	"%s expired. Its oven slot, duck and wrap were cleared.": "%s 已超时，炉位、烤鸭和饼卷已清空。",
+	"Unknown scoring mode.": "未知的评分模式。",
+	"Scoring set to %s.": "评分模式已切换为%s。",
 }
 var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
 var guest_library: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GUEST_LIBRARY_PATH))
@@ -48,6 +50,13 @@ var summary_visible := false
 var arrivals_elapsed := 0.0
 var created_count := 0
 var difficulty := 1
+## Score balancing profile read from data/shift_rules.json -> scoring.modes.
+## "relaxed" (the default) gives a generous clock, a softer burn penalty and
+## blends rhythm accuracy with the recipe instead of capping it; "classic" keeps
+## the original strict formula (linear clock, burnt = 0, min() lock) as a
+## separate harder scoring mode. Only scoring changes - guests and rhythm charts
+## stay identical, so both modes are directly comparable.
+var scoring_mode := "relaxed"
 ## Orders follow guests: only an appearing guest creates a ticket. Scheduled
 ## arrivals are disabled by default; raising difficulty enables later guests.
 var auto_arrivals := false
@@ -107,6 +116,11 @@ func _ready() -> void:
 	manager.catalog.ingredients.hawthorn = {"en": "Hawthorn strips", "zh": "山楂条", "icon": "hawthorn"}
 	add_child(manager)
 	manager.order_expired.connect(_expire)
+	# The rules file owns the default balance so the profiles can be tuned
+	# without touching code. Unknown values fall back to relaxed.
+	var configured := str(rules.get("scoring", {}).get("default_mode", "relaxed"))
+	if rules.get("scoring", {}).get("modes", {}).has(configured):
+		scoring_mode = configured
 	restart()
 
 
@@ -608,6 +622,7 @@ func serve_current() -> bool:
 	var required: Array = []
 	for item in order.ingredients:
 		required.append(item.id)
+	var profile := scoring_profile()
 	var prep_score := 0
 	for ingredient in rules.ingredient_actions:
 		if (ingredient in required) == (ingredient in food[id].ingredients):
@@ -615,15 +630,22 @@ func serve_current() -> bool:
 	if rhythm_enabled:
 		if not food[id].has("rhythm_score"):
 			return _reject("Finish the rhythm round before serving.")
-		prep_score = mini(prep_score, int(food[id].rhythm_score))
-	var wait_score := clampf(float(order.remaining_seconds) / float(rules.patience_seconds) * 100.0, 0, 100)
-	var roast_score := int(rules.roast_scores[food[id].quality])
+		prep_score = _combine_score(prep_score, int(food[id].rhythm_score), profile.get("prep", {}), "ingredient")
+	var wait_score := _wait_score(order, profile)
+	var roast_block: Dictionary = profile.get("roast", {})
+	# Profiles may override the heat points; classic omits them and keeps the
+	# original table straight from the rules file.
+	var roast_table: Dictionary = rules.roast_scores
+	var override = roast_block.get("scores", null)
+	if override is Dictionary:
+		roast_table = override
+	var roast_score := int(roast_table.get(food[id].quality, 0))
 	if roast_rhythm_enabled:
 		if not food[id].has("roast_rhythm_score"):
 			return _reject("Finish the roast and send the sliced plate before serving.")
-		roast_score = mini(roast_score, int(food[id].roast_rhythm_score))
-	var total := roundi((wait_score + roast_score + prep_score) / 3.0)
-	var result := {"order_id": id, "customer_name": order.customer_name.duplicate(true), "order": order.duplicate(true), "ingredients": food[id].ingredients.duplicate(), "quality": food[id].quality, "wait_score": wait_score, "roast_score": roast_score, "prep_score": prep_score, "total": total, "reaction": "Happy" if total >= 90 else ("Satisfied" if total >= 70 else "Unhappy")}
+		roast_score = _combine_score(roast_score, int(food[id].roast_rhythm_score), roast_block, "quality")
+	var total := _total_score(wait_score, roast_score, prep_score, profile)
+	var result := {"order_id": id, "customer_name": order.customer_name.duplicate(true), "order": order.duplicate(true), "ingredients": food[id].ingredients.duplicate(), "quality": food[id].quality, "wait_score": wait_score, "roast_score": roast_score, "prep_score": prep_score, "total": total, "scoring_mode": scoring_mode, "reaction": "Happy" if total >= 90 else ("Satisfied" if total >= 70 else "Unhappy")}
 	if not manager.transition_order(id, "served"):
 		return false
 	results.append(result)
@@ -632,6 +654,105 @@ func serve_current() -> bool:
 	food.erase(id)
 	_notify("Order served. Showing the three station scores.")
 	return true
+
+
+## ---------------------------------------------------------------------------
+## Scoring profiles
+## ---------------------------------------------------------------------------
+
+## Names of the available profiles, in file order, so UI can rotate through them.
+func scoring_modes() -> Array[String]:
+	var modes: Dictionary = rules.get("scoring", {}).get("modes", {})
+	var names: Array[String] = []
+	for key in modes.keys():
+		names.append(str(key))
+	return names
+
+
+## The active profile, or a named one when a mode is passed in.
+func scoring_profile(mode: String = "") -> Dictionary:
+	var block: Dictionary = rules.get("scoring", {})
+	var modes: Dictionary = block.get("modes", {})
+	var key := mode if not mode.is_empty() else scoring_mode
+	var profile: Dictionary = modes.get(key, {})
+	if profile.is_empty():
+		profile = modes.get(str(block.get("default_mode", "relaxed")), {})
+	return profile
+
+
+func scoring_mode_label(mode: String = "") -> String:
+	var key := mode if not mode.is_empty() else scoring_mode
+	var label = scoring_profile(key).get("label", {})
+	if label is Dictionary and not label.is_empty():
+		return str(label.get("zh" if language == "zh" else "en", key))
+	return key.capitalize()
+
+
+func scoring_mode_hint(mode: String = "") -> String:
+	var key := mode if not mode.is_empty() else scoring_mode
+	var hint = scoring_profile(key).get("hint", {})
+	if hint is Dictionary and not hint.is_empty():
+		return str(hint.get("zh" if language == "zh" else "en", ""))
+	return ""
+
+
+func set_scoring_mode(mode: String) -> bool:
+	var modes: Dictionary = rules.get("scoring", {}).get("modes", {})
+	if not modes.has(mode):
+		return _reject("Unknown scoring mode.")
+	if mode == scoring_mode:
+		return true
+	scoring_mode = mode
+	_notify("Scoring set to %s.", [scoring_mode_label(mode)])
+	return true
+
+
+## The next profile after the active one, so a single button can rotate modes.
+func next_scoring_mode() -> String:
+	var names := scoring_modes()
+	if names.is_empty():
+		return scoring_mode
+	var index := names.find(scoring_mode)
+	return names[(index + 1) % names.size()]
+
+
+## Left-over patience is turned into points. classic folds the clock linearly
+## (all of it counts), relaxed keeps full marks until the "full_ratio" mark and
+## only then slopes down, so a normal-paced cook is not punished for existing.
+func _wait_score(order: Dictionary, profile: Dictionary) -> float:
+	var patience := maxf(0.001, float(rules.patience_seconds))
+	var remaining := float(order.get("remaining_seconds", patience))
+	var wait_block = profile.get("wait", {})
+	var full_ratio := float(wait_block.get("full_ratio", 0.0)) if wait_block is Dictionary else 0.0
+	var span := patience * full_ratio
+	if span <= 0.0:
+		return clampf(remaining / patience * 100.0, 0.0, 100.0)
+	return clampf(remaining / span * 100.0, 0.0, 100.0)
+
+
+## classic keeps the original min() so a bad rhythm round caps the station score;
+## relaxed blends the two by weight instead, so one missed note costs a fraction.
+func _combine_score(base: int, timing: int, block: Dictionary, base_key: String) -> int:
+	if str(block.get("combine", "min")) != "blend":
+		return mini(base, timing)
+	var base_weight := float(block.get(base_key + "_weight", 0.7))
+	var timing_weight := float(block.get("rhythm_weight", 1.0 - base_weight))
+	var blend := base * base_weight + timing * timing_weight
+	return clampi(roundi(blend), 0, 100)
+
+
+## Station weights default to an equal average, matching the original formula.
+func _total_score(wait_score: float, roast_score: int, prep_score: int, profile: Dictionary) -> int:
+	var block = profile.get("total", {})
+	if not block is Dictionary or block.is_empty():
+		return roundi((wait_score + roast_score + prep_score) / 3.0)
+	var w_wait := float(block.get("wait", 1.0))
+	var w_roast := float(block.get("roast", 1.0))
+	var w_prep := float(block.get("prep", 1.0))
+	var sum := w_wait + w_roast + w_prep
+	if sum <= 0.0:
+		return roundi((wait_score + roast_score + prep_score) / 3.0)
+	return roundi((wait_score * w_wait + roast_score * w_roast + prep_score * w_prep) / sum)
 
 
 func can_return() -> bool:

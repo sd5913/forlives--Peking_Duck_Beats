@@ -3,7 +3,7 @@
   "status": "trial_values_from_team_flow_pending_confirmation",
   "source": "docs/design/sources/interaction_flow_six_parts.pdf",
   "arrival_seconds": 20.0,
-  "patience_seconds": 120.0,
+  "patience_seconds": 180.0,
   "max_orders": 4,
   "shift_orders": 5,
   "oven_slots": 2,
@@ -17,5 +17,35 @@
   "target_served": 3,
   "target_average": 70,
   "roast_scores": {"raw": 40, "cooked": 100, "burnt": 0},
-  "ingredient_actions": ["duck_meat", "hawthorn", "scallion", "cucumber", "sweet_sauce"]
+  "ingredient_actions": ["duck_meat", "hawthorn", "scallion", "cucumber", "sweet_sauce"],
+  "scoring": {
+    "default_mode": "relaxed",
+    "modes": {
+      "relaxed": {
+        "label": {"en": "Relaxed", "zh": "轻松模式"},
+        "hint": {
+          "en": "Generous clock, softer burn penalty, timing blends with the recipe.",
+          "zh": "计时更宽松，烤焦扣分更轻，节奏与时序按权重合并。"
+        },
+        "wait": {"full_ratio": 0.5},
+        "roast": {
+          "combine": "blend",
+          "quality_weight": 0.65,
+          "rhythm_weight": 0.35,
+          "scores": {"raw": 70, "cooked": 100, "burnt": 55}
+        },
+        "prep": {"combine": "blend", "ingredient_weight": 0.7, "rhythm_weight": 0.3}
+      },
+      "classic": {
+        "label": {"en": "Classic", "zh": "经典模式"},
+        "hint": {
+          "en": "Original strict formula: linear clock, burnt scores 0, timing caps the recipe.",
+          "zh": "原始严格算法：计时线性折算，烤焦得 0 分，节奏分封顶配料分。"
+        },
+        "wait": {"full_ratio": 0.0},
+        "roast": {"combine": "min", "quality_weight": 0.65, "rhythm_weight": 0.35},
+        "prep": {"combine": "min", "ingredient_weight": 0.7, "rhythm_weight": 0.3}
+      }
+    }
+  }
 }

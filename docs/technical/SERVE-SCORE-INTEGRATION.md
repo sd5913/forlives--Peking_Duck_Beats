@@ -19,7 +19,7 @@
 
 | 项目 | Sybil v1.1 设计 | 当前共享程序 |
 | --- | --- | --- |
-| 点单分 | 剩余耐心秒数 ÷ 120 × 100 | 剩余秒数 ÷ 配置耐心秒数 × 100，限制为 0–100；当前配置为 120 秒 |
+| 点单分 | 剩余耐心秒数 ÷ 120 × 100 | 剩余秒数 ÷ 配置耐心秒数 × 100，限制为 0–100；当前配置为 120 秒（12 月 3 日改为 180 秒并分为两档，见下文） |
 | 烤炉分 | 小于 12 秒未熟 40；12 至不足 18 秒适熟 100；18 秒及以上烤焦 0 | 阈值和分数从配置读取，当前与设计数值一致 |
 | 料理分 | 五种食材逐项核对，每项正确 20 | 烤鸭片、山楂、葱、黄瓜、甜面酱的“要求包含 / 实际包含”逐项比较，每项匹配 20，包含正确不放的情况 |
 | 综合分 | 三项算术平均后四舍五入 | `roundi((wait_score + roast_score + prep_score) / 3.0)` |
@@ -85,3 +85,25 @@ I connected the supplied serving scene through `shared_serve.gd`. The standalone
 The adapter retains the source scene's exported textures and layout. It does not run the standalone timers, fixed 96-point samples, expression shortcuts or scene reload. English comments are baked into the supplied images; full Chinese artwork remains pending.
 
 接入层保留源场景导出的纹理和布局，不执行独立演示的计时器、固定 96 分、表情快捷键或场景重载。组员评价图内嵌英文，完整中文美术仍待补齐。
+
+## 3 December scoring difficulty / 12 月 3 日评分难度分层
+
+玩家反馈"食材都对但分数很低"。原因是三处硬约束叠加：点单分按剩余耐心线性折算（刚做完就只剩十几分）、烤焦直接 0 分、节奏分用 `min()` 直接把料理分封顶（例如节奏 26 分时，五项全对也只有 26 分）。本轮把评分拆成两套配置，并把原始严格算法完整保留为高难度选项。
+
+| 项目 | `relaxed`（默认，出货平衡） | `classic`（原始严格算法） |
+| --- | --- | --- |
+| 点单分 | 剩余 ≥ 50% 耐心时满分，之后线性下降 | 剩余秒数 ÷ 耐心秒数 × 100（全时段计入） |
+| 烤炉分 | 未熟 70、适熟 100、烤焦 55 | 未熟 40、适熟 100、烤焦 0（沿用 `roast_scores`） |
+| 料理分 | 配料 70% + 节奏 30% 加权 | `min(配料分, 节奏分)` |
+| 烤炉分与节奏 | 火候 65% + 节奏 35% 加权 | `min(火候分, 节奏分)` |
+| 综合分 | 三站算术平均（与原来一致） | 三站算术平均 |
+| 档位 | ≥90 / 70–89 / <70 | 同左 |
+
+每单耐心同时由 120 秒调到 180 秒（`shift_rules.json` 与 `order_recipes.json` 同步），给小费时间做完烤、片、卷三站。
+
+同一次操作的对照：剩余 140 秒、烤焦、配料全对但节奏 26 分，`relaxed` 得 `(100 + 55 + 78) / 3 ≈ 78`（Satisfied），`classic` 仍为 `(15 + 0 + 26) / 3 ≈ 14`（Unhappy）。完美操作在 `relaxed` 下可以拿到 100 分并进入 Happy 档。
+
+配置位于 [shift_rules.json](../../game/data/shift_rules.json) 的 `scoring.modes`，包含 `wait`、`roast`、`prep` 三段；`scoring.default_mode` 决定默认档。切换入口有两处：封面"玩法指引"面板里的评分模式按钮（通过 `mk_scoring_mode` 场景元数据交给营业场景），以及暂停面板底部的 `Scoring ·` 按钮（运行中直接轮换，只影响之后交付的订单）。结算汇总页会显示本局使用的评分模式。
+
+回归覆盖见 [test_scoring_modes.gd](../../game/tests/test_scoring_modes.gd)：同一套操作在两档下分别重放，断言默认档、档位记录、点单分曲线、加权与封顶差异、烤焦与未熟分数，以及"完美操作可到 Happy"。
+

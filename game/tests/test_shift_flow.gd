@@ -90,10 +90,13 @@ func _run() -> void:
 	session.perform_action(2)
 	session.select_order(orders[2].order_id)
 	check(session.perform_action(1), "removed duck frees slot for another ticket")
-	session.advance_time(40.1)
+	# Advance past this ticket's remaining patience without hard-coded seconds.
+	var patience: float = float(session.rules.patience_seconds)
+	var remaining: float = float(session.manager.get_order(id).get("remaining_seconds", patience))
+	session.advance_time(maxf(remaining, 0.0) + 0.1)
 	check(session.manager.get_order(id).status == "expired" and not session.food.has(id), "expiry clears food and roast")
 	check(session.created_count == 5, "delayed guest arrives when a slot opens")
-	session.advance_time(200.0)
+	session.advance_time(patience + 20.0)
 	check(session.summary_visible and session.summary().expired == 5, "all expired reaches summary")
 	check(not session.summary().success and session.summary().average == 0, "no-delivery summary avoids division by zero")
 	session.restart()
@@ -112,7 +115,9 @@ func _run() -> void:
 	session.perform_action(2) # duck + hawthorn match; cucumber/scallion/sauce still missing
 	session.perform_action(0)
 	session.advance_time(1.0)
-	check(session.serve_current() and session.rating.roast_score == 40 and session.rating.prep_score == 40, "raw imperfect wrap scores actual output")
+	# Raw duck is still worth its relaxed points; the classic profile keeps 40.
+	var relaxed_raw := int(session.scoring_profile("relaxed").roast.scores.raw)
+	check(session.serve_current() and session.rating.roast_score == relaxed_raw and session.rating.prep_score == 40, "raw imperfect wrap scores actual output")
 	check(not session.return_to_work(), "early return refused")
 
 	# Complete a whole successful shift using each real recipe, not just a forced summary.
@@ -153,6 +158,19 @@ func _run() -> void:
 	check(gate.sample(2, 5.0) == -1, "context change requires release")
 	gate.sample(-1, 0.25)
 	check(gate.sample(0, 0.5) == 0, "fist recognized independently of ingredient mapping")
+
+	# Rhythm mode: the first gesture after entering must fire without a neutral
+	# release, otherwise the first note is always missed.
+	var rgate := Gate.new()
+	rgate.allow_changed_gesture = true
+	rgate.stable_seconds = 0.12
+	rgate.release_seconds = 0.12
+	rgate.invalidate()
+	check(rgate.sample(2, 0.13) == 2, "rhythm first gesture fires right after invalidate")
+	check(rgate.sample(2, 0.13) == -1, "rhythm held repeat is suppressed")
+	check(rgate.sample(3, 0.13) == 3, "rhythm changed gesture fires without neutral")
+	rgate.invalidate()
+	check(rgate.sample(4, 0.13) == 4, "rhythm re-entered still accepts first gesture")
 
 	session.queue_free()
 	await process_frame

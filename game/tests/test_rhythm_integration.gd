@@ -105,6 +105,10 @@ func _run() -> void:
 		assert(round.score() < 100 if index == 0 else round.score() == 100)
 		assert(session.current_food().stage == "wrapping")
 		session.advance_time(1)
+		# Classic caps prep at the timing score, so this asserts the raw feed
+		# between rhythm judgments and the ticket score. The relaxed balance is
+		# covered by test_scoring_modes.gd.
+		session.set_scoring_mode("classic")
 		assert(session.serve_current() and not session.serve_current())
 		assert(session.rating.order.guest_id == order.guest_id)
 		assert(session.rating.prep_score == round.score(), "timing judgments feed the actual preparation score")

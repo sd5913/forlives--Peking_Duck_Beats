@@ -95,6 +95,11 @@ func _ready() -> void:
 	language = "en"
 	receiver.set_language(language)
 	session.set_language(language)
+	# The title screen hands the chosen scoring profile over through scene meta.
+	# Unknown or missing values keep whatever data/shift_rules.json defaults to.
+	if get_tree().has_meta("mk_scoring_mode"):
+		session.set_scoring_mode(str(get_tree().get_meta("mk_scoring_mode")))
+		get_tree().remove_meta("mk_scoring_mode")
 	# Only the title-screen entry starts the guest arrival performance.
 	if get_tree().has_meta("mk_guest_intro"):
 		get_tree().remove_meta("mk_guest_intro")
@@ -454,8 +459,24 @@ func sync_pause_overlay() -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var body := _label(panel, _t("Orders and timers are paused.", "订单和计时均已暂停。"), Rect2(60, 132, 540, 40), 20)
 	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_button(panel, _t("Resume", "继续"), Rect2(206, 192, 248, 72), _pause)
-	_button(panel, _t("Restart", "重新开始"), Rect2(206, 292, 248, 72), _restart_to_title)
+	_button(panel, _t("Resume", "继续"), Rect2(206, 178, 248, 68), _pause)
+	_button(panel, _t("Restart", "重新开始"), Rect2(206, 258, 248, 68), _restart_to_title)
+	# Scoring profile switch. Relaxed is the shipping balance; Classic keeps the
+	# original strict formula for players who want the harder numbers.
+	_button(panel, "%s · %s" % [_t("Scoring", "评分"), session.scoring_mode_label()], Rect2(160, 338, 340, 54), _cycle_scoring_mode)
+	var hint := _label(panel, session.scoring_mode_hint(), Rect2(50, 400, 560, 30), 13, Color("7a5a3c"))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _cycle_scoring_mode() -> void:
+	session.set_scoring_mode(session.next_scoring_mode())
+	# Rebuild the paused panel so its caption and hint follow the new profile.
+	if is_instance_valid(_pause_overlay):
+		if _pause_overlay.get_parent() == _canvas:
+			_canvas.remove_child(_pause_overlay)
+		_pause_overlay.queue_free()
+		_pause_overlay = null
+	sync_pause_overlay()
 
 
 ## Station start buttons route through here. The first Start click of each
@@ -862,7 +883,7 @@ func _build_summary() -> void:
 	_panel(_canvas, Rect2(220, 234, 1000, 560), "parchment_panel")
 	_label(_canvas, _t("Shift complete", "营业结束"), Rect2(280, 270, 880, 65), 40)
 	_label(_canvas, _t("Goal reached!", "达成目标！") if result.success else _t("Try another shift", "再挑战一轮"), Rect2(280, 354, 880, 55), 30)
-	_label(_canvas, _t("Served %d · Expired %d\nAverage %.1f · Total %d\nGoal: at least 3 served, average 70 or more", "交付 %d 单 · 过期 %d 单\n平均 %.1f 分 · 总分 %d\n目标：至少交付 3 单，交付平均分不低于 70") % [int(result.served), int(result.expired), float(result.average), int(result.total)], Rect2(280, 433, 880, 140), 27)
+	_label(_canvas, _t("Served %d · Expired %d\nAverage %.1f · Total %d\nScoring: %s\nGoal: at least 3 served, average 70 or more", "交付 %d 单 · 过期 %d 单\n平均 %.1f 分 · 总分 %d\n评分模式：%s\n目标：至少交付 3 单，交付平均分不低于 70") % [int(result.served), int(result.expired), float(result.average), int(result.total), session.scoring_mode_label()], Rect2(280, 425, 880, 160), 26)
 	_button(_canvas, _t("Start a new shift", "开始新一轮"), Rect2(500, 663, 440, 70), _restart, false, true)
 
 

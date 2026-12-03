@@ -77,7 +77,7 @@ func _run() -> void:
 	assert(session.summary_visible and session.results.size() == 5)
 	# Expiring a guest must also allow the next guest to arrive.
 	session.restart()
-	session.advance_time(121.0)
+	session.advance_time(float(session.rules.patience_seconds) + 1.0)
 	session.advance_time(0.1)
 	assert(session.created_count == 2 and session.manager.get_visible_orders().size() == 1)
 	game.queue_free()

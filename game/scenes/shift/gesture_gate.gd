@@ -30,7 +30,11 @@ func sample(number: int, delta: float) -> int:
 			last_triggered = -1
 		return -1
 	neutral_seconds = 0.0
-	if not armed and (not allow_changed_gesture or last_triggered < 0 or number == last_triggered):
+	# In rhythm mode a changed pose is itself a valid re-arm: after invalidate()
+	# (station entry / Start Game) the first new gesture must fire immediately,
+	# otherwise the first note is always eaten until the player lowers the hand.
+	# Only a repeated pose still requires a neutral release.
+	if not armed and (not allow_changed_gesture or number == last_triggered):
 		candidate = -1
 		held_seconds = 0.0
 		return -1

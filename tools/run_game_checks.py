@@ -27,6 +27,7 @@ SCRIPTS = [
     'tests/test_rhythm_integration.gd',
     'tests/test_roast_rhythm.gd',
     'tests/test_station_guide.gd',
+    'tests/test_scoring_modes.gd',
 ]
 
 

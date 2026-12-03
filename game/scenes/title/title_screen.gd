@@ -6,6 +6,9 @@ signal guide_acknowledged
 
 const DESIGN_SIZE := Vector2(1440, 900)
 const GAME_SCENE := "res://scenes/shift/shift_game.tscn"
+## Scoring profiles live with the rest of the shift balance so both screens
+## agree on the default without duplicating numbers here.
+const RULES_PATH := "res://data/shift_rules.json"
 ## Cover with the baked title stripped, so both languages can be drawn as labels.
 const COVER_PATH := "res://assets/ui/title/HeCover_clean.png"
 const CHINESE_COVER_PATH := "res://assets/ui/title/NewCover_blank.png"
@@ -27,6 +30,10 @@ const INK := Color("542c14")
 const PAPER := Color("ffedc0")
 
 var language := "en"
+## Chosen score balance. Handed to the shift scene through scene meta so the
+## cover stays independent of the gameplay rules file.
+var scoring_mode := "relaxed"
+var _rules: Dictionary = {}
 var _font := SystemFont.new()
 var _serif := SystemFont.new()
 var _canvas: Control
@@ -37,6 +44,10 @@ var _guide: Control
 
 
 func _ready() -> void:
+	_rules = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH)) if ResourceLoader.exists(RULES_PATH) else {}
+	if not _rules is Dictionary:
+		_rules = {}
+	scoring_mode = str(_rules.get("scoring", {}).get("default_mode", "relaxed"))
 	_font.font_names = PackedStringArray(["Arial Unicode MS", "Noto Sans CJK SC", "Microsoft YaHei", "Arial"])
 	_font.allow_system_fallback = OS.get_name() != "macOS"
 	_serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "Noto Serif CJK SC", "Microsoft YaHei", "Serif"])
@@ -120,9 +131,69 @@ func _show_guide() -> void:
 	box.add_child(_text(_t("玩法指引", "How to play"), 32, INK))
 	for line in _guide_lines():
 		box.add_child(_text(line, 20, INK))
+	box.add_child(_scoring_row())
 	var ack := _text_button(_t("我知道了", "Got it"), 24, _on_guide_ack)
 	ack.custom_minimum_size = Vector2(260, 62)
 	box.add_child(ack)
+
+
+## Difficulty selector for the score balance only. Guests, recipes and rhythm
+## charts stay identical, so Relaxed and Classic results are comparable.
+func _scoring_row() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var caption := _text(_t("评分模式", "Scoring"), 20, INK)
+	caption.custom_minimum_size = Vector2(150, 0)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(caption)
+	for mode in _scoring_modes():
+		var selected: bool = mode == scoring_mode
+		var button := _text_button(("● " if selected else "○ ") + _scoring_label(mode), 20 if selected else 19, func(): _pick_scoring_mode(mode))
+		button.custom_minimum_size = Vector2(170, 48)
+		# Both stay dark ink so the parchment plate keeps contrast; the marker and
+		# the slightly larger face carry the selection.
+		button.add_theme_color_override("font_color", INK if selected else Color("6b4a2f"))
+		row.add_child(button)
+	var hint := _text(_scoring_hint(scoring_mode), 16, Color("6b4a2f"))
+	hint.custom_minimum_size = Vector2(0, 24)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	column.add_child(row)
+	column.add_child(hint)
+	return column
+
+
+func _scoring_modes() -> Array[String]:
+	var names: Array[String] = []
+	for key in _rules.get("scoring", {}).get("modes", {}).keys():
+		names.append(str(key))
+	return names
+
+
+func _scoring_profile(mode: String) -> Dictionary:
+	return _rules.get("scoring", {}).get("modes", {}).get(mode, {})
+
+
+func _scoring_label(mode: String) -> String:
+	var label = _scoring_profile(mode).get("label", {})
+	if label is Dictionary and not label.is_empty():
+		return str(label.get("zh" if language == "zh" else "en", mode.capitalize()))
+	return mode.capitalize()
+
+
+func _scoring_hint(mode: String) -> String:
+	var hint = _scoring_profile(mode).get("hint", {})
+	if hint is Dictionary and not hint.is_empty():
+		return str(hint.get("zh" if language == "zh" else "en", ""))
+	return ""
+
+
+func _pick_scoring_mode(mode: String) -> void:
+	if mode == scoring_mode:
+		return
+	scoring_mode = mode
+	# Only the guide panel depends on the choice, so rebuild it in place.
+	_show_guide()
 
 
 func _guide_lines() -> Array[String]:
@@ -149,6 +220,7 @@ func _on_guide_ack() -> void:
 	guide_acknowledged.emit()
 	# English-only build: no language meta is handed to the game.
 	get_tree().set_meta("mk_guest_intro", true)
+	get_tree().set_meta("mk_scoring_mode", scoring_mode)
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

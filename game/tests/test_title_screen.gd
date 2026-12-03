@@ -257,7 +257,7 @@ func _run() -> void:
 	var rail_text := labels_of(game._order_view)
 	if rail_text.find("Order 01") < 0:
 		fail("accepted ticket must remain on the rail after the guest leaves")
-	if not is_equal_approx(game.session.manager.get_order(order_id).remaining_seconds, 120.0):
+	if not is_equal_approx(game.session.manager.get_order(order_id).remaining_seconds, float(game.session.rules.patience_seconds)):
 		fail("patience clock must stay frozen through the intro")
 
 	# Project entry still points at the title screen; no focus auto-pause.
