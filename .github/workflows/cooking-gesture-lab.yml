@@ -1,0 +1,23 @@
+name: Cooking gesture lab rules
+on:
+  push:
+    branches: [feature/real-cooking-gesture-lab]
+  pull_request:
+    paths: ['tools/cooking_gestures/**', 'docs/design/cooking_gestures_v2/**', '.github/workflows/cooking-gesture-lab.yml']
+permissions:
+  contents: read
+jobs:
+  motion-rules:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test synthetic motion rules and trial controls (not camera hardware)
+        run: python -m unittest discover -s tools/cooking_gestures -p "test_*.py" -v

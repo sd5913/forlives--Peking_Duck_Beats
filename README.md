@@ -1,5 +1,10 @@
 # Roast Duck Kitchen / 烤鸭小店
 
+## Cooking gesture trial / 烹饪动作试验版
+
+本分支新增独立的[摄像头手势试验台](tools/cooking_gestures/README.md)，以及[动作方案、Word／PDF 和六张图标](docs/design/cooking_gestures_v2/README.md)。已有摄像头环境可打开 `tools/cooking_gestures/run.command`（Mac）或 `run.bat`（Windows）。它用于组员试做和记录，不接管下方原有游戏入口。
+
+
 Take orders, watch the roast and roll each duck wrap the way the customer likes it. We’re making a 2D time-management game inspired by Papa’s Burgeria, with a warm Beijing roast-duck shop as its setting.
 
 记住顾客的要求，照看炉里的烤鸭，再把配菜卷进饼里。我们想做一款忙碌又有烟火气的 2D 经营游戏：灵感来自《老爹汉堡店》，场景是一间暖色调的北京烤鸭小店。
