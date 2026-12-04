@@ -1108,7 +1108,7 @@ func _refresh() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(shade)
 	_panel(_canvas, Rect2(16, 12, 1408, 88), "navigation_selected_frame")
-	_label(_canvas, _t("Magic Kitchen", "神奇厨房"), Rect2(36, 26, 245, 36), 29, PAPER)
+	_label(_canvas, _t("Peking Duck Beats", "Peking Duck Beats"), Rect2(36, 26, 245, 36), 29, PAPER)
 	_label(_canvas, _t("PEKING DUCK ROLLS", "北京烤鸭卷"), Rect2(38, 64, 240, 22), 15, PAPER)
 	var names := [["order", "Orders", "点单台"], ["roast", "Roast", "烤炉台"], ["prepare", "Prepare", "料理台"]]
 	for i in range(names.size()):
@@ -1492,7 +1492,7 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: C
 	label.text = text
 	label.position = rect.position
 	label.size = rect.size
-	var brand := text == "Magic Kitchen" or text == "神奇厨房"
+	var brand := text == "Peking Duck Beats" or text == "神奇厨房"
 	label.add_theme_font_override("font", ThemeDB.fallback_font if brand else _font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
