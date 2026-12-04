@@ -26,10 +26,16 @@ SCRIPTS = [
     'tests/test_main_title_flow.gd',
     'tests/test_rhythm_integration.gd',
     'tests/test_roast_rhythm.gd',
+    'tests/test_roast_auto_send.gd',
+    'tests/test_hand_stroke.gd',
+    'tests/test_right_hand_sample.gd',
+    'tests/test_station_demo.gd',
     'tests/test_station_guide.gd',
     'tests/test_station_hint.gd',
+    'tests/test_cooking_autostart.gd',
     'tests/test_camera_gate.gd',
     'tests/test_hand_proximity.gd',
+    'tests/test_hand_preview_hold.gd',
     'tests/test_expired_notice.gd',
     'tests/test_scoring_modes.gd',
 ]
@@ -57,6 +63,14 @@ def main():
         print(output.strip())
         if result.returncode or any(marker in output for marker in
                                     ('SCRIPT ERROR:', 'ERROR:', 'FAIL:', 'Assertion failed')):
+            return 1
+    python_checks = [root / 'tests' / 'test_shift_camera_side.py']
+    for check in python_checks:
+        if not check.exists():
+            continue
+        result = subprocess.run([sys.executable, str(check)], capture_output=True, text=True, timeout=60)
+        print((result.stdout + result.stderr).strip())
+        if result.returncode:
             return 1
     print('All {} Godot suites passed. This does not validate camera hardware or a human playtest.'.format(len(SCRIPTS)))
     return 0

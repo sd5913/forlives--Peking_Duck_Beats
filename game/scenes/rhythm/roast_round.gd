@@ -4,9 +4,17 @@ const BEAT := 0.6
 const PERFECT := 0.09
 const GOOD := 0.18
 const WINDOW := 0.28
+## Pause between the third cut and the plate flying out, so the full plate is
+## readable before the board resets. Half a beat at BEAT = 0.6.
+const AUTO_SEND_DELAY := 0.35
 var started := false
 var completed := false
 var from_stock := false
+## With two gestures there is no "send plate" input: the third cut queues the
+## plate and the round advances on its own. Manual strike(2) stays valid so
+## keyboard players and the legacy suites keep the same behaviour.
+var auto_send := true
+var send_at := 0.0
 var time := 0.0
 var stage := "roast"
 var sides := [0, 0, 0]
@@ -62,6 +70,8 @@ func advance(delta: float) -> void:
 					next_cut = strong_beat(time)
 					judgment = "Next duck — fresh plate"
 				revision += 1
+		elif cuts >= 3 and auto_send and send_at > 0.0 and time >= send_at:
+			_begin_send()
 		elif cuts < 3:
 			while time > next_cut + WINDOW:
 				fail("Miss — wait for the next ring", served)
@@ -90,6 +100,13 @@ func grade(offset: float, duck: int) -> void:
 func strike(number: int) -> bool:
 	if not started or completed or sending:
 		return false
+	if number == 8:
+		# A slap carries no target of its own, so the round picks the duck whose
+		# aura is closest to closing and runs the normal turn judgement on it.
+		if stage not in ["roast", "transition"]:
+			return false
+		var target := slap_target()
+		return false if target < 0 else strike(target + 1)
 	if stage == "roast":
 		var i := number - 1
 		if i < 0 or i > 2 or sides[i] >= 2:
@@ -113,11 +130,7 @@ func strike(number: int) -> bool:
 			if cuts != 3:
 				judgment = "Three cuts fill one plate"
 				return false
-			served += 1
-			sending = true
-			next_duck_at = time + (1.1 if served == 3 else 0.35)
-			revision += 1
-			return true
+			return _begin_send()
 		if number != 1 or cuts >= 3:
 			return false
 		if absf(time - next_cut) > WINDOW:
@@ -127,8 +140,44 @@ func strike(number: int) -> bool:
 		cuts += 1
 		last_cut = time
 		next_cut += 2 * BEAT
+		if cuts == 3 and auto_send:
+			# Queue the plate: the round moves on without a second gesture.
+			send_at = time + AUTO_SEND_DELAY
+			judgment = "Plate full — sending"
 		return true
 	return false
+
+
+## The one path that leaves the board, shared by the auto queue and by the
+## manual send used on keyboard and in the legacy suites.
+func _begin_send() -> bool:
+	if cuts != 3 or sending:
+		return false
+	send_at = 0.0
+	served += 1
+	sending = true
+	next_duck_at = time + (1.1 if served == 3 else 0.35)
+	revision += 1
+	return true
+
+## Which duck a slap should turn: the one whose aura is closest to closing. A duck
+## already inside WINDOW wins outright; otherwise the nearest one takes the hit and
+## the usual Early/Late judgement still teaches the timing. Ties go leftmost so the
+## choice is reproducible.
+func slap_target() -> int:
+	var best := -1
+	var best_gap := INF
+	for i in range(3):
+		if sides[i] >= 2:
+			continue
+		var gap: float = absf(time - targets[i])
+		if gap <= WINDOW:
+			return i
+		if gap < best_gap:
+			best_gap = gap
+			best = i
+	return best
+
 
 func plate_score(index: int) -> int:
 	return 0 if charred[index] else clampi(roundi(duck_points[index] / 5.0), 0, 100)

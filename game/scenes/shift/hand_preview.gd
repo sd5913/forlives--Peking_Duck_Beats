@@ -19,14 +19,42 @@ const REST_POSE := [
 	Vector2(0.68, 0.61), Vector2(0.74, 0.49), Vector2(0.78, 0.39), Vector2(0.80, 0.30),
 ]
 
+## Drawn width of the palm (index knuckle to pinky knuckle) in preview pixels.
+## 43 filled most of a 195 px circle, which left no margin for a sweep - the hand
+## looked crammed against the ring. 36 keeps a visible gap all round.
+const PALM_PIXELS := 36.0
+## Hard ceiling on the drawn distance from the palm, so an exaggerated pose can
+## never reach the ring.
+const HAND_RADIUS := 53.0
+
 var landmarks: Array = []
 var gesture_number := -1
 var hand_side := ""
+## True on the roasting board: draw the real 21 landmarks instead of a canned
+## finger-count pose, so a slap and a chop visibly move the skeleton.
+var live := false
 var _display_points: Array[Vector2] = []
 ## "" when the hand is framed properly, otherwise the receiver's state. Only
 ## changes the ring: the skeleton itself must keep reading as the same control.
 var proximity := ""
 var _pulse := 0.0
+## Slow-drifting centre in frame coordinates. Fast strokes show as displacement
+## inside the circle; a hand held off-centre drifts back within about a second.
+var _anchor := Vector2(0.5, 0.5)
+const ANCHOR_DRIFT := 2.2
+var _flash := 0.0
+var _flash_kind := ""
+## Rotation of the "searching" dashes drawn while the roasting board waits for a
+## hand. A frozen placeholder pose used to read as a working tracker.
+var _spin := 0.0
+const IDLE_SPIN := 1.1
+## MediaPipe drops the hand for a frame or two whenever it moves fast - exactly
+## during a slap. Blanking the skeleton on the first missing sample is what made
+## the preview look like it "stops the moment I move", so the last detected pose
+## is held (and faded) for a moment before the search dashes come back.
+const HOLD_SECONDS := 0.35
+var _held: Array = []
+var _hold_left := 0.0
 
 
 func _ready() -> void:
@@ -36,8 +64,9 @@ func _ready() -> void:
 
 func set_landmarks(points: Array) -> void:
 	landmarks = points.duplicate()
-	if landmarks.size() != 21:
-		_display_points.clear()
+	if landmarks.size() == 21:
+		_held = landmarks.duplicate()
+		_hold_left = HOLD_SECONDS
 	queue_redraw()
 
 
@@ -73,13 +102,36 @@ func _flat_gesture(number: int) -> Array:
 	return pose
 
 
+## One gold pulse when a stroke is recognised: the player must never wonder
+## whether the slap registered.
+func flash_stroke(kind: String) -> void:
+	_flash = 1.0
+	_flash_kind = kind
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
+	if _flash > 0.0:
+		_flash = maxf(0.0, _flash - delta / 0.35)
+		queue_redraw()
 	if not proximity.is_empty():
 		_pulse = fmod(_pulse + delta, 1.0)
 		queue_redraw()
-	if landmarks.size() != 21:
+	# Whether a sample arrived THIS frame - not whether something is left to draw,
+	# otherwise the bridged pose would keep the hold timer from ever expiring.
+	var tracked := landmarks.size() == 21
+	if live and not tracked:
+		if _hold_left > 0.0:
+			_hold_left = maxf(0.0, _hold_left - delta)
+			queue_redraw()
+		else:
+			_spin = fmod(_spin + delta * IDLE_SPIN, TAU)
+			queue_redraw()
+	if not tracked:
 		return
-	var target := normalized_positions(_flat_gesture(gesture_number if gesture_number >= 0 else 5), _flat_gesture(5))
+	var target: Array[Vector2] = _live_target(delta) if live else normalized_positions(_flat_gesture(gesture_number if gesture_number >= 0 else 5), _flat_gesture(5))
+	if target.size() != 21:
+		return
 	if _display_points.size() != 21:
 		_display_points = target
 	else:
@@ -88,6 +140,69 @@ func _process(delta: float) -> void:
 		for i in range(21):
 			_display_points[i] = _display_points[i].lerp(target[i], weight)
 	queue_redraw()
+
+
+## The 21 points actually drawn: the live sample, or the last good one while a
+## short tracking dropout is bridged.
+func _shown() -> Array:
+	if landmarks.size() == 21:
+		return landmarks
+	if _hold_left > 0.0 and _held.size() == 21:
+		return _held
+	return []
+
+
+## 1.0 while a real sample is on screen, fading to 0 across the dropout bridge.
+func _shown_alpha() -> float:
+	if landmarks.size() == 21:
+		return 1.0
+	return clampf(_hold_left / HOLD_SECONDS, 0.0, 1.0)
+
+
+## Live skeleton with a fixed drawn size: the palm sets the scale, so distance
+## from the lens never changes how big the hand looks, and a slow anchor keeps a
+## quick sweep visible as a sweep instead of a hand pinned to the centre.
+func _live_target(delta: float) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var source := _shown()
+	if source.size() != 21:
+		return result
+	var palm_center := Vector2.ZERO
+	for index in [0, 5, 9, 13, 17]:
+		palm_center += source[index]
+	palm_center /= 5.0
+	_anchor = _anchor.lerp(palm_center, 1.0 - exp(-ANCHOR_DRIFT * clampf(delta, 0.0, 0.1)))
+	var palm := maxf((source[5] - source[17]).length(), 0.001)
+	var offsets: Array[Vector2] = []
+	for item in source:
+		offsets.append((item - _anchor) * (PALM_PIXELS / palm))
+	# Fit the hand, then slide it: clamping each point to the rim pinned the
+	# fingertips on the boundary and sheared the shape, which read as "the
+	# gesture never shows completely".
+	var mean := Vector2.ZERO
+	for offset in offsets:
+		mean += offset
+	mean /= float(offsets.size())
+	var spread := 0.001
+	for offset in offsets:
+		spread = maxf(spread, (offset - mean).length())
+	var limit := size.x * 0.42
+	var room := limit * 0.78
+	if spread > room:
+		var squeeze := room / spread
+		for index in range(offsets.size()):
+			offsets[index] *= squeeze
+		mean *= squeeze
+		spread = room
+	var hub := size * 0.5
+	var origin := hub + Vector2(0, -6)
+	var hand_center := origin + mean
+	# Keep the whole hand inside the rim by sliding its centre, never its joints.
+	var travel := maxf(limit - spread, 0.0)
+	var slide := hub + (hand_center - hub).limit_length(travel) - hand_center
+	for offset in offsets:
+		result.append(origin + offset + slide)
+	return result
 
 
 func normalized_positions(points: Array, reference: Array = []) -> Array[Vector2]:
@@ -106,7 +221,7 @@ func normalized_positions(points: Array, reference: Array = []) -> Array[Vector2
 	var max_radius := 0.001
 	for item in anchor_points:
 		max_radius = maxf(max_radius, (item - center).length())
-	var scale_factor := minf(43.0 / maxf(palm, 0.001), 63.0 / max_radius)
+	var scale_factor := minf(PALM_PIXELS / maxf(palm, 0.001), HAND_RADIUS / max_radius)
 	for item in points:
 		result.append(size * 0.5 + Vector2(0, -6) + (item - center) * scale_factor)
 	return result
@@ -115,6 +230,8 @@ func normalized_positions(points: Array, reference: Array = []) -> Array[Vector2
 func _draw() -> void:
 	var center := size * 0.5
 	var radius := minf(size.x, size.y) * 0.49
+	var shown := _shown()
+	var active := shown.size() == 21
 	draw_circle(center, radius, Color(0.12, 0.055, 0.025, 0.91))
 	var ring := Color("f5bd64")
 	var ring_width := 2.5
@@ -124,12 +241,38 @@ func _draw() -> void:
 		ring_width = 2.5 + 1.8 * (0.5 + 0.5 * sin(_pulse * TAU))
 	draw_arc(center, radius - 2.0, 0.0, TAU, 72, ring, ring_width, true)
 	draw_arc(center, radius - 11.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.48, 0.36), 1.5, true)
-	var active := landmarks.size() == 21
+	if live and not active:
+		# Searching: eight slow dashes turn while the board waits for a right hand,
+		# so an empty frame never looks like a hand that is being tracked.
+		var dash := Color(1.0, 0.8, 0.48, 0.45)
+		for i in range(8):
+			var start := _spin + float(i) * TAU / 8.0
+			draw_arc(center, radius - 20.0, start, start + TAU / 16.0, 8, dash, 2.0, true)
+	if _flash > 0.0:
+		# Recognition pulse: the ring brightens and a matching arrow shows which
+		# stroke was accepted (left for a slap, down for a chop).
+		var gold := Color(1.0, 0.89, 0.55, 0.9 * _flash)
+		draw_arc(center, radius - 6.0 + (1.0 - _flash) * 22.0, 0.0, TAU, 72, gold, 2.0 + 3.0 * _flash, true)
+		var tip := center + (Vector2(-1, 0) if _flash_kind == "slap" else Vector2(0, 1)) * (radius - 22.0)
+		var tail := center + (Vector2(1, 0) if _flash_kind == "slap" else Vector2(0, -1)) * 10.0
+		draw_line(tail, tip, gold, 3.0, true)
+		var side := tip + (Vector2(1, 0) if _flash_kind == "slap" else Vector2(0, -1)) * 9.0
+		draw_colored_polygon(PackedVector2Array([tip + (tip - tail).normalized() * 6.0, side + Vector2(0, -5), side + Vector2(0, 5)]), gold)
+	if live and not active:
+		# Nothing detected: no invented hand here. A canned pose is what made the
+		# preview look like it was "recognising a fixed gesture", so the searching
+		# dashes carry the whole "waiting for you" message.
+		return
 	var points := _display_points if active and _display_points.size() == 21 else normalized_positions(_flat_gesture(gesture_number if active and gesture_number >= 0 else 5), _flat_gesture(5))
-	var line_color := Color("ffe0a2") if active else Color(0.93, 0.70, 0.39, 0.62)
-	var joint_color := Color("fff2cf") if active else Color(0.98, 0.82, 0.55, 0.68)
+	# Tracking dropouts fade instead of blinking out.
+	var fade := _shown_alpha() if active else 1.0
+	# The cooking station keeps its canned 1-5 poses, but dimmer than live input.
+	var idle_alpha := 0.40 if live else 0.62
+	var line_color := Color("ffe0a2") if active else Color(0.93, 0.70, 0.39, idle_alpha)
+	var joint_color := Color("fff2cf") if active else Color(0.98, 0.82, 0.55, idle_alpha + 0.06)
+	line_color.a *= fade
+	joint_color.a *= fade
 	for edge in CONNECTIONS:
 		draw_line(points[edge[0]], points[edge[1]], line_color, 3.0, true)
 	for point in points:
 		draw_circle(point, 3.3, joint_color)
-	draw_circle(Vector2(size.x * 0.5 - 8.5, size.y - 37), 4.0, Color("70d889") if active else Color("ad8061"))

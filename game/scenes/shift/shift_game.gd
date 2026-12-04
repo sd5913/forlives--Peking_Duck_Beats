@@ -60,6 +60,9 @@ var _guide_overlay: Control
 ## recommended station changes, so the pulse animation never restarts.
 var _station_pulse: Control
 var _station_hint_target := ""
+## Dashed frame over the cooking station's Start Game button. Only a manual visit
+## needs it; the roasting hand-off starts the round on its own.
+var _start_pulse: Control
 ## Dim layer that spotlights the camera button, plus the reminder shown when the
 ## player tries to start the roasting game without a live feed.
 var _camera_spotlight: Control
@@ -111,6 +114,7 @@ func _ready() -> void:
 	receiver.gate.stable_seconds = float(session.rules.gesture_stable_seconds)
 	receiver.gate.release_seconds = float(session.rules.gesture_release_seconds)
 	receiver.gesture_triggered.connect(_receive_gesture)
+	receiver.stroke_triggered.connect(_receive_stroke)
 	receiver.status_changed.connect(func(_status): _dirty = true)
 	receiver.hand_changed.connect(_on_hand_changed)
 	session.changed.connect(func(): _dirty = true)
@@ -159,6 +163,9 @@ func _add_hand_preview() -> void:
 	# Grow the circle about its original center; the hand remains fixed in pixels.
 	_hand_preview.position = Vector2(1082.25, 122.25)
 	_hand_preview.size = Vector2(195.5, 195.5)
+	# The roasting board has no finger map any more, so its circle mirrors the real
+	# hand; the cooking station keeps the canned 1-5 poses that match its cards.
+	_hand_preview.live = session.station == "roast"
 	_hand_preview.set_gesture(receiver.latest_number, receiver.hand_side)
 	_hand_preview.set_landmarks(receiver.hand_landmarks)
 	_canvas.add_child(_hand_preview)
@@ -370,6 +377,8 @@ func _process(delta: float) -> void:
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
 	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open() and not guide_open and not notice_open
+	# The roasting board is right-hand only; the cooking station keeps both hands.
+	receiver.right_hand_only = session.station == "roast"
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
 	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
@@ -384,6 +393,8 @@ func _process(delta: float) -> void:
 		_dirty = false
 	sync_pause_overlay()
 	sync_station_hint()
+	sync_auto_start()
+	sync_start_prompt()
 	sync_camera_prompt()
 	sync_expired_notice()
 
@@ -471,6 +482,50 @@ func sync_station_hint() -> void:
 	pulse.size = tab.size + Vector2(20, 20)
 	_canvas.add_child(pulse)
 	_station_pulse = pulse
+
+
+## Runs every frame rather than inside _refresh(): the cooking view can survive a
+## refresh (the live-update path), and the hand-off must still start the round.
+func sync_auto_start() -> void:
+	if not session.auto_start_requested:
+		return
+	if session.station != "prepare" or not session.rating.is_empty() or session.summary_visible or session.paused:
+		return
+	if not is_instance_valid(_preparation_view):
+		return
+	session.auto_start_requested = false
+	# The one-time station guide still runs on the first hand-off: confirming it
+	# starts the round, so the player never touches Start Game. Every later
+	# hand-off goes straight in.
+	start_station_game("prepare", session.start_rhythm)
+
+
+## Only a manual visit to the cooking station needs the click: arriving from the
+## roasting station starts the round by itself (session.auto_start_requested), so
+## the dashed frame would be pointing at a button nobody has to press.
+func sync_start_prompt() -> void:
+	var wanted := false
+	if session.station == "prepare" and session.rating.is_empty() and not session.summary_visible and not session.paused and not _popup_open() and not is_instance_valid(_guide_overlay):
+		if is_instance_valid(_preparation_view) and is_instance_valid(_preparation_view.start_button):
+			var button: Button = _preparation_view.start_button
+			var round = session.rhythm_round()
+			wanted = round != null and not round.started and button.visible and not button.disabled
+	if not wanted:
+		if is_instance_valid(_start_pulse):
+			if _start_pulse.get_parent() == _canvas:
+				_canvas.remove_child(_start_pulse)
+			_start_pulse.queue_free()
+		_start_pulse = null
+		return
+	if is_instance_valid(_start_pulse):
+		return
+	var start_button: Button = _preparation_view.start_button
+	var pulse := StationPulse.new()
+	pulse.name = "StartGameHint"
+	pulse.position = start_button.position - Vector2(10, 10)
+	pulse.size = start_button.size + Vector2(20, 20)
+	_canvas.add_child(pulse)
+	_start_pulse = pulse
 
 
 ## Reminder shown when the roasting game is requested without a live feed.
@@ -639,8 +694,33 @@ func _confirm_guest_order() -> void:
 
 
 func _receive_gesture(number: int) -> void:
-	if not _popup_open():
-		_perform_action(number)
+	if _popup_open():
+		return
+	# The roasting board is a motion board. A finger count is a held, static pose,
+	# so letting it strike would let a player park their hand and still turn ducks
+	# without ever sweeping - which is the opposite of the gesture the board teaches.
+	# Only the stroke channel drives this station; the number keys still work, so
+	# keyboard play is untouched.
+	if session.station == "roast" and session.roast_rhythm_enabled:
+		return
+	_perform_action(number)
+
+
+## Motion gestures only drive the roasting board: a right-to-left slap turns the
+## duck whose aura is closing, a downward chop makes the next cut. Sending the
+## plate stays automatic, so a slap during slicing does nothing.
+func _receive_stroke(kind: String) -> void:
+	if _popup_open() or session.station != "roast":
+		return
+	if is_instance_valid(_hand_preview):
+		_hand_preview.flash_stroke(kind)
+	var round = session.roast_round()
+	if round == null or not round.started or round.completed:
+		return
+	if kind == "slap":
+		_perform_action(8)
+	elif kind == "chop" and round.stage == "slice":
+		_perform_action(1)
 
 
 func _perform_action(number: int) -> void:
@@ -852,10 +932,10 @@ func _station_guide_lines(station: String) -> Array[String]:
 	if station == "roast":
 		return [
 			"Roasting Station",
-			"01  Press 1 / 2 / 3 at each duck’s cue to turn, then take it out.",
-			"02  Slice each of the three ducks: press 1 when the rings meet.",
-			"03  Three cuts fill a plate; press 2. Send all three to continue.",
-			"Tip: watch the aura — avoid RAW and BURNS.",
+			"01  Right hand only — the camera ignores your left hand.",
+			"02  Slap right to left when an aura closes; that duck turns.",
+			"03  Turn all three, then chop the board — palm down, three cuts.",
+			"04  Plates leave by themselves. Never let a duck BURN.",
 		]
 	return [
 		"Cooking Station",
@@ -951,6 +1031,7 @@ func _refresh() -> void:
 	_pause_button = null
 	_guide_overlay = null
 	_station_pulse = null
+	_start_pulse = null
 	_station_hint_target = ""
 	_camera_spotlight = null
 	_camera_prompt = null
