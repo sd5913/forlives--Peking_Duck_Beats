@@ -7,7 +7,7 @@ Current playable entry: `game/scenes/shift/shift_game.tscn`. See the [shared shi
 
 **14 November update:** GDD v1.0 now specifies Peking duck rolls. NEKO / JIN Minyi confirmed responsibility for ordering. The earlier ownership table below was a proposal for the herbal-workbench scaffold; it does not override this confirmed module assignment. See [order-station implementation and interface](ORDER-STATION.md). The original workbench geometry and other contributors' subscenes are preserved.
 
-I chose **Godot 4.7.2 Standard, GDScript and Compatibility rendering** for the Windows and macOS versions of Magic Kitchen. Godot is the engine; GDScript is the game scripting language. Go is not part of the stack. The [engine decision](../ENGINE-DECISION.md) records the pinned version and links to the official download.
+I chose **Godot 4.7.2 Standard, GDScript and Compatibility rendering** for the Windows and macOS versions of Peking Duck Beats. Godot is the engine; GDScript is the game scripting language. Go is not part of the stack. The [engine decision](../ENGINE-DECISION.md) records the pinned version and links to the official download.
 
 ## Why Godot for this game?
 

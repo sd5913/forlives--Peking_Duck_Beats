@@ -1,6 +1,6 @@
 # Engineering standards / 工程规范
 
-Use this guide when adding a scene, script or asset to Magic Kitchen. The current baseline uses Godot 4.7.2 Standard, GDScript and the Compatibility renderer. Import `game/project.godot` to open the project.
+Use this guide when adding a scene, script or asset to Peking Duck Beats. The current baseline uses Godot 4.7.2 Standard, GDScript and the Compatibility renderer. Import `game/project.godot` to open the project.
 
 新增场景、脚本或素材时，按这份规范放置和命名文件。当前工程使用 Godot 4.7.2 Standard、GDScript 和 Compatibility 渲染器，从 `game/project.godot` 导入。
 
