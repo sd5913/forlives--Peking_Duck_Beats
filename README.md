@@ -1,4 +1,4 @@
-# Roast Duck Kitchen / 烤鸭小店
+# Peking Duck Beats / 烤鸭小店
 
 Take orders, watch the roast and roll each duck wrap the way the customer likes it. We’re making a 2D time-management game inspired by Papa’s Burgeria, with a warm Beijing roast-duck shop as its setting.
 
