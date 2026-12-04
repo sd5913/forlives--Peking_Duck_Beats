@@ -26,6 +26,7 @@ var stroke := HandStroke.new()
 ## frame must not count as "the player's hand" there at all.
 var right_hand_only := false
 var peer := PacketPeerUDP.new()
+var _web_running := false
 var listening := false
 var latest_number := -1
 var hand_landmarks: Array = []
@@ -40,6 +41,7 @@ var _restart_in := 0.0
 ## The worker takes a few seconds to import MediaPipe and open the lens. Before
 ## this deadline it is still booting; after it, silence means a real failure.
 const STARTUP_TIMEOUT := 8.0
+var _startup_timeout := 30.0 if OS.has_feature("web") else STARTUP_TIMEOUT
 var language := "en"
 var status_en := "Camera off · use action cards or keyboard"
 var status := "Camera off · use action cards or keyboard"
@@ -85,6 +87,9 @@ var _raw_elapsed := 0.0
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		listening = true
+		return
 	listening = peer.bind(4243, "127.0.0.1") == OK
 	if not listening:
 		_set_status("Camera port unavailable; mouse and keyboard remain available.")
@@ -131,22 +136,36 @@ func _process(delta: float) -> void:
 		if _restart_in <= 0.0:
 			_restart_in = 0.0
 			toggle_camera()
-	if camera_pid > 0 and not OS.is_process_running(camera_pid):
+	if not OS.has_feature("web") and camera_pid > 0 and not OS.is_process_running(camera_pid):
 		camera_pid = -1
 		latest_number = -1
 		gate.invalidate()
 		_clear_hand()
 		if status_en.begins_with("Camera starting") or status_en.begins_with("Camera connected"):
 			_set_status("Camera process exited · check camera access and setup")
-	var processed := 0
-	while listening and peer.get_available_packet_count() > 0 and processed < 64:
-		processed += 1
-		var packet := peer.get_packet()
-		if packet.size() > 1024:
-			continue
-		var data = JSON.parse_string(packet.get_string_from_utf8())
+	var packets: Array = []
+	if OS.has_feature("web"):
+		var raw_packets = JavaScriptBridge.eval("window.MKCamera ? window.MKCamera.drain() : '[]'", true)
+		if raw_packets is String:
+			var decoded = JSON.parse_string(raw_packets)
+			if decoded is Array:
+				packets = decoded
+	else:
+		while listening and peer.get_available_packet_count() > 0 and packets.size() < 64:
+			var packet := peer.get_packet()
+			if packet.size() <= 1024:
+				packets.append(JSON.parse_string(packet.get_string_from_utf8()))
+	for data in packets:
 		if not data is Dictionary:
 			continue
+		if data.get("type") == "status" and OS.has_feature("web"):
+			_web_running = bool(data.get("running", false))
+			camera_pid = 1 if _web_running else -1
+			if not _web_running:
+				_has_camera_sample = false
+				latest_number = -1
+				gate.invalidate()
+				_clear_hand()
 		if data.get("type") == "sample" and data.get("number") is float:
 			var raw := float(data.number)
 			var side := str(data.get("side", ""))
@@ -188,7 +207,7 @@ func _process(delta: float) -> void:
 					_accept_hand(data.get("hand", []))
 		elif data.get("type") == "status":
 			_set_status(str(data.get("message", "")))
-	if age > 0.8 and (_has_camera_sample or _startup_elapsed > STARTUP_TIMEOUT):
+	if age > 0.8 and (_has_camera_sample or _startup_elapsed > _startup_timeout):
 		latest_number = -1
 		_clear_hand()
 		if camera_pid > 0:
@@ -225,6 +244,25 @@ func _feed_stroke(delta: float) -> void:
 
 
 func toggle_camera() -> void:
+	if OS.has_feature("web"):
+		if _web_running:
+			JavaScriptBridge.eval("window.MKCamera && window.MKCamera.stop()", true)
+			_web_running = false
+			camera_pid = -1
+			_has_camera_sample = false
+			latest_number = -1
+			invalidate()
+			_clear_hand()
+			_set_status("Camera stopped · use action cards or keyboard")
+		else:
+			_web_running = true
+			camera_pid = 1
+			_startup_elapsed = 0.0
+			_has_camera_sample = false
+			age = 0.0
+			JavaScriptBridge.eval("window.MKCamera && window.MKCamera.start()", true)
+			_set_status("Camera starting · allow access if prompted")
+		return
 	if camera_pid > 0 and OS.is_process_running(camera_pid):
 		OS.kill(camera_pid)
 		camera_pid = -1
@@ -258,6 +296,15 @@ func toggle_camera() -> void:
 
 
 func restart_camera() -> void:
+	if OS.has_feature("web"):
+		if camera_starting():
+			return
+		if _web_running:
+			toggle_camera()
+			_restart_in = RESTART_DELAY
+		else:
+			toggle_camera()
+		return
 	# Impatient clicks must not kill a boot that is almost ready: the worker
 	# spends seconds in imports before its first frame.
 	if camera_starting():
@@ -283,7 +330,7 @@ func preview_status() -> String:
 			return "Gesture recognized: " + ("Fist" if latest_number == 0 else str(latest_number))
 		return "Camera connected · show your hand"
 	if camera_pid > 0:
-		return "Camera starting…" if not _has_camera_sample and _startup_elapsed < STARTUP_TIMEOUT else "Camera signal lost · restart camera"
+		return "Camera starting…" if not _has_camera_sample and _startup_elapsed < _startup_timeout else "Camera signal lost · restart camera"
 	if _restart_in > 0.0:
 		return "Camera restarting…"
 	if status_en.begins_with("Camera off") or status_en.begins_with("Camera stopped"):
@@ -295,7 +342,7 @@ func preview_status() -> String:
 
 ## True while the worker process is alive but has not produced a frame yet.
 func camera_starting() -> bool:
-	return camera_pid > 0 and not _has_camera_sample and _startup_elapsed < STARTUP_TIMEOUT
+	return camera_pid > 0 and not _has_camera_sample and _startup_elapsed < _startup_timeout
 
 
 ## True only when the worker is actually streaming frames. The worker sends one
@@ -477,6 +524,10 @@ func _set_status(text: String) -> void:
 
 
 func _exit_tree() -> void:
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.MKCamera && window.MKCamera.stop()", true)
+		return
 	if camera_pid > 0 and OS.is_process_running(camera_pid):
 		OS.kill(camera_pid)
 	peer.close()
+
