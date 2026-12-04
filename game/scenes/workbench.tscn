@@ -28,7 +28,7 @@ script = ExtResource("5_shift")
 offset_left = 48.0
 offset_top = 36.0
 theme_override_font_sizes/font_size = 36
-text = "Magic Kitchen"
+text = "Peking Duck Beats"
 
 [node name="Subtitle" type="Label" parent="."]
 offset_left = 48.0
