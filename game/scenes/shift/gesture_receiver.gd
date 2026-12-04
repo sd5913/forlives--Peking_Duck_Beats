@@ -3,7 +3,11 @@ extends Node
 signal gesture_triggered(number: int)
 signal status_changed(message: String)
 signal hand_changed(landmarks: Array)
+## Motion strokes ("slap" / "chop") for the roasting station. Kept separate from
+## the finger-count channel so old numeric input and the new gestures coexist.
+signal stroke_triggered(kind: String)
 const Gate = preload("res://scenes/shift/gesture_gate.gd")
+const HandStroke = preload("res://scenes/shift/hand_stroke.gd")
 const STATUS_ZH := {
 	"Camera off · use action cards or keyboard": "摄像头关闭 · 可用操作卡或键盘",
 	"Camera port unavailable; mouse and keyboard remain available.": "摄像头端口不可用；鼠标和键盘仍可使用。",
@@ -17,6 +21,10 @@ const STATUS_ZH := {
 	"Web camera bridge unavailable · use desktop Godot": "网页版暂不支持摄像头连接 · 请使用桌面版 Godot",
 }
 var gate := Gate.new()
+var stroke := HandStroke.new()
+## The roasting station is played with the right hand only, so a left hand in
+## frame must not count as "the player's hand" there at all.
+var right_hand_only := false
 var peer := PacketPeerUDP.new()
 var listening := false
 var latest_number := -1
@@ -26,6 +34,9 @@ var _has_camera_sample := false
 var _startup_elapsed := 0.0
 var age := 100.0
 var camera_pid := -1
+## Counts down while a killed worker is given time to release the lens.
+const RESTART_DELAY := 0.6
+var _restart_in := 0.0
 ## The worker takes a few seconds to import MediaPipe and open the lens. Before
 ## this deadline it is still booting; after it, silence means a real failure.
 const STARTUP_TIMEOUT := 8.0
@@ -38,15 +49,32 @@ var enabled := true
 ## how much of the frame the hand fills - never from real distance.
 const FRAME_ASPECT := 16.0 / 9.0
 ## Calibrated against a typical 60-degree webcam: about 1.15 m away is the far
-## edge of comfort, and a hand wider than a third of the frame means the player
-## is leaning into the lens. Override per venue with the env vars below.
+## edge of comfort. "Too close" starts when the hand fills over half the frame -
+## a palms-on-the-desk player sits well inside the old 0.34 limit and spent the
+## whole session being told to step back, which also disabled their strokes.
 const FAR_SPAN_DEFAULT := 0.085
-const NEAR_SPAN_DEFAULT := 0.34
+const NEAR_SPAN_DEFAULT := 0.52
 ## Landmarks this close to the frame border mean part of the hand is cut off.
 const EDGE_MARGIN := 0.012
 ## A state must hold this long before it is reported, so one dropped frame
 ## never flashes a hint at the player.
 const STATE_HOLD := 0.15
+## MediaPipe flips its handedness label for a frame or two while a hand rotates or
+## blurs through a fast sweep. Blanking the skeleton on the first "Left" sample is
+## what made the preview stutter mid-slap, so the label has to stay wrong for this
+## long before the hand is actually thrown away. Strokes stop on the first frame
+## either way: the right-hand rule is enforced by hand_side, not by the clear.
+const SIDE_HOLD := 0.35
+var _side_reject := 0.0
+## How long a hand that was just here may stay missing before the UI says so. The
+## worker replays for 0.22 s; this is the second net, at the layer that actually
+## owns the skeleton and the "No hand seen" line.
+const HAND_GRACE := 0.25
+var _hand_grace := 0.0
+## Which border the hand vanished past, "" when it was comfortably in frame. A chop
+## that drops out of the bottom is the usual reason a gesture "disconnects", and
+## saying so is far more useful than a bare "No hand seen".
+var _lost_edge := ""
 var far_span := FAR_SPAN_DEFAULT
 var near_span := NEAR_SPAN_DEFAULT
 ## "ok", "far", "near" or "absent" - the raw classification, then the debounced
@@ -88,11 +116,21 @@ func _localize(text: String) -> String:
 
 func invalidate() -> void:
 	gate.invalidate()
+	stroke.reset()
 
 
 func _process(delta: float) -> void:
 	age += delta
 	_startup_elapsed += delta
+	# A restart that killed the old worker waits here before opening the lens
+	# again: killing and re-launching in the same frame made the new worker exit
+	# with "camera unavailable" on Windows, which looked like the button doing
+	# nothing at all.
+	if _restart_in > 0.0:
+		_restart_in -= delta
+		if _restart_in <= 0.0:
+			_restart_in = 0.0
+			toggle_camera()
 	if camera_pid > 0 and not OS.is_process_running(camera_pid):
 		camera_pid = -1
 		latest_number = -1
@@ -111,15 +149,43 @@ func _process(delta: float) -> void:
 			continue
 		if data.get("type") == "sample" and data.get("number") is float:
 			var raw := float(data.number)
-			if raw == floorf(raw) and raw >= -1 and raw <= 5:
+			var side := str(data.get("side", ""))
+			var rejected_side := right_hand_only and side == "Left"
+			if raw == floorf(raw) and raw >= -1 and raw <= 5 and not rejected_side:
 				latest_number = int(raw)
 				age = 0.0
 				_has_camera_sample = true
+				_side_reject = 0.0
 				if status_en.begins_with("Camera signal lost"):
 					_set_status("Camera connected · show a stable gesture; lower hand between actions")
-				var side := str(data.get("side", ""))
 				hand_side = side if side in ["Left", "Right"] else ""
-				_accept_hand(data.get("hand", []))
+				if _accept_hand(data.get("hand", [])):
+					# A good frame refreshed the pose and the grace window.
+					pass
+				elif _hand_grace > 0.0 and not hand_landmarks.is_empty():
+					# Missing or unreadable landmarks. Never erase a skeleton that is
+					# being tracked for one bad packet: a hand moving fast produces
+					# exactly these frames, and dropping the pose on them is what made
+					# the preview blink out mid-gesture. No stroke can fire meanwhile,
+					# because a frozen palm does not move.
+					_hand_grace -= minf(delta, 0.1)
+					latest_number = -1
+				else:
+					_clear_hand()
+			elif rejected_side:
+				# Right hand only on the roasting station: a left hand is "no hand",
+				# so neither finger counts nor strokes can be produced from it. The
+				# skeleton keeps following for a moment though, because a brief
+				# wrong label is what a fast sweep looks like from MediaPipe's side.
+				age = 0.0
+				_has_camera_sample = true
+				latest_number = -1
+				hand_side = "Left"
+				_side_reject += minf(delta, 0.1)
+				if _side_reject >= SIDE_HOLD:
+					_clear_hand()
+				else:
+					_accept_hand(data.get("hand", []))
 		elif data.get("type") == "status":
 			_set_status(str(data.get("message", "")))
 	if age > 0.8 and (_has_camera_sample or _startup_elapsed > STARTUP_TIMEOUT):
@@ -129,11 +195,33 @@ func _process(delta: float) -> void:
 			_set_status("Camera signal lost · mouse and keyboard available")
 	_update_hand_state(minf(delta, 0.1))
 	if not enabled:
-		gate.invalidate()
+		invalidate()
 		return
 	var action := gate.sample(latest_number, minf(delta, 0.1))
 	if action >= 0:
 		gesture_triggered.emit(action)
+	_feed_stroke(minf(delta, 0.1))
+
+
+## Motion gestures ride on the same 21 landmarks.
+##
+## Only "far" is disqualifying: a distant hand compresses the whole trajectory,
+## which is exactly where a displacement threshold starts lying. "Near" is the
+## opposite problem - the same sweep covers MORE of the frame, so the thresholds
+## still hold. Blocking "near" as well meant a player sitting close to the lens
+## (very common at a desk) could wave all day and never turn a duck.
+func _feed_stroke(delta: float) -> void:
+	if not right_hand_only or hand_side != "Right":
+		return
+	if hand_state != "ok" and hand_state != "near":
+		return
+	if hand_landmarks.size() != 21:
+		return
+	var palm: Vector2 = (_aspect_point(hand_landmarks[0]) + _aspect_point(hand_landmarks[9])) * 0.5
+	var kind := stroke.feed(palm, Time.get_ticks_msec() / 1000.0, delta)
+	if kind.is_empty():
+		return
+	stroke_triggered.emit(kind)
 
 
 func toggle_camera() -> void:
@@ -157,9 +245,13 @@ func toggle_camera() -> void:
 		_set_status("Camera setup missing · see docs/technical/SHIFT-FLOW.md")
 		return
 	camera_pid = OS.create_process(python, PackedStringArray([script]))
+	_restart_in = 0.0
 	age = 0.0
 	_startup_elapsed = 0.0
 	_has_camera_sample = false
+	_side_reject = 0.0
+	_hand_grace = 0.0
+	_lost_edge = ""
 	latest_number = -1
 	_clear_hand()
 	_set_status("Camera starting · allow access if prompted" if camera_pid > 0 else "Camera could not start")
@@ -170,11 +262,18 @@ func restart_camera() -> void:
 	# spends seconds in imports before its first frame.
 	if camera_starting():
 		return
+	if _restart_in > 0.0:
+		# Already waiting out a restart; a second click is not a third worker.
+		return
 	# A stale PID must not cause a start followed immediately by a stop.
 	if camera_pid > 0 and OS.is_process_running(camera_pid):
 		toggle_camera()
-	else:
-		camera_pid = -1
+		# Let the old worker release the lens before opening it again. The start
+		# is picked up by _process, so the button stays responsive meanwhile.
+		_restart_in = RESTART_DELAY
+		_set_status("Camera restarting · allow access if prompted")
+		return
+	camera_pid = -1
 	toggle_camera()
 
 
@@ -185,9 +284,13 @@ func preview_status() -> String:
 		return "Camera connected · show your hand"
 	if camera_pid > 0:
 		return "Camera starting…" if not _has_camera_sample and _startup_elapsed < STARTUP_TIMEOUT else "Camera signal lost · restart camera"
+	if _restart_in > 0.0:
+		return "Camera restarting…"
 	if status_en.begins_with("Camera off") or status_en.begins_with("Camera stopped"):
 		return "Camera off · click Start Camera"
-	return "Camera unavailable · hover for details"
+	# Never hide why the camera died behind "hover for details": the button next
+	# to this line IS the retry, so name it.
+	return "Camera failed · click Start Camera to retry"
 
 
 ## True while the worker process is alive but has not produced a frame yet.
@@ -259,18 +362,51 @@ func _update_hand_state(delta: float) -> void:
 		hand_state = raw
 
 
+## Which border the hand is running into, "" when it sits comfortably in frame.
+## Up and down mean the same thing to the player in a mirrored picture; left and
+## right do not, so the side case is reported without a direction.
+func hand_edge() -> String:
+	if hand_landmarks.size() != 21:
+		return ""
+	var bounds := hand_bounds()
+	if bounds.position.y < EDGE_MARGIN:
+		return "top"
+	if bounds.end.y > 1.0 - EDGE_MARGIN:
+		return "bottom"
+	if bounds.position.x < EDGE_MARGIN or bounds.end.x > 1.0 - EDGE_MARGIN:
+		return "side"
+	return ""
+
+
 ## One short line for the camera status slot; empty when there is nothing to
 ## coach, so the caller keeps whatever status it was already showing.
 func proximity_status() -> String:
 	if not camera_streaming():
 		return ""
+	if right_hand_only and _side_reject >= SIDE_HOLD:
+		# The board only reads the right hand, and a left hand otherwise just looks
+		# like "no hand" - which sends the player hunting for a problem that isn't there.
+		return "That is your left hand · show the right one"
 	match hand_state:
 		"absent":
-			return "No hand seen · move closer"
+			if _lost_edge == "bottom":
+				return "Hand dropped below the frame · start the chop higher"
+			if _lost_edge == "top":
+				return "Hand went above the frame · keep it in view"
+			return "No hand seen · hold your right hand up in front of the lens"
 		"far":
-			return "Too far · move closer"
+			return "Too far · move closer to the camera"
 		"near":
-			return "Too close · step back"
+			# A cropped hand is the usual reason a gesture is only half seen, so
+			# name the border instead of saying "too close" whenever it is the edge.
+			match hand_edge():
+				"top":
+					return "Hand too high · lower it a little"
+				"bottom":
+					return "Hand too low · raise it a little"
+				"side":
+					return "Hand off the edge · keep it in the middle"
+			return "Too close · move back a little"
 	return ""
 
 
@@ -290,23 +426,26 @@ func _camera_python_path() -> String:
 	return ""
 
 
-func _accept_hand(points: Variant) -> void:
+## Returns false when the payload cannot be used. A rejected payload leaves the
+## previous pose untouched: the caller decides whether to bridge or to clear, so one
+## corrupt packet can never blank a skeleton that is being tracked.
+func _accept_hand(points: Variant) -> bool:
 	if not points is Array or points.size() != 21:
-		_clear_hand()
-		return
+		return false
 	var validated: Array = []
 	for item in points:
 		if not item is Array or item.size() != 2 or not (item[0] is float or item[0] is int) or not (item[1] is float or item[1] is int):
-			_clear_hand()
-			return
+			return false
 		var x := float(item[0])
 		var y := float(item[1])
 		if not is_finite(x) or not is_finite(y) or absf(x) > 2.0 or absf(y) > 2.0:
-			_clear_hand()
-			return
+			return false
 		validated.append(Vector2(x, y))
 	hand_landmarks = validated
+	_lost_edge = ""
+	_hand_grace = HAND_GRACE
 	hand_changed.emit(hand_landmarks)
+	return true
 
 
 func _clear_hand() -> void:
@@ -314,8 +453,18 @@ func _clear_hand() -> void:
 	hand_state = "absent"
 	_raw_state = "absent"
 	_raw_elapsed = 0.0
+	_hand_grace = 0.0
+	stroke.reset()
 	if hand_landmarks.is_empty():
 		return
+	# Remember where the hand was when it vanished. A chop that drops out of the
+	# bottom of the frame is the usual reason a gesture "disconnects", and the
+	# player needs to hear that instead of a bare "No hand seen".
+	var palm := Vector2.ZERO
+	for index in [0, 5, 9, 13, 17]:
+		palm += hand_landmarks[index]
+	var height := (palm / 5.0).y
+	_lost_edge = "bottom" if height > 0.70 else ("top" if height < 0.24 else "")
 	hand_landmarks = []
 	hand_changed.emit(hand_landmarks)
 

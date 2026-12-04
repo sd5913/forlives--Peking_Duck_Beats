@@ -1,5 +1,19 @@
 # Weekly progress and tutor deliveries
 
+## 4 December 2026: roasting motion controls
+
+Integrated Miami's complete roasting update from `Backup-roasting-area-change-gesture`. A right-hand sweep from right to left turns the duck whose cue is closing; a downward chop cuts on the beat. The three-duck batch and three cuts per duck remain, and each full plate now leaves automatically. The roasting handoff starts the cooking round after its first-use guide. Numeric keyboard controls remain available.
+
+从 Miami 的备份分支整合完整烤鸭更新：右手从右向左挥动，翻转提示圈对应的鸭子；向下切的动作按节拍切鸭。保留三只鸭、每只三刀，满盘自动送出，随后衔接料理回合及首次操作说明，键盘操作仍可使用。
+
+Review found that pausing, opening a popup or changing stations cleared the numeric input but retained a partial motion. The integration now clears both channels at those boundaries, with a regression proving that a short movement after returning cannot finish the earlier stroke. Existing gesture thresholds, artwork and timing windows are unchanged.
+
+检查发现暂停、弹窗或换站时旧的部分动作轨迹仍会保留；现已同步清空，并补充返回后不能接着旧动作触发的回归检查。沿用组员的手势阈值、画面与节奏判定窗口。
+
+Verification covers the game suites, the Python input/camera-side tests, and native rendering of the three ducks and full plates. This verifies program rules and layout, not a new human camera trial. The team's supplied video remains the reference for the intended motion flow; live-camera accuracy on each teammate's machine still needs their own playtest.
+
+已检查游戏流程、Python 输入及左右手识别约定，并实际渲染三鸭和满盘状态。程序与画面检查不作为新增真人相机试玩；动作流程按组员视频核对，各机器的真实识别效果仍需组员试做。
+
 ## 1 December 2026: roasting and slicing rhythm integration
 
 Pulled all three completed roasting handoff parts from Enmin Wu's branch. The shared shift now binds turn/remove cues, three timed cuts and a full plate to the actual selected ticket, then continues into ingredient rhythm and the original serving flow. Imported carving states, radial plate states, cleaver art and roasting music; shared navigation and header positions stay fixed.

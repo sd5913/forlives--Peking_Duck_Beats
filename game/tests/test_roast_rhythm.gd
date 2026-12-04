@@ -5,6 +5,10 @@ var game
 func _initialize() -> void:
 	_run.call_deferred()
 func _run() -> void:
+	# This suite drives the two minigames, not the onboarding overlays: the
+	# one-time station guides would otherwise intercept the cooking hand-off.
+	set_meta("mk_guide_seen_prepare", true)
+	set_meta("mk_guide_seen_roast", true)
 	var burnt = Roast.new()
 	burnt.started = true
 	burnt.advance(12)
@@ -31,6 +35,11 @@ func _run() -> void:
 		var available: int = session.roast_stock.size()
 		assert(session.start_roast_rhythm())
 		var round = session.roast_round()
+		# The board only reads motion: a held finger count must be ignored outright,
+		# not judged as a late or early strike.
+		var judgment_before: String = round.judgment
+		game._receive_gesture(1)
+		assert(round.judgment == judgment_before, "the motion board ignores a held finger count instead of failing the cue")
 		if available == 0:
 			batches += 1
 			game._refresh()
@@ -75,9 +84,13 @@ func _run() -> void:
 		else:
 			assert(round.completed and round.from_stock and round.cuts == 3 and session.roast_stock.size() == available - 1, "later tickets reserve one existing plate, without creating fake orders")
 		assert(session.station == "prepare" and session.current_food().stage == "preparing")
+		# The hand-off starts the cooking round by itself; the sync is what consumes
+		# that request once the cooking view exists.
 		game._refresh()
-		assert(session.start_rhythm())
+		game.sync_auto_start()
 		var prep = session.rhythm_round()
+		assert(prep.started, "the roasting hand-off starts the cooking rhythm")
+		assert(not session.start_rhythm(), "no second start after the automatic one")
 		for note in prep.notes:
 			game._process(maxf(0, note.time - prep.time))
 			if prep.wanted(note): game._perform_action(note.ingredient)
