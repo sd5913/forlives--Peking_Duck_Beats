@@ -22,7 +22,17 @@ def web_texture_settings():
     originals[project] = project.read_bytes()
     settings = project.read_text(encoding='utf-8')
     settings = settings.replace('[rendering]', '[rendering]\ntextures/vram_compression/import_s3tc_bptc=true\ntextures/vram_compression/import_etc2_astc=true', 1)
+    settings += '\n[autoload]\nWebFontCompat="*res://scenes/web_support/font_compat.gd"\n'
     project.write_text(settings, encoding='utf-8')
+    # Text presentation selectors are not separate visible symbols. Some mobile
+    # font shapers otherwise show FE0E as a second missing-glyph box.
+    for path in (ROOT / 'game/scenes').rglob('*'):
+        if path.suffix not in ('.gd', '.tscn', '.tres'):
+            continue
+        text = path.read_text(encoding='utf-8')
+        if '\ufe0e' in text or '\ufe0f' in text:
+            originals[path] = path.read_bytes()
+            path.write_text(text.replace('\ufe0e', '').replace('\ufe0f', ''), encoding='utf-8')
     for path in (ROOT / 'game/assets').rglob('*.import'):
         text = path.read_text(encoding='utf-8')
         if 'importer="texture"' not in text:
@@ -40,6 +50,7 @@ def web_texture_settings():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--godot', required=True)
+    parser.add_argument('--debug', action='store_true', help='Keep assertions for local browser audits')
     args = parser.parse_args()
     output = ROOT / 'build/web'
     output.mkdir(parents=True, exist_ok=True)
@@ -47,7 +58,8 @@ def main():
     exported_html = output / ('play-' + revision[:10] + '.html')
     with web_texture_settings():
         subprocess.run([args.godot, '--headless', '--path', str(ROOT / 'game'), '--editor', '--import', '--quit'], check=True)
-        subprocess.run([args.godot, '--headless', '--path', str(ROOT / 'game'), '--export-release', 'Web', str(exported_html)], check=True)
+        export_mode = '--export-debug' if args.debug else '--export-release'
+        subprocess.run([args.godot, '--headless', '--path', str(ROOT / 'game'), export_mode, 'Web', str(exported_html)], check=True)
     if not exported_html.is_file():
         raise RuntimeError('Godot did not produce a Web build')
     shutil.copyfile(exported_html, output / 'index.html')
