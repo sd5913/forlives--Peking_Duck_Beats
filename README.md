@@ -1,5 +1,12 @@
 # Peking Duck Beats / 烤鸭小店
 
+**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)**
+
+Open the link in a browser. On phones, use landscape mode and allow camera access to play with gestures.
+
+在浏览器中打开即可试玩；手机请横屏，使用手势时允许摄像头权限。
+
+
 Take orders, watch the roast and roll each duck wrap the way the customer likes it. We’re making a 2D time-management game inspired by Papa’s Burgeria, with a warm Beijing roast-duck shop as its setting.
 
 记住顾客的要求，照看炉里的烤鸭，再把配菜卷进饼里。我们想做一款忙碌又有烟火气的 2D 经营游戏：灵感来自《老爹汉堡店》，场景是一间暖色调的北京烤鸭小店。
