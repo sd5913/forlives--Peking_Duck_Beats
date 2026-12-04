@@ -2,6 +2,7 @@ extends SceneTree
 ## Motion recogniser for the roasting board: right-to-left slap, downward chop,
 ## exactly one event per stroke, and nothing at all for slow or diagonal motion.
 
+const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const Stroke = preload("res://scenes/shift/hand_stroke.gd")
 
 
@@ -10,6 +11,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_interruption_discards_partial_motion()
 	_slap_sweeps_right_to_left()
 	_short_sweep_still_counts()
 	_slap_wrong_direction_is_ignored()
@@ -95,3 +97,15 @@ func _sweep(stroke, from: Vector2, to: Vector2, duration: float, start: float = 
 		if not kind.is_empty():
 			hits.append(kind)
 	return hits
+
+
+func _interruption_discards_partial_motion() -> void:
+	var receiver = Receiver.new()
+	for i in range(3):
+		assert(receiver.stroke.feed(Vector2(0.80 - 0.075 * i, 0.5), 0.06 * i, 0.06).is_empty())
+	# Pause, popup and navigation use invalidate(). The remaining short fragment
+	# must not complete a sweep begun before that interruption.
+	receiver.invalidate()
+	for i in range(3):
+		assert(receiver.stroke.feed(Vector2(0.56 - 0.01 * i, 0.5), 0.18 + 0.06 * i, 0.06).is_empty(), "old motion cannot cross an input boundary")
+	receiver.free()

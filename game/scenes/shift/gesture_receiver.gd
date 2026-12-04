@@ -116,6 +116,7 @@ func _localize(text: String) -> String:
 
 func invalidate() -> void:
 	gate.invalidate()
+	stroke.reset()
 
 
 func _process(delta: float) -> void:
@@ -194,7 +195,7 @@ func _process(delta: float) -> void:
 			_set_status("Camera signal lost · mouse and keyboard available")
 	_update_hand_state(minf(delta, 0.1))
 	if not enabled:
-		gate.invalidate()
+		invalidate()
 		return
 	var action := gate.sample(latest_number, minf(delta, 0.1))
 	if action >= 0:
