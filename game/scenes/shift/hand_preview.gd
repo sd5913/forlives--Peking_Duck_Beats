@@ -34,6 +34,10 @@ var hand_side := ""
 ## finger-count pose, so a slap and a chop visibly move the skeleton.
 var live := false
 var _display_points: Array[Vector2] = []
+## Second hand drawn by the cooking station's two-hand fold. Empty when only one
+## hand (or none) is tracked, so the preview never invents a partner hand.
+var second_landmarks: Array = []
+var _second_display_points: Array[Vector2] = []
 ## "" when the hand is framed properly, otherwise the receiver's state. Only
 ## changes the ring: the skeleton itself must keep reading as the same control.
 var proximity := ""
@@ -66,6 +70,12 @@ func set_landmarks(points: Array) -> void:
 	if landmarks.size() == 21:
 		_held = landmarks.duplicate()
 		_hold_left = HOLD_SECONDS
+	queue_redraw()
+
+
+func set_second_hand(points: Array) -> void:
+	second_landmarks = points.duplicate() if points.size() == 21 else []
+	_second_display_points = []
 	queue_redraw()
 
 
@@ -131,13 +141,21 @@ func _process(delta: float) -> void:
 	var target: Array[Vector2] = _live_target(delta) if live else normalized_positions(_flat_gesture(gesture_number if gesture_number >= 0 else 5), _flat_gesture(5))
 	if target.size() != 21:
 		return
+	var weight := 1.0 - exp(-12.0 * minf(delta, 0.1))
 	if _display_points.size() != 21:
 		_display_points = target
 	else:
 		# Smooth display positions only; the rhythm input keeps its original timing.
-		var weight := 1.0 - exp(-12.0 * minf(delta, 0.1))
 		for i in range(21):
 			_display_points[i] = _display_points[i].lerp(target[i], weight)
+	if live and second_landmarks.size() == 21:
+		var second_target := _live_target_from(second_landmarks)
+		if second_target.size() == 21:
+			if _second_display_points.size() != 21:
+				_second_display_points = second_target
+			else:
+				for i in range(21):
+					_second_display_points[i] = _second_display_points[i].lerp(second_target[i], weight)
 	queue_redraw()
 
 
@@ -165,15 +183,20 @@ func _shown_alpha() -> float:
 ## against the rim. Strokes are judged on the raw landmarks by the receiver, so
 ## nothing here can affect recognition - the gold ring and arrow carry that.
 func _live_target(_delta: float) -> Array[Vector2]:
-	var result: Array[Vector2] = []
 	var source := _shown()
+	if source.size() == 21:
+		var palm_center := Vector2.ZERO
+		for index in [0, 5, 9, 13, 17]:
+			palm_center += source[index]
+		palm_center /= 5.0
+		_anchor = palm_center
+	return _live_target_from(source)
+
+
+func _live_target_from(source: Array) -> Array[Vector2]:
+	var result: Array[Vector2] = []
 	if source.size() != 21:
 		return result
-	var palm_center := Vector2.ZERO
-	for index in [0, 5, 9, 13, 17]:
-		palm_center += source[index]
-	palm_center /= 5.0
-	_anchor = palm_center
 	var palm := maxf((source[5] - source[17]).length(), 0.001)
 	# Centre on the bounding box, not the palm: the fingers reach much further
 	# than the wrist, so a palm-centred hand always sat high in the circle.
@@ -275,3 +298,12 @@ func _draw() -> void:
 		draw_line(points[edge[0]], points[edge[1]], line_color, 3.0, true)
 	for point in points:
 		draw_circle(point, 3.3, joint_color)
+	if live and second_landmarks.size() == 21:
+		var second_points := _second_display_points if _second_display_points.size() == 21 else _live_target_from(second_landmarks)
+		if second_points.size() == 21:
+			var second_line := Color("9fd4ff")
+			var second_joint := Color("d6ecff")
+			for edge in CONNECTIONS:
+				draw_line(second_points[edge[0]], second_points[edge[1]], second_line, 3.0, true)
+			for point in second_points:
+				draw_circle(point, 2.8, second_joint)

@@ -3,6 +3,7 @@ extends Node
 signal gesture_triggered(number: int)
 signal status_changed(message: String)
 signal hand_changed(landmarks: Array)
+signal hands_changed(hands: Array)
 ## Motion strokes ("slap" / "chop") for the roasting station. Kept separate from
 ## the finger-count channel so old numeric input and the new gestures coexist.
 signal stroke_triggered(kind: String)
@@ -40,6 +41,9 @@ var _web_running := false
 var listening := false
 var latest_number := -1
 var hand_landmarks: Array = []
+## All hands seen this frame (up to two), each a 21-point Vector2 array. Used by
+## the cooking preview so a two-hand fold shows both hands, not just the first.
+var hand_set: Array = []
 var hand_side := ""
 var _has_camera_sample := false
 var _startup_elapsed := 0.0
@@ -181,6 +185,7 @@ func _process(delta: float) -> void:
 				_clear_hand()
 		if data.get("type") == "sample" and data.get("number") is float:
 			_feed_cooking(data)
+			_update_hand_set(data.get("hands", []))
 			var raw := float(data.number)
 			var side := str(data.get("side", ""))
 			if raw == floorf(raw) and raw >= -1 and raw <= 5:
@@ -515,6 +520,38 @@ func _camera_python_path() -> String:
 		if FileAccess.file_exists(candidate):
 			return candidate
 	return ""
+
+
+## Returns a validated 21-point Vector2 array, or an empty array when the raw
+## payload is unusable. Kept separate from _accept_hand so the two-hand channel
+## can validate every hand the same way without touching the single-hand pose.
+func _validated_points(points: Variant) -> Array:
+	if not points is Array or points.size() != 21:
+		return []
+	var validated: Array = []
+	for item in points:
+		if not item is Array or item.size() != 2 or not (item[0] is float or item[0] is int) or not (item[1] is float or item[1] is int):
+			return []
+		var x := float(item[0])
+		var y := float(item[1])
+		if not is_finite(x) or not is_finite(y) or absf(x) > 2.0 or absf(y) > 2.0:
+			return []
+		validated.append(Vector2(x, y))
+	return validated
+
+
+## Broadcast every hand in the current frame (up to two) as validated landmarks,
+## so the cooking preview can draw both hands during the two-hand fold.
+func _update_hand_set(raw_hands: Array) -> void:
+	var hands: Array = []
+	for raw in raw_hands:
+		if not raw is Dictionary:
+			continue
+		var validated := _validated_points(raw.get("points", []))
+		if validated.size() == 21:
+			hands.append(validated)
+	hand_set = hands
+	hands_changed.emit(hand_set)
 
 
 ## Returns false when the payload cannot be used. A rejected payload leaves the

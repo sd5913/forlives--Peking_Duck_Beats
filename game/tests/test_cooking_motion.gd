@@ -25,14 +25,16 @@ func _run() -> void:
 		assert(spoon.update([hand(.5, .4)], i * .033) == "", "holding a spoon still does not add sauce")
 	var hits := 0
 	for i in range(8):
-		var angle := PI * .5 * i / 7
-		if spoon.update([hand(.5 + .1 * cos(angle), .4 + .1 * sin(angle))], .7 + i * .025) == "spread":
+		if spoon.update([hand(.5, .4 + .04 * i)], .7 + i * .1) == "spread":
 			hits += 1
-	assert(hits == 1, "short spoon arc is one fast sauce event")
+	assert(hits == 1, "a slow straight smear is one sauce event")
 	var straight := Motion.new()
 	straight.action = "spread"
+	var straight_hits := 0
 	for i in range(8):
-		assert(straight.update([hand(.3 + .02 * i, .4)], i * .033) == "", "straight travel is not a spoon arc")
+		if straight.update([hand(.3 + .02 * i, .4)], i * .033) == "spread":
+			straight_hits += 1
+	assert(straight_hits == 1, "a straight slide alone counts as one smear")
 	var roll := Motion.new()
 	roll.action = "roll"
 	roll.update([hand(.3, .4), hand(.7, .4, .2, "Right")], 0)
@@ -58,5 +60,5 @@ func _run() -> void:
 	receiver.invalidate()
 	assert(receiver.cooking_motion.update([hand(.5, .4)], .066) == "", "popup invalidation cancels partial input")
 	receiver.free()
-	print("Cooking inputs: fast duck pinch, 1/2/3 sides, short spoon arc, inward fold, reset and original penalties passed")
+	print("Cooking inputs: fast duck pinch, 1/2/3 sides, straight smear, inward fold, reset and original penalties passed")
 	quit()

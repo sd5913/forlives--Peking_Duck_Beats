@@ -87,7 +87,9 @@ func update(hands: Array, now: float) -> String:
 			return ""
 		rest = rest + dt if travel < .025 else 0.0
 	previous = [center]
-	if action == "spread" and (hands[0].grip or closed) and travel >= .025:
+	# A smear keeps the HOLD alive whenever the spoon actually moves, however
+	# slowly and in either direction. Speed and curvature do not gate the sauce.
+	if action == "spread" and (hands[0].grip or closed) and travel >= .003:
 		moving_until = now + .05
 		last_movement_time = now
 	if locked:
@@ -106,23 +108,14 @@ func update(hands: Array, now: float) -> String:
 		if not (hands[0].grip or closed):
 			path.clear()
 			return ""
-		# Ignore held poses and old samples: waiting with a spoon must not poison
-		# the movement path. A small curved stroke is one beat, never a full lap.
-		while not path.is_empty() and now - float(path[0][0]) > .55:
-			path.pop_front()
-		if path.is_empty() or center.distance_to(path[-1][1]) / size >= .025:
+		# Straight-line smear. Speed and curvature do not matter: a slow drag
+		# counts the same as a quick one. Only net travel from where the spoon
+		# first started moving is judged, so the player can smear at any pace.
+		if path.is_empty():
 			path.append([now, center])
-		if path.size() >= 3:
-			var length := 0.0
-			var turn := 0.0
-			for i in range(1, path.size()):
-				var direction: Vector2 = path[i][1] - path[i - 1][1]
-				length += direction.length() / size
-				if i >= 2:
-					var before: Vector2 = path[i - 1][1] - path[i - 2][1]
-					turn += wrapf(direction.angle() - before.angle(), -PI, PI)
-			progress = minf(1, absf(turn) / deg_to_rad(35))
-			done = now - float(path[0][0]) >= .04 and length >= .25 and absf(turn) >= deg_to_rad(35) and center.distance_to(path[0][1]) / size >= .15
+		var displacement := center.distance_to(path[0][1]) / size
+		progress = minf(1, displacement / .15)
+		done = displacement >= .15
 	elif action == "roll":
 		if not closed:
 			anchor.clear()

@@ -120,6 +120,7 @@ func _ready() -> void:
 	receiver.sauce_hold_sample.connect(_receive_sauce_hold)
 	receiver.status_changed.connect(func(_status): _dirty = true)
 	receiver.hand_changed.connect(_on_hand_changed)
+	receiver.hands_changed.connect(_on_hands_changed)
 	session.changed.connect(func(): _dirty = true)
 	# An expired ticket gets its own modal, so the guest's reaction is not buried
 	# in the one-line notice strip.
@@ -158,6 +159,14 @@ func _on_hand_changed(points: Array) -> void:
 	if is_instance_valid(_hand_preview):
 		_hand_preview.set_gesture(receiver.latest_number, receiver.hand_side)
 		_hand_preview.set_landmarks(points)
+
+
+func _on_hands_changed(hands: Array) -> void:
+	# Only the cooking station's two-hand fold needs a second skeleton; the
+	# roasting board stays a single-hand preview.
+	if not is_instance_valid(_hand_preview) or session.station != "prepare":
+		return
+	_hand_preview.set_second_hand(hands[1] if hands.size() > 1 else [])
 
 
 func _add_hand_preview() -> void:
