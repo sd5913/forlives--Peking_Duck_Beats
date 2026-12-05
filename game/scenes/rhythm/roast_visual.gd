@@ -12,8 +12,53 @@ const PERFECT := 0.09
 ## Shared anchor for the instruction line. Keeping one rect for every stage and
 ## every cut count stops the text from drifting between cuts 1/2/3.
 const HINT_RECT := Rect2(350, 682, 1060, 34)
-const HINT_ROAST := "1 / 2 / 3 fingers turn the matching duck when its aura closes"
-const HINT_SLICE := "Slice — 1 finger   ·   Send plate / switch station — 2 fingers"
+## Every line starts with the hand tag: the camera ignores the player's left hand
+## on this board, so the constraint belongs in the one place they always read.
+const HINT_ROAST := "Right hand · Slap right to left — the duck whose aura closes gets turned"
+const HINT_SLICE := "Right hand · Chop — three cuts fill a plate, then the plate sends itself on"
+## Two gestures only: slap (turn) and chop (slice). Actions travel through
+## _perform_action; 8 is the "slap, you pick the duck" pseudo action.
+const CARD_ACTIONS := [8, 1]
+## One drawing per gesture: an open palm with a slap spark, and a knife hand with
+## its own impact marks. Both are 256x256 so the cards stay visually paired.
+const CARD_ICONS := [
+	"res://assets/ui/gestures/hand_slap.png",
+	"res://assets/ui/gestures/hand_chop.png",
+]
+## Card artwork is 480x160 (3:1), but the cards themselves are wider bars that run
+## almost the full canvas width. Stretching the texture would squash the rounded
+## corners, so the plate is drawn as a nine-slice: the two ends keep their own
+## pixels and only the flat parchment in the middle grows.
+const CARD_MARGIN := 20.0
+const CARD_GAP := 16.0
+const CARD_WIDTH := (1440.0 - CARD_MARGIN * 2.0 - CARD_GAP) * 0.5
+const CARD_START := CARD_MARGIN
+const CARD_HEIGHT := 157.0
+const CARD_TOP := 724.0
+## Width of the end caps preserved verbatim by the nine-slice.
+const CARD_PATCH := 36
+## Teaching sweep on the first duck. The ghost hand rides the same 0.65s ramp the
+## aura uses, so it reaches the left edge exactly when the aura closes: the player
+## sees the motion first and the timing second, on the same beat.
+const DEMO_HAND := preload("res://assets/ui/gestures/hand_slap.png")
+const DEMO_CENTER := Vector2(530, 515)
+const DEMO_FROM := Vector2(142, -74)
+const DEMO_TO := Vector2(-142, 14)
+const DEMO_ARC := 44.0
+const DEMO_RAMP := 0.65
+const DEMO_TILT := -0.34
+const DEMO_SIZE := 104.0
+## The knife-hand ghost on the board. It is rotated to point its fused fingers at
+## the food, so the pose reads as a downward chop rather than a raised hand.
+const CHOP_DEMO := preload("res://assets/ui/gestures/hand_chop.png")
+const CHOP_CENTER := Vector2(925, 535)
+const CHOP_FROM := Vector2(0, -186)
+const CHOP_TO := Vector2(4, -54)
+## Side view of a knife hand: the drawing's fingers are rotated a quarter turn
+## further so the palm lies horizontal and the blade edge faces the food. Fingers
+## pointing straight down read as a stab, not a flat-hand chop.
+const CHOP_TILT := PI * 1.5 - 0.12
+const CHOP_SIZE := 110.0
 var host: Control
 var round
 var play: Control
@@ -30,6 +75,7 @@ var hit_age := 10.0
 var hit_strength := 1.0
 var hit_positive := true
 var judge: Node2D
+var demo: Node2D
 var roast_layer: Control
 var slice_layer: Control
 var duck_nodes: Array[Control] = []
@@ -38,6 +84,7 @@ var board_duck: TextureRect
 var plate_food: TextureRect
 var cleaver: TextureRect
 var hint: Label
+var status: Label
 var feedback: Label
 var start_button: Button
 var cards: Array[Button] = []
@@ -75,6 +122,13 @@ func initialize(game: Control) -> void:
 	judge.z_index = 5
 	judge.draw.connect(draw_judgement)
 	add_child(judge)
+	# The teaching ghosts live on their own layer above the ducks and the board:
+	# this Control draws itself before its children, so anything painted in _draw()
+	# would slide underneath the bird it is supposed to demonstrate on.
+	demo = Node2D.new()
+	demo.z_index = 8
+	demo.draw.connect(draw_demo)
+	add_child(demo)
 	feedback = host._label(self, "", Rect2(600,306,805,62), 27, Color("ffe8a4"))
 	feedback.add_theme_font_override("font", host._serif_font)
 	feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -87,14 +141,30 @@ func initialize(game: Control) -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hint.clip_text = false
-	for i in range(3):
-		pic(self, load("res://assets/roasting/ui/gesture_card_base.png"), Rect2(16+i*480,724,466,157))
-		if i < 3:
-			pic(self, host._textures["hand_%d" % (i+1)], Rect2(40+i*480,740,95,125))
-		var card: Button = host._button(self, "", Rect2(145+i*480,740,320,122), func(): host._perform_action(i+1))
+	# Cut / plate / score readout used to live on the third card; with two gesture
+	# cards it sits above the play area instead.
+	status = host._label(self, "", Rect2(352, 292, 260, 52), 17, Color("ffe6ad"))
+	status.name = "RoastStatus"
+	status.add_theme_font_override("font", host._serif_font)
+	status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	status.clip_text = false
+	# Two wide cards. The artwork is a 480x160 plate with rounded corners, so it is
+	# drawn as a nine-slice rather than a stretched TextureRect: only the flat
+	# parchment between the two end caps is scaled, the corners stay round.
+	for i in range(CARD_ICONS.size()):
+		var card_x := CARD_START + float(i) * (CARD_WIDTH + CARD_GAP)
+		card_plate(self, load("res://assets/roasting/ui/gesture_card_base.png"), Rect2(card_x, CARD_TOP, CARD_WIDTH, CARD_HEIGHT))
+		var icon: Texture2D = load(CARD_ICONS[i])
+		if icon == null:
+			icon = host._textures["hand_5"]
+		pic(self, icon, Rect2(card_x + 30, CARD_TOP + 11, 112, 136))
+		# The button spans the whole plate so the label centre lands on the card
+		# centre instead of on the middle of the leftover space beside the icon,
+		# and so a click anywhere on the card counts.
+		var card: Button = host._button(self, "", Rect2(card_x + 6, CARD_TOP + 18, CARD_WIDTH - 12, 120), func(): host._perform_action(CARD_ACTIONS[i]))
 		card.focus_mode = Control.FOCUS_NONE
 		card.add_theme_font_override("font", host._serif_font)
-		card.add_theme_font_size_override("font_size", 19)
+		card.add_theme_font_size_override("font_size", 20)
 		for state in ["normal","hover","pressed","disabled","focus"]:
 			var clear := StyleBoxEmpty.new()
 			card.add_theme_stylebox_override(state, clear)
@@ -105,6 +175,131 @@ func initialize(game: Control) -> void:
 	start_button.focus_mode = Control.FOCUS_NONE
 	update_view()
 
+## Two cards only: slap turns, chop slices. Both actions are right-hand only, so
+## every first line carries the hand tag - the player should never have to guess
+## which hand the camera is watching.
+func has_turnable_duck() -> bool:
+	return sides[0] < 2 or sides[1] < 2 or sides[2] < 2
+
+
+## The very first turn of a session is taught rather than described. Duck one is
+## the only place it appears, and turning it fully switches the demo off for the
+## rest of the session.
+func sweep_demo_visible() -> bool:
+	if stage != "roast" or sides[0] >= 2:
+		return false
+	return host != null and host.session != null and not host.session.slap_demo_seen
+
+
+## 0 at the start of the aura's approach, 1 the moment it closes. The aura ramps
+## its own alpha over the same window, so both read as one event.
+func sweep_progress() -> float:
+	return clampf(1.0 - (float(targets[0]) - now) / DEMO_RAMP, 0.0, 1.0)
+
+
+## Right-upper to left-lower, bowed upward the way a real slap travels.
+func sweep_point(p: float) -> Vector2:
+	var point: Vector2 = (DEMO_CENTER + DEMO_FROM).lerp(DEMO_CENTER + DEMO_TO, p)
+	return point - Vector2(0.0, sin(p * PI) * DEMO_ARC)
+
+
+## Fade in as the sweep starts and out as it lands, so the ghost never sits still
+## on screen pretending to be the player's own hand.
+func sweep_alpha(p: float) -> float:
+	return clampf(minf(p / 0.12, (1.0 - p) / 0.15), 0.0, 1.0)
+
+
+func draw_sweep_demo() -> void:
+	var p := sweep_progress()
+	var alpha := sweep_alpha(p)
+	if alpha <= 0.01:
+		return
+	var start := sweep_point(0.0)
+	var previous := start
+	var steps := 16
+	for i in range(1, steps + 1):
+		var t := p * float(i) / float(steps)
+		var point := sweep_point(t)
+		var fade := float(i) / float(steps)
+		demo.draw_line(previous, point, Color(1.0, 0.88, 0.56, alpha * (0.16 + 0.50 * fade)), 3.0, true)
+		previous = point
+	var tip := sweep_point(p)
+	var back := sweep_point(maxf(0.0, p - 0.05))
+	var heading := (tip - back).normalized()
+	if heading != Vector2.ZERO:
+		var normal := Vector2(-heading.y, heading.x) * 10.0
+		var tail := tip - heading * 14.0
+		demo.draw_line(tail + normal, tip, Color(1.0, 0.88, 0.55, alpha * 0.9), 3.0, true)
+		demo.draw_line(tail - normal, tip, Color(1.0, 0.88, 0.55, alpha * 0.9), 3.0, true)
+	# Half-size translucent hand, tilted into the sweep.
+	demo.draw_set_transform(tip, DEMO_TILT, Vector2.ONE)
+	demo.draw_texture_rect(DEMO_HAND, Rect2(-DEMO_SIZE * 0.5, -DEMO_SIZE * 0.5, DEMO_SIZE, DEMO_SIZE), false, Color(1, 1, 1, alpha * 0.62))
+	demo.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## ===== Chopping-board teaching ghost =======================================
+## The knife hand drops straight down the cut line and lands exactly when the two
+## approach rings meet, so the player copies the motion and the timing at once.
+
+func chop_demo_visible() -> bool:
+	if stage != "slice" or cuts >= 3:
+		return false
+	return host != null and host.session != null and not host.session.chop_demo_seen
+
+
+## Same ramp the rings use (APPROACH seconds before next_cut), so the palm reaches
+## the food at the moment `next_cut - now` hits zero.
+func chop_progress() -> float:
+	return clampf(1.0 - (next_cut - now) / APPROACH, 0.0, 1.0)
+
+
+func chop_point(p: float) -> Vector2:
+	return (CHOP_CENTER + CHOP_FROM).lerp(CHOP_CENTER + CHOP_TO, p)
+
+
+## The knife hand must stay solid right through the landing - that frame is the
+## whole point of the demo - so it only fades in, never out.
+func chop_alpha(p: float) -> float:
+	return clampf(p / 0.12, 0.0, 1.0)
+
+
+func draw_chop_demo() -> void:
+	var p := chop_progress()
+	var alpha := chop_alpha(p)
+	if alpha <= 0.01:
+		return
+	var previous := chop_point(0.0)
+	var steps := 16
+	for i in range(1, steps + 1):
+		var t := p * float(i) / float(steps)
+		var point := chop_point(t)
+		var fade := float(i) / float(steps)
+		demo.draw_line(previous, point, Color(1.0, 0.88, 0.56, alpha * (0.18 + 0.55 * fade)), 3.5, true)
+		previous = point
+	var tip := chop_point(p)
+	demo.draw_set_transform(tip, CHOP_TILT, Vector2.ONE)
+	demo.draw_texture_rect(CHOP_DEMO, Rect2(-CHOP_SIZE * 0.5, -CHOP_SIZE * 0.5, CHOP_SIZE, CHOP_SIZE), false, Color(1, 1, 1, alpha * 0.64))
+	demo.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Both teaching layers draw above the ducks and the board.
+func draw_demo() -> void:
+	if sweep_demo_visible():
+		draw_sweep_demo()
+	if chop_demo_visible():
+		draw_chop_demo()
+
+
+func card_text(i: int) -> String:
+	var slicing: bool = stage not in ["start", "roast", "transition"]
+	if i == 0:
+		if slicing:
+			return "Slap — turn the duck (right hand)\nOnly while the ducks are roasting"
+		return "Slap right to left (right hand)\nTurns the duck whose aura closes"
+	if slicing:
+		return "Chop (right hand)\nThree cuts fill the plate"
+	return "Chop — the board (right hand)\nAfter all three ducks are turned"
+
 func pic(parent: Node, texture: Texture2D, rect: Rect2) -> TextureRect:
 	var node := TextureRect.new()
 	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -112,6 +307,25 @@ func pic(parent: Node, texture: Texture2D, rect: Rect2) -> TextureRect:
 	node.position = rect.position
 	node.size = rect.size
 	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(node)
+	return node
+
+## Nine-slice version of pic(), for art that has to grow along one axis without
+## distorting its round corners. Top/bottom margins are left at zero on purpose:
+## the plate stretches vertically by less than 2%, and keeping the full-height
+## strips intact preserves the two hairlines ruled across the parchment.
+func card_plate(parent: Node, texture: Texture2D, rect: Rect2) -> NinePatchRect:
+	var node := NinePatchRect.new()
+	node.texture = texture
+	node.patch_margin_left = CARD_PATCH
+	node.patch_margin_right = CARD_PATCH
+	node.patch_margin_top = 0
+	node.patch_margin_bottom = 0
+	node.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_STRETCH
+	node.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_STRETCH
+	node.position = rect.position
+	node.size = rect.size
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(node)
 	return node
@@ -125,6 +339,13 @@ func update_view() -> void:
 	cuts = round.cuts
 	next_cut = round.next_cut
 	sides = round.sides
+	# Turning the first duck all the way over is the moment the player has clearly
+	# learned the sweep, so the ghost hand never comes back in this session.
+	if sides[0] >= 2 and host != null and host.session != null:
+		host.session.slap_demo_seen = true
+	# One full plate is enough to teach the chop; later plates keep only the rings.
+	if round.served >= 1 and host != null and host.session != null:
+		host.session.chop_demo_seen = true
 	targets = round.targets
 	sending = round.sending
 	roast_layer.visible = stage in ["start","roast","transition"]
@@ -134,9 +355,14 @@ func update_view() -> void:
 	start_button.disabled = not accepted or not host.session.can_interact() or host.session.oven_count() >= int(host.session.rules.oven_slots)
 	var running: bool = round.started and not round.completed and host.session.can_interact() and not host._popup_open()
 	start_button.text = "Use prepared plate" if not host.session.roast_stock.is_empty() else "Start roast"
-	for i in range(3):
-		cards[i].disabled = not running or (round.stage == "roast" and sides[i] >= 2) or (round.stage != "roast" and (i == 2 or sending or (i == 0 and cuts >= 3) or (i == 1 and cuts != 3)))
-		cards[i].text = "%d. Turn duck %d\nSecond cue: take out" % [i + 1, i + 1] if stage in ["start", "roast", "transition"] else ["1. Slice when rings meet\nThree cuts fill one plate", "2. Send full plate\nThen the next duck arrives", "Plates sent: %d / 3\nScore: %d" % [round.served, round.points]][i]
+	var roasting: bool = stage in ["start", "roast", "transition"]
+	for i in range(cards.size()):
+		var usable := false
+		if running:
+			usable = (i == 0 and has_turnable_duck()) if roasting else (i == 1 and cuts < 3)
+		cards[i].disabled = not usable
+		cards[i].text = card_text(i)
+	status.text = "Cuts %d / 3  ·  Plates %d / 3\nScore %d" % [cuts, round.served, round.points]
 	if round.started:
 		feedback.text = round.judgment
 	elif not accepted:
@@ -147,9 +373,9 @@ func update_view() -> void:
 		feedback.text = "Oven full — finish another roast first."
 	else:
 		feedback.text = "Ticket accepted — click Start roast."
-	hint.text = "Watch each aura — 1 / 2 / 3 select the matching duck" if stage in ["start", "roast", "transition"] else "Cuts %d / 3 — press 1 when rings meet; 2 sends a full plate" % cuts
+	hint.text = HINT_ROAST if stage in ["start", "roast", "transition"] else HINT_SLICE
 	if round.from_stock:
-		cards[2].text = "Prepared plate reserved\nRemaining stock: %d" % host.session.roast_stock.size()
+		status.text = "Prepared plate reserved\nRemaining stock: %d" % host.session.roast_stock.size()
 		hint.text = "This order has a duck plate — continue at Cooking Station"
 	for i in range(3):
 		var duck: Control = duck_nodes[i]
@@ -182,6 +408,7 @@ func update_view() -> void:
 		hit_positive = not (round.judgment.begins_with("Miss") or round.judgment.begins_with("Wait"))
 	queue_redraw()
 	judge.queue_redraw()
+	demo.queue_redraw()
 
 func _draw() -> void:
 	if not is_instance_valid(play): return

@@ -55,6 +55,85 @@ The original recipe catalog is preserved. The integrated session uses a private 
 
 原配方文件保留。整合流程使用独立副本：暂不生成白糖和哈密瓜配方，每种食材一份，以符合本次五输入流程；最终配方与份量需策划确认。
 
+### Automatic plate hand-off / 三刀切完自动松盘
+
+The chopping board no longer asks for a separate "send plate" input. The third cut queues the plate (`roast_round.send_at = time + AUTO_SEND_DELAY`, 0.35s so the full plate is readable), then `advance()` serves it and the next duck starts on a fresh plate with a cut chart realigned to the next strong beat. The round still validates the manual `strike(2)` path for keyboard players, and `auto_send` can be switched off per round.
+
+切板不再要求额外的「送盘」输入。第三刀落下后由 `roast_round` 排队送盘（`send_at = time + AUTO_SEND_DELAY`，0.35 秒，确保满盘看得清），`advance()` 到点自动结算，下一只鸭子带着重新对齐强拍的切割谱面接上。手动 `strike(2)` 保留给键盘与旧套件，回合上的 `auto_send` 可关闭。
+
+- One plate = three cuts; the third plate closes the batch (`completed`, `stage = ready`).
+- The paused / expired / rating states still freeze the queue, because the queue is driven by `round.advance()`.
+- `_begin_send()` is the single exit path, so an automatic send and a manual send can never double-serve.
+- 一块板三刀；第三块送走后整批结束（`completed`、`stage = ready`）。
+- 暂停、超时弹窗、评分期间队列不推进，因为它走 `round.advance()`。
+- `_begin_send()` 是唯一出口，自动送盘与手动送盘不可能重复结算。
+
+### Roasting gestures / 烤鸭台手势
+
+| 手势 | 判定 | 作用 |
+|---|---|---|
+| Slap（右手，从右往左） | 0.50s 窗口内 `总位移 ≥ 0.22`、`dx < 0`、`|dx|/|dy| ≥ 1.3` | 翻光环最快闭合的那只鸭（`roast_round.slap_target()`） |
+| Chop（右手，向下） | `总位移 ≥ 0.20`、`dy > 0`、`dy/|dx| ≥ 1.3` | 切板阶段切一刀 |
+
+- **只看轨迹，不看手型**：判定量是掌心点（landmark 0 与 9 的中点）在时间窗内的位移，所以拳头、平掌、刀掌、手转什么角度都一样算——这正是"捕捉动态"的含义。"做对没有"仍由光圈/环线是否对上决定。
+- **烤鸭台只吃动态手势**：`shift_game._receive_gesture()` 在烤鸭台（且开了节奏模式）直接 return，静态手指数不会挥刀/翻面；数字键 1–5 仍走 `_perform_action`，键盘玩家不受影响。
+- 识别器 `hand_stroke.gd`：纯计算，无节点无摄像头，测试可直接喂合成轨迹。防连发靠三件套——冷却 0.5s、静止复位 0.15s、静默 0.9s 兜底复位（手离开画面时帧不再进来，复位计时不会累积）。
+- 只吃右手：`receiver.right_hand_only` 在烤鸭台为 true，`side == "Left"` 的样本按"没有手"处理，既不出手指数也不出动作。
+- **手性标签原样转发，不要翻**（2026-12-03 两次踩坑后的定论）：MediaPipe 的 handedness 官方约定就是「按镜像自拍画面」判定，而 `tools/shift_camera.py` 推理前已经 `cv2.flip(frame, 1)`，所以标签**本来就是玩家自己的手性**。
+  - 第一次的坑在 `select_left_hand()`：它只接受 `"Left"`，等于只让**玩家的左手**通过，而烤鸭台又按右手过滤，结果永远没有手 → 骨架冻在占位姿势。
+  - 第二次的坑是我把标签反了一次（`Left→Right`），于是玩家举右手送出去变成 `"Left"`，被 `right_hand_only` 丢掉 → 状态行一直显示 "No hand seen"。
+  - 实测确认：旁听 UDP 4243，有手的帧 `side` 一律是 `"Right"`。所以 `player_side()` 只做合法性校验（非 Left/Right 归空），不做映射。
+- 手性去抖：`SideLatch` 保留最近一个稳定标签，新标签要连续 3 帧才采纳。移动时 MediaPipe 偶尔翻一帧，未去抖时那一帧会被当成"没有手"，整条骨架闪断。
+- 缺 label（`side == ""`）时骨架照样动，只是不出动作——宁可少一个手势，也不要让左手冒充右手。
+- 只吃取景合格的手：`hand_state != "ok"` 时不出事件——手太远时整条轨迹被压缩，位移阈值最容易骗人。
+- **时机窗口**：扇巴掌走 `strike(8)` → `slap_target()` 选中鸭子后仍走原判定，`|time - targets[i]| > WINDOW(0.28s)` 就 `fail("Wait for the aura")`，不进 `grade()`；切菜同理，`|time - next_cut| > WINDOW` 就 `fail("Wait until the rings meet")`。所以手势本身只负责"做了什么动作"，"做对没有"仍然由光圈/环线是否对上决定。
+- 扇巴掌没有目标：`strike(8)` 是伪动作号，`slap_target()` 在 WINDOW 内优先、否则取最近、平局取最左，判定仍走原来的 Perfect/Good/Early/Late。
+- 送盘不再需要手势（三刀自动松盘），所以切板阶段的扇巴掌被忽略（`_receive_stroke` 里 chop 也只在 `stage == "slice"` 生效）。
+- 键盘 1/2/3 与 `strike(1/2)` 保留：老套件与无障碍输入都还依赖它们。
+- 底部两张卡：`CARD_ACTIONS = [8, 1]`（扇 / 切），图标是 `hand_slap.png`（摊掌 + 黄色闪光）与 `hand_chop.png`（并指刀掌 + 三道黄色冲击线），都在 `assets/ui/gestures/`，统一 256×256 透明 PNG。
+- 图标归一化按**手掌本体**算，不按整图：两张原图都带黄色动效笔触，按整体 bbox 缩放会让刀掌明显小一圈（多出三块三角形占宽）。做法是连通域分析取最大连通块（即手）的 bbox，再把手高统一缩放到 216/256，并以手掌中心对齐画布中心。以后换图沿用这个规则。
+- 卡片是**通栏长条**，不是小方块：`CARD_MARGIN = 20`、`CARD_GAP = 16`、`CARD_WIDTH = (1440 - 20*2 - 16)/2 = 692`，两张卡占 `20..712` / `728..1420`，上下仍是 `CARD_TOP = 724`、`CARD_HEIGHT = 157`。
+- 底图 `gesture_card_base.png` 是 **480×160（3:1）**，卡片却是 4.4:1。**不能**直接拉伸 `TextureRect`：`STRETCH_KEEP_ASPECT_CENTERED` 会在非 3:1 的 rect 里 letterbox（左右露背景，看起来像卡片旁边多挂了一个空框），`STRETCH_SCALE` 又会把圆角压成椭圆。所以底图走 `card_plate()` → `NinePatchRect`，`CARD_PATCH = 36` 的左右端帽保留原始像素，只有中间平坦的羊皮纸被拉伸；上下 margin 故意留 0，让贯穿整幅的两条细线保持连续，纵向只缩 157/160（不到 2%），看不出差别。
+- 文字按钮铺满整块卡片（`card_x + 6`，宽 `CARD_WIDTH - 12`），所以标签中心落在**卡片中心**而不是「图标右侧剩余空间」的中心；顺带整张卡都可点。图标 112×136 贴 `+30`，长行 "Turns the duck whose aura closes" 距图标还有 60px 余量。
+- 想调宽窄/间距只改 `CARD_MARGIN` / `CARD_GAP`，`CARD_WIDTH` 会自动跟着算，别再单独改一个。
+- 摄像头圆圈（`hand_preview.live`，仅烤鸭台为 true）：不再画固定姿势，改为 21 点实时骨架；尺寸用**实时掌心宽**定标（掌心恒 43px），位置用**慢漂移锚点**（时间常数 ≈0.5s，偏移夹到圈内 0.31 半径），所以快扇会看到位移、慢移手会归中。识别成功时圆环闪一次金色并画出方向箭头。
+- 圆圈的空闲态必须和"正在跟踪"区分开：没有 21 点时不画亮骨架，改为 `alpha 0.40` 的幽灵占位，并在内环画 8 段慢转虚线（`IDLE_SPIN = 1.1 rad/s`）表示"正在找手"。之前用固定姿势 + 0.62 透明度，看起来像已经在跟踪了，玩家不会怀疑摄像头没认到手。
+- 右手这件事在三个地方讲清楚：引导页第 01 条「Right hand only — the camera ignores your left hand.」、提示行前缀 `Right hand · ...`、两张卡第一行括号 `(right hand)`。
+
+### Teaching ghosts / 手势演示幽灵手
+
+两次「先看动作、再对时机」的教学，都画在 `demo`（`Node2D`，`z_index = 8`）上，不画在 `_draw()` 里——Control 是先画自己再画子节点，写在 `_draw()` 会被鸭子和砧板盖住。这与 `draw_judgement` 走 `judge` 节点是同一个套路：所有绘制都必须通过持有该 `draw` 信号的节点调用（`demo.draw_line` 等），否则报 "Drawing is only allowed inside this node's `_draw()`"。
+
+| 演示 | 位置 | 进度来源 | 何时消失 |
+|---|---|---|---|
+| 扇巴掌：摊掌从右上弧线扫到左下 | 第一只鸭（`DEMO_CENTER = (530,515)`） | `1 - (targets[0] - now)/0.65`，与光环 alpha 用同一条斜坡 | 第一只鸭两面都翻完 → `session.slap_demo_seen` |
+| 刀掌：并指手刀从上方直落 | 砧板（`CHOP_CENTER = (925,535)`） | `1 - (next_cut - now)/APPROACH`，与双环合拢同一条斜坡 | 第一盘送走 → `session.chop_demo_seen` |
+
+- 两条斜坡都让**手正好在判定点落地**，所以"跟着做"和"卡点"是同一个动作。
+- 扇巴掌的手在主扫到终点时淡出（`sweep_alpha`，两端为 0），否则它会一直停在画面上，看起来像玩家自己的手；刀掌的手**只在起手淡入、落地时保持不透明**（`chop_alpha`）——落地那一帧才是教学重点。
+- 刀掌贴图旋转 `PI - 0.12`（`CHOP_TILT`），让并起的四指朝下，读起来才是"往下切"而不是"举手"。
+- 两个标记都在 `shift_session` 上，`restart()` 里清零，所以开新班次会重新教一次。
+
+### Camera restart / 摄像头重启
+
+- 头部按钮走 `restart_camera()`：先 `toggle_camera()` 杀掉旧进程，然后**等 `RESTART_DELAY = 0.6s`** 再由 `_process` 启动新进程。原来在同一帧里"杀完立刻起"，Windows 还没释放镜头，新 worker 直接以 "camera unavailable" 退出——表现就是点了按钮毫无反应。
+- `_restart_in > 0` 期间按钮再点不会叠第三个进程；状态行显示 "Camera restarting…"。
+- 失败时必须说清原因：`preview_status()` 不再返回 "Camera unavailable · hover for details"，改成 "Camera failed · click Start Camera to retry"——旁边那个按钮就是重试入口。
+
+### Cooking auto-start / 料理台自动开始
+
+Two ways in, two behaviours:
+
+| 进入方式 | 行为 |
+|---|---|
+| 烤鸭台交盘（`_use_roast_plate`）· 第一次 | 弹一次性站点引导 → 点 **Got it** 后**自动开始**，不出现 Start Game 按钮 |
+| 烤鸭台交盘 · 之后每次 | 直接开始，无引导、无按钮 |
+| 手动切到 Cooking Station（`navigate`） | `navigate()` 清空该标记，玩家需要点 Start Game；按钮外面套一圈与工作台标签同款的**动效虚线框**（`StationPulse`，节点名 `StartGameHint`） |
+
+- `sync_auto_start()` 放在 `_process` 而不是 `_refresh` 里：料理台视图可能走「原地刷新」分支（`_refresh` 第 924 行）而不重建，写在 `_refresh` 里会漏掉自动开始。
+- 自动开始走常规的 `start_station_game()`：引导未看过就弹引导（「Got it」的回调就是 `session.start_rhythm`），看过就直接开始。所以「学会一次、之后全自动」是同一条路径自然产生的。
+- 虚线框在回合开始、暂停、弹窗、引导、评分、离开料理台时都会自动移除，且 `MOUSE_FILTER_IGNORE`，不挡按钮点击。引导打开时不会出现虚线框（否则会压在教学层上）。
+
 ### Expired ticket modal / 超时订单弹窗
 
 When patience runs out, `shift_game` raises a modal instead of leaving the news in the notice strip: a parchment panel with the guest's `angry` expression (the same `expressions.angry` texture the rating screen uses), the order id and guest name, what was cleared, and one **Back to Order Station** button. The bad-news cue plays once.
@@ -119,10 +198,16 @@ MediaPipe 只返回归一化二维坐标，所以“远近”只能推断、无�
 
 | State | Rule | Coaching line |
 |---|---|---|
-| `absent` | no landmarks in the sample | No hand seen · move closer |
-| `far` | palm span (index↔pinky knuckle) below `far_span` | Too far · move closer |
-| `near` | landmarks inside the 1.2% border, or palm span above `near_span` | Too close · step back |
+| `absent` | no landmarks in the sample | No hand seen · hold your right hand up in front of the lens |
+| `far` | palm span (index↔pinky knuckle) below `far_span` | Too far · move closer to the camera |
+| `near`, top border | landmark inside the 1.2% top margin | Hand too high · lower it a little |
+| `near`, bottom border | landmark inside the 1.2% bottom margin | Hand too low · raise it a little |
+| `near`, side border | landmark inside the 1.2% left/right margin | Hand off the edge · keep it in the middle |
+| `near`, oversized | palm span above `near_span` | Too close · move back a little |
+| `left hand` | `right_hand_only` and `_side_reject ≥ SIDE_HOLD` | That is your left hand · show the right one |
 | `ok` | everything else | — (neutral camera status stays) |
+
+A cropped hand is named by the border it runs into, because half a hand in frame is the usual reason a gesture is only half read: "too close" would be the wrong advice for a hand that simply slid off the bottom. Up and down read the same way in a mirrored picture; left and right do not, so the side case asks the player to centre the hand instead of naming a direction.
 
 Palm span is measured in frame-height units: x is multiplied by 16/9 first, because MediaPipe normalises x and y separately and a raw 2D distance would call every player "too far". Defaults are 0.085 and 0.34 (roughly 1.15 m and 0.3 m from a 60° webcam); override per venue without a rebuild:
 
@@ -133,6 +218,25 @@ MAGIC_KITCHEN_HAND_FAR=0.095 MAGIC_KITCHEN_HAND_NEAR=0.30
 ```
 
 A state must hold `STATE_HOLD` (0.15 s) before it is reported, so a single dropped frame never flashes a hint. The line appears in the camera status slot with a dark plate behind it, and the hand-preview ring breathes amber while the framing is off. Both rhythm stations share this feedback, and nothing here pauses or scores anything — it is coaching only.
+
+### Continuous tracking / 连续识别
+
+Four separate things used to make the skeleton stutter, and each has its own guard now. Numbers are the shipped defaults.
+
+骨架“一卡一卡”是四件事叠出来的，现在各有一道闸：
+
+| Layer | Failure | Guard |
+|---|---|---|
+| Camera driver | a deep driver buffer replays stale frames after a stall | `CAP_PROP_BUFFERSIZE = 1`, 30 fps requested |
+| MediaPipe detector | dim rooms fail the 0.60 detection gate | `MAGIC_KITCHEN_HAND_DETECT` (0.55) |
+| MediaPipe tracker | a fast sweep drops below the 0.50 tracking gate | `MAGIC_KITCHEN_HAND_TRACK` (0.45) |
+| Worker replay | one lost frame is sent as "no hand" | last sample replayed for 0.22 s |
+| Handedness label | a rotating or blurred hand reads `Left` for a frame or two | latch holds 3 frames; a sustained `Left` keeps the skeleton for `SIDE_HOLD` 0.35 s |
+| Game preview | no sample this frame | last 21 points held 0.35 s and faded |
+
+The handedness rule is the subtle one: strokes stop on the *first* `Left` frame (the right-hand rule lives in `hand_side`, checked by `_feed_stroke`), while only a sustained wrong label actually throws the hand away. Blanking on the first frame was the main cause of a slap visibly breaking in the middle.
+
+手性这条最容易被忽略：**第一帧** `Left` 就停掉动作（右手规则由 `hand_side` 判定，`_feed_stroke` 里卡），但只有标签持续错 0.35 秒才真的丢掉这只手。原来第一帧错就清空骨架，正是扇巴掌中途“断掉”的主因。
 
 状态需要连续保持 0.15 秒才会上报，单帧掉手不会闪提示。提示出现在摄像头状态栏（带深色底板），同时手势预览圆环以琥珀色呼吸。烤鸭与料理两个节奏站都共用这套反馈；它只负责提示，不暂停、不判分。
 

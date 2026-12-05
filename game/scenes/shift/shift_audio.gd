@@ -86,10 +86,16 @@ func sync() -> void:
 		play_cue("score")
 	var active_round = session.active_rhythm_round()
 	var rhythm_active: bool = active_round != null and active_round.started and not active_round.completed
-	players.music.stream_paused = session.paused or muted or rhythm_active
-	players.fire.stream_paused = session.paused or muted or session.station != "roast" or session.oven_count() == 0 or not session.rating.is_empty() or session.summary_visible
+	_set_paused(players.music, session.paused or muted or rhythm_active)
+	_set_paused(players.fire, session.paused or muted or session.station != "roast" or session.oven_count() == 0 or not session.rating.is_empty() or session.summary_visible)
 	for cue in ["ingredient", "sauce", "arrival", "score", "ui", "angry"]:
-		players[cue].stream_paused = session.paused or muted
+		_set_paused(players[cue], session.paused or muted)
+
+
+func _set_paused(player: AudioStreamPlayer, value: bool) -> void:
+	# Web sample playback must not be resumed again on every UI/timer update.
+	if player.stream_paused != value:
+		player.stream_paused = value
 
 
 func _exit_tree() -> void:

@@ -73,7 +73,7 @@ def main():
     licenses = output / "licenses"
     licenses.mkdir(exist_ok=True)
     shutil.copy2(ROOT / "game" / "assets" / "fonts" / "bree_serif_license.txt", licenses)
-    (output / "README.md").write_text("""# Magic Kitchen review candidate / 候选试玩包
+    (output / "README.md").write_text("""# Peking Duck Beats review candidate / 候选试玩包
 
 Install Godot 4.7.2 Standard, then run its executable with:
 

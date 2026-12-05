@@ -1,4 +1,11 @@
-# Roast Duck Kitchen / 烤鸭小店
+# Peking Duck Beats / 烤鸭小店
+
+**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)**
+
+Open the link in a browser. On phones, use landscape mode and allow camera access to play with gestures.
+
+在浏览器中打开即可试玩；手机请横屏，使用手势时允许摄像头权限。
+
 
 ## Cooking gesture trial / 烹饪动作试验版
 

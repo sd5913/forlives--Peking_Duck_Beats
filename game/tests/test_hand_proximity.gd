@@ -52,8 +52,12 @@ func _run() -> void:
 	receiver.hand_landmarks = _hand(0.16, Vector2(0.5, 0.99))
 	assert(receiver.classify_hand() == "near", "a hand below the frame border reads as too close")
 
+	# Sitting close to a desk webcam is normal, so a large hand stays playable:
+	# only a hand that swallows most of the frame counts as too close.
 	receiver.hand_landmarks = _hand(0.42)
-	assert(receiver.classify_hand() == "near", "a hand filling the frame reads as too close")
+	assert(receiver.classify_hand() == "ok", "a desk-close hand is still playable")
+	receiver.hand_landmarks = _hand(0.62)
+	assert(receiver.classify_hand() == "near", "a hand swallowing the frame reads as too close")
 
 	# Debounce: one frame of a new state must not reach the UI.
 	receiver.hand_landmarks = _hand(0.16)
@@ -81,11 +85,23 @@ func _run() -> void:
 	receiver.hand_state = "ok"
 	assert(receiver.proximity_status() == "", "well framed hand says nothing")
 	receiver.hand_state = "far"
-	assert(receiver.proximity_status() == "Too far · move closer", "far hand asks the player to come closer")
+	assert(receiver.proximity_status() == "Too far · move closer to the camera", "far hand asks the player to come closer")
 	receiver.hand_state = "near"
-	assert(receiver.proximity_status() == "Too close · step back", "close hand asks the player to back off")
+	receiver.hand_landmarks = _hand(0.62)
+	assert(receiver.proximity_status() == "Too close · move back a little", "a hand filling the frame asks the player to back off")
+	# A cropped hand is named by the border it runs into; that is the usual reason
+	# half a gesture is missing, and "too close" would be the wrong advice.
+	receiver.hand_landmarks = _hand(0.16, Vector2(0.5, 0.99))
+	assert(receiver.hand_edge() == "bottom", "a hand below the frame reports the bottom edge")
+	assert(receiver.proximity_status() == "Hand too low · raise it a little", "a low hand is told to come up")
+	receiver.hand_landmarks = _hand(0.16, Vector2(0.5, 0.01))
+	assert(receiver.proximity_status() == "Hand too high · lower it a little", "a high hand is told to come down")
+	receiver.hand_landmarks = _hand(0.16, Vector2(0.03, 0.5))
+	assert(receiver.hand_edge() == "side", "a hand past the side reports the side edge")
+	assert(receiver.proximity_status() == "Hand off the edge · keep it in the middle", "a sideways hand is told to centre")
 	receiver.hand_state = "absent"
-	assert(receiver.proximity_status() == "No hand seen · move closer", "missing hand asks the player to step in")
+	receiver.hand_landmarks = []
+	assert(receiver.proximity_status() == "No hand seen · hold your right hand up in front of the lens", "missing hand asks the player to raise the right hand")
 
 	# Venue calibration without a rebuild.
 	assert(is_equal_approx(receiver._env_threshold("MAGIC_KITCHEN_HAND_TEST_UNSET", 0.085), 0.085), "missing env keeps the default")
@@ -124,14 +140,14 @@ func _run() -> void:
 		game.receiver._update_hand_state(0.05)
 	game._process(0.016)
 	assert(game._camera_feedback != null, "camera status slot exists on this station")
-	assert(game._camera_feedback.text != "Too far · move closer", "a good hand keeps the neutral status")
+	assert(game._camera_feedback.text != "Too far · move closer to the camera", "a good hand keeps the neutral status")
 	assert(game._hand_preview.proximity == "", "ring stays neutral when framing is fine")
 
 	game.receiver.hand_landmarks = _hand(0.04)
 	for i in range(4):
 		game.receiver._update_hand_state(0.05)
 	game._process(0.016)
-	assert(game._camera_feedback.text == "Too far · move closer", "status slot coaches the player, got %s" % game._camera_feedback.text)
+	assert(game._camera_feedback.text == "Too far · move closer to the camera", "status slot coaches the player, got %s" % game._camera_feedback.text)
 	assert(game._hand_preview.proximity == "far", "ring switches to the warning state")
 
 	game.receiver.hand_landmarks = _hand(0.16)

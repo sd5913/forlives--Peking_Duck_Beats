@@ -44,6 +44,17 @@ var food: Dictionary = {}
 var results: Array[Dictionary] = []
 var station := "order"
 var paused := false
+## Set when the roasting station hands a finished duck to the cooking station, so
+## the next view of that station starts the rhythm round by itself. A manual visit
+## clears it and the player gets the dashed Start Game prompt instead.
+var auto_start_requested := false
+## Set once the player has finished turning the first duck of any batch. The
+## ghost-hand sweep only teaches that first turn; a player who has already done
+## it must not be shown the tutorial again on every later guest.
+var slap_demo_seen := false
+## Same rule for the chopping board: the ghost knife hand teaches the first
+## plate, then the rings alone carry the rhythm.
+var chop_demo_seen := false
 var rating: Dictionary = {}
 var rating_elapsed := 0.0
 var summary_visible := false
@@ -135,6 +146,9 @@ func restart() -> void:
 	food.clear()
 	results.clear()
 	rating.clear()
+	auto_start_requested = false
+	slap_demo_seen = false
+	chop_demo_seen = false
 	rating_elapsed = 0.0
 	arrivals_elapsed = 0.0
 	created_count = 0
@@ -392,6 +406,9 @@ func select_order(id: String) -> bool:
 func navigate(destination: String) -> bool:
 	if not can_interact() or destination not in ["order", "roast", "prepare"]:
 		return false
+	# Walking in on your own feet always means "I want to look around first".
+	# Only the roasting hand-off may skip the Start Game click.
+	auto_start_requested = false
 	station = destination
 	changed.emit()
 	return true
@@ -515,6 +532,10 @@ func _use_roast_plate(id: String) -> void:
 	food[id].quality = plate.quality
 	food[id].roast_rhythm_score = plate.score
 	station = "prepare"
+	# The player just finished the board; do not make them click Start Game again.
+	# The legacy free-preparation flow has no Start button, so it is left alone.
+	if rhythm_enabled:
+		auto_start_requested = true
 
 
 func rhythm_round():
