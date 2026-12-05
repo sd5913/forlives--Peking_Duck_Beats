@@ -22,9 +22,10 @@ const STATUS_ZH := {
 }
 var gate := Gate.new()
 var stroke := HandStroke.new()
-## The roasting station is played with the right hand only, so a left hand in
-## frame must not count as "the player's hand" there at all.
-var right_hand_only := false
+## Motion strokes ("slap" / "chop") are only meaningful on the roasting board,
+## so the caller switches this on for that station. Either hand is accepted:
+## the player may use the left or the right one and the gesture is identical.
+var strokes_enabled := false
 var peer := PacketPeerUDP.new()
 var listening := false
 var latest_number := -1
@@ -59,13 +60,6 @@ const EDGE_MARGIN := 0.012
 ## A state must hold this long before it is reported, so one dropped frame
 ## never flashes a hint at the player.
 const STATE_HOLD := 0.15
-## MediaPipe flips its handedness label for a frame or two while a hand rotates or
-## blurs through a fast sweep. Blanking the skeleton on the first "Left" sample is
-## what made the preview stutter mid-slap, so the label has to stay wrong for this
-## long before the hand is actually thrown away. Strokes stop on the first frame
-## either way: the right-hand rule is enforced by hand_side, not by the clear.
-const SIDE_HOLD := 0.35
-var _side_reject := 0.0
 ## How long a hand that was just here may stay missing before the UI says so. The
 ## worker replays for 0.22 s; this is the second net, at the layer that actually
 ## owns the skeleton and the "No hand seen" line.
@@ -149,14 +143,16 @@ func _process(delta: float) -> void:
 		if data.get("type") == "sample" and data.get("number") is float:
 			var raw := float(data.number)
 			var side := str(data.get("side", ""))
-			var rejected_side := right_hand_only and side == "Left"
-			if raw == floorf(raw) and raw >= -1 and raw <= 5 and not rejected_side:
+			if raw == floorf(raw) and raw >= -1 and raw <= 5:
 				latest_number = int(raw)
 				age = 0.0
 				_has_camera_sample = true
-				_side_reject = 0.0
 				if status_en.begins_with("Camera signal lost"):
 					_set_status("Camera connected · show a stable gesture; lower hand between actions")
+				# The label is kept only so the preview can orient the hand. It no
+				# longer gates anything: MediaPipe flips it for a frame or two on
+				# every fast sweep, and rejecting those frames is what killed the
+				# slap and the chop exactly when the hand moved fastest.
 				hand_side = side if side in ["Left", "Right"] else ""
 				if _accept_hand(data.get("hand", [])):
 					# A good frame refreshed the pose and the grace window.
@@ -171,20 +167,6 @@ func _process(delta: float) -> void:
 					latest_number = -1
 				else:
 					_clear_hand()
-			elif rejected_side:
-				# Right hand only on the roasting station: a left hand is "no hand",
-				# so neither finger counts nor strokes can be produced from it. The
-				# skeleton keeps following for a moment though, because a brief
-				# wrong label is what a fast sweep looks like from MediaPipe's side.
-				age = 0.0
-				_has_camera_sample = true
-				latest_number = -1
-				hand_side = "Left"
-				_side_reject += minf(delta, 0.1)
-				if _side_reject >= SIDE_HOLD:
-					_clear_hand()
-				else:
-					_accept_hand(data.get("hand", []))
 		elif data.get("type") == "status":
 			_set_status(str(data.get("message", "")))
 	if age > 0.8 and (_has_camera_sample or _startup_elapsed > STARTUP_TIMEOUT):
@@ -210,7 +192,7 @@ func _process(delta: float) -> void:
 ## still hold. Blocking "near" as well meant a player sitting close to the lens
 ## (very common at a desk) could wave all day and never turn a duck.
 func _feed_stroke(delta: float) -> void:
-	if not right_hand_only or hand_side != "Right":
+	if not strokes_enabled:
 		return
 	if hand_state != "ok" and hand_state != "near":
 		return
@@ -248,7 +230,6 @@ func toggle_camera() -> void:
 	age = 0.0
 	_startup_elapsed = 0.0
 	_has_camera_sample = false
-	_side_reject = 0.0
 	_hand_grace = 0.0
 	_lost_edge = ""
 	latest_number = -1
@@ -382,17 +363,13 @@ func hand_edge() -> String:
 func proximity_status() -> String:
 	if not camera_streaming():
 		return ""
-	if right_hand_only and _side_reject >= SIDE_HOLD:
-		# The board only reads the right hand, and a left hand otherwise just looks
-		# like "no hand" - which sends the player hunting for a problem that isn't there.
-		return "That is your left hand · show the right one"
 	match hand_state:
 		"absent":
 			if _lost_edge == "bottom":
 				return "Hand dropped below the frame · start the chop higher"
 			if _lost_edge == "top":
 				return "Hand went above the frame · keep it in view"
-			return "No hand seen · hold your right hand up in front of the lens"
+			return "No hand seen · hold a hand up in front of the lens"
 		"far":
 			return "Too far · move closer to the camera"
 		"near":

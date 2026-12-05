@@ -72,19 +72,17 @@ The chopping board no longer asks for a separate "send plate" input. The third c
 
 | 手势 | 判定 | 作用 |
 |---|---|---|
-| Slap（右手，从右往左） | 0.50s 窗口内 `总位移 ≥ 0.22`、`dx < 0`、`|dx|/|dy| ≥ 1.3` | 翻光环最快闭合的那只鸭（`roast_round.slap_target()`） |
-| Chop（右手，向下） | `总位移 ≥ 0.20`、`dy > 0`、`dy/|dx| ≥ 1.3` | 切板阶段切一刀 |
+| Slap（任意手，从右往左） | 0.50s 窗口内 `总位移 ≥ 0.22`、`dx < 0`、`|dx|/|dy| ≥ 1.3` | 翻光环最快闭合的那只鸭（`roast_round.slap_target()`） |
+| Chop（任意手，向下） | `总位移 ≥ 0.20`、`dy > 0`、`dy/|dx| ≥ 1.3` | 切板阶段切一刀 |
 
 - **只看轨迹，不看手型**：判定量是掌心点（landmark 0 与 9 的中点）在时间窗内的位移，所以拳头、平掌、刀掌、手转什么角度都一样算——这正是"捕捉动态"的含义。"做对没有"仍由光圈/环线是否对上决定。
 - **烤鸭台只吃动态手势**：`shift_game._receive_gesture()` 在烤鸭台（且开了节奏模式）直接 return，静态手指数不会挥刀/翻面；数字键 1–5 仍走 `_perform_action`，键盘玩家不受影响。
 - 识别器 `hand_stroke.gd`：纯计算，无节点无摄像头，测试可直接喂合成轨迹。防连发靠三件套——冷却 0.5s、静止复位 0.15s、静默 0.9s 兜底复位（手离开画面时帧不再进来，复位计时不会累积）。
-- 只吃右手：`receiver.right_hand_only` 在烤鸭台为 true，`side == "Left"` 的样本按"没有手"处理，既不出手指数也不出动作。
-- **手性标签原样转发，不要翻**（2026-12-03 两次踩坑后的定论）：MediaPipe 的 handedness 官方约定就是「按镜像自拍画面」判定，而 `tools/shift_camera.py` 推理前已经 `cv2.flip(frame, 1)`，所以标签**本来就是玩家自己的手性**。
-  - 第一次的坑在 `select_left_hand()`：它只接受 `"Left"`，等于只让**玩家的左手**通过，而烤鸭台又按右手过滤，结果永远没有手 → 骨架冻在占位姿势。
-  - 第二次的坑是我把标签反了一次（`Left→Right`），于是玩家举右手送出去变成 `"Left"`，被 `right_hand_only` 丢掉 → 状态行一直显示 "No hand seen"。
-  - 实测确认：旁听 UDP 4243，有手的帧 `side` 一律是 `"Right"`。所以 `player_side()` 只做合法性校验（非 Left/Right 归空），不做映射。
-- 手性去抖：`SideLatch` 保留最近一个稳定标签，新标签要连续 3 帧才采纳。移动时 MediaPipe 偶尔翻一帧，未去抖时那一帧会被当成"没有手"，整条骨架闪断。
-- 缺 label（`side == ""`）时骨架照样动，只是不出动作——宁可少一个手势，也不要让左手冒充右手。
+- **左右手都吃，手势要领完全一样**（2026-12-05 起）：烤鸭台不再按手性过滤，`receiver.strokes_enabled` 只决定"这个站要不要动作手势"，与左右无关。
+  - 之前只吃右手（`side == "Left"` 的样本按"没有手"处理），而 MediaPipe 在手快速移动/旋转时会把标签翻成 `Left`——**手最快的时候正是被丢得最干净的时候**，玩家看到的就是"右手一动就不行了"。去掉手性闸门后这条故障链整条消失。
+- **手性标签原样转发，不要翻**（2026-12-03 两次踩坑后的定论）：MediaPipe 的 handedness 官方约定就是「按镜像自拍画面」判定，而 `tools/shift_camera.py` 推理前已经 `cv2.flip(frame, 1)`，所以标签**本来就是玩家自己的手性**。现在标签只用于预览朝向，不再决定任何样本的去留。
+- 手性去抖：`SideLatch` 保留最近一个稳定标签，新标签要连续 3 帧才采纳（仍然保留，只为预览朝向稳定）。
+- 缺 label（`side == ""`）时骨架照常显示，动作手势照常触发。
 - 只吃取景合格的手：`hand_state != "ok"` 时不出事件——手太远时整条轨迹被压缩，位移阈值最容易骗人。
 - **时机窗口**：扇巴掌走 `strike(8)` → `slap_target()` 选中鸭子后仍走原判定，`|time - targets[i]| > WINDOW(0.28s)` 就 `fail("Wait for the aura")`，不进 `grade()`；切菜同理，`|time - next_cut| > WINDOW` 就 `fail("Wait until the rings meet")`。所以手势本身只负责"做了什么动作"，"做对没有"仍然由光圈/环线是否对上决定。
 - 扇巴掌没有目标：`strike(8)` 是伪动作号，`slap_target()` 在 WINDOW 内优先、否则取最近、平局取最左，判定仍走原来的 Perfect/Good/Early/Late。
@@ -96,9 +94,9 @@ The chopping board no longer asks for a separate "send plate" input. The third c
 - 底图 `gesture_card_base.png` 是 **480×160（3:1）**，卡片却是 4.4:1。**不能**直接拉伸 `TextureRect`：`STRETCH_KEEP_ASPECT_CENTERED` 会在非 3:1 的 rect 里 letterbox（左右露背景，看起来像卡片旁边多挂了一个空框），`STRETCH_SCALE` 又会把圆角压成椭圆。所以底图走 `card_plate()` → `NinePatchRect`，`CARD_PATCH = 36` 的左右端帽保留原始像素，只有中间平坦的羊皮纸被拉伸；上下 margin 故意留 0，让贯穿整幅的两条细线保持连续，纵向只缩 157/160（不到 2%），看不出差别。
 - 文字按钮铺满整块卡片（`card_x + 6`，宽 `CARD_WIDTH - 12`），所以标签中心落在**卡片中心**而不是「图标右侧剩余空间」的中心；顺带整张卡都可点。图标 112×136 贴 `+30`，长行 "Turns the duck whose aura closes" 距图标还有 60px 余量。
 - 想调宽窄/间距只改 `CARD_MARGIN` / `CARD_GAP`，`CARD_WIDTH` 会自动跟着算，别再单独改一个。
-- 摄像头圆圈（`hand_preview.live`，仅烤鸭台为 true）：不再画固定姿势，改为 21 点实时骨架；尺寸用**实时掌心宽**定标（掌心恒 43px），位置用**慢漂移锚点**（时间常数 ≈0.5s，偏移夹到圈内 0.31 半径），所以快扇会看到位移、慢移手会归中。识别成功时圆环闪一次金色并画出方向箭头。
-- 圆圈的空闲态必须和"正在跟踪"区分开：没有 21 点时不画亮骨架，改为 `alpha 0.40` 的幽灵占位，并在内环画 8 段慢转虚线（`IDLE_SPIN = 1.1 rad/s`）表示"正在找手"。之前用固定姿势 + 0.62 透明度，看起来像已经在跟踪了，玩家不会怀疑摄像头没认到手。
-- 右手这件事在三个地方讲清楚：引导页第 01 条「Right hand only — the camera ignores your left hand.」、提示行前缀 `Right hand · ...`、两张卡第一行括号 `(right hand)`。
+- 摄像头圆圈（`hand_preview.live`，仅烤鸭台为 true）：不再画固定姿势，改为 21 点实时骨架；尺寸用**实时掌心宽**定标（掌心恒 36px），位置**钉在圆心**——以 21 点的包围盒中心对齐圆心，手在画面边缘也照样居中显示，超过圈内 0.78 半径时整体等比缩小而不是把关节夹到环上。识别成功时圆环闪一次金色并画出方向箭头。
+- 圆圈的空闲态必须和"正在跟踪"区分开：没有 21 点时不画亮骨架，内环画 8 段慢转虚线（`IDLE_SPIN = 1.1 rad/s`）表示"正在找手"。之前用固定姿势 + 0.62 透明度，看起来像已经在跟踪了，玩家不会怀疑摄像头没认到手。
+- 手势不再提示左右手：引导页第 01 条「Either hand works — left or right, same moves.」，提示行与两张卡都不带手性标签。
 
 ### Teaching ghosts / 手势演示幽灵手
 
@@ -198,13 +196,12 @@ MediaPipe 只返回归一化二维坐标，所以“远近”只能推断、无�
 
 | State | Rule | Coaching line |
 |---|---|---|
-| `absent` | no landmarks in the sample | No hand seen · hold your right hand up in front of the lens |
+| `absent` | no landmarks in the sample | No hand seen · hold a hand up in front of the lens |
 | `far` | palm span (index↔pinky knuckle) below `far_span` | Too far · move closer to the camera |
 | `near`, top border | landmark inside the 1.2% top margin | Hand too high · lower it a little |
 | `near`, bottom border | landmark inside the 1.2% bottom margin | Hand too low · raise it a little |
 | `near`, side border | landmark inside the 1.2% left/right margin | Hand off the edge · keep it in the middle |
 | `near`, oversized | palm span above `near_span` | Too close · move back a little |
-| `left hand` | `right_hand_only` and `_side_reject ≥ SIDE_HOLD` | That is your left hand · show the right one |
 | `ok` | everything else | — (neutral camera status stays) |
 
 A cropped hand is named by the border it runs into, because half a hand in frame is the usual reason a gesture is only half read: "too close" would be the wrong advice for a hand that simply slid off the bottom. Up and down read the same way in a mirrored picture; left and right do not, so the side case asks the player to centre the hand instead of naming a direction.
@@ -231,12 +228,12 @@ Four separate things used to make the skeleton stutter, and each has its own gua
 | MediaPipe detector | dim rooms fail the 0.60 detection gate | `MAGIC_KITCHEN_HAND_DETECT` (0.55) |
 | MediaPipe tracker | a fast sweep drops below the 0.50 tracking gate | `MAGIC_KITCHEN_HAND_TRACK` (0.45) |
 | Worker replay | one lost frame is sent as "no hand" | last sample replayed for 0.22 s |
-| Handedness label | a rotating or blurred hand reads `Left` for a frame or two | latch holds 3 frames; a sustained `Left` keeps the skeleton for `SIDE_HOLD` 0.35 s |
+| Handedness label | a rotating or blurred hand reads `Left` for a frame or two | none needed: the label no longer gates anything (latch still debounces it for the preview) |
 | Game preview | no sample this frame | last 21 points held 0.35 s and faded |
 
-The handedness rule is the subtle one: strokes stop on the *first* `Left` frame (the right-hand rule lives in `hand_side`, checked by `_feed_stroke`), while only a sustained wrong label actually throws the hand away. Blanking on the first frame was the main cause of a slap visibly breaking in the middle.
+The handedness label used to be the subtle one: strokes stopped on the *first* `Left` frame, so a fast sweep killed itself. That gate is gone — left and right are the same control now, and the label only orients the preview.
 
-手性这条最容易被忽略：**第一帧** `Left` 就停掉动作（右手规则由 `hand_side` 判定，`_feed_stroke` 里卡），但只有标签持续错 0.35 秒才真的丢掉这只手。原来第一帧错就清空骨架，正是扇巴掌中途“断掉”的主因。
+手性这条原来是"扇巴掌中途断掉"的主因：**第一帧** `Left` 就停掉动作。现在这道闸门已经拆掉，左右手是同一个操作，标签只用来决定预览朝向。
 
 状态需要连续保持 0.15 秒才会上报，单帧掉手不会闪提示。提示出现在摄像头状态栏（带深色底板），同时手势预览圆环以琥珀色呼吸。烤鸭与料理两个节奏站都共用这套反馈；它只负责提示，不暂停、不判分。
 

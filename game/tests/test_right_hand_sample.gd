@@ -1,13 +1,12 @@
 extends SceneTree
-## Right-hand gate on the roasting board.
+## Either hand drives the roasting board.
 ##
-## The camera worker mirrors every frame before inference, which inverts
-## MediaPipe's handedness label: on a mirrored frame a "Left" label is the
-## player's RIGHT hand. When the worker forwarded that label unchanged, the
-## game's right-hand-only filter threw every sample away - the skeleton froze on
-## its placeholder pose and neither the slap nor the chop could ever fire. This
-## suite pins the contract both ways: the player's right hand must reach the
-## preview AND the stroke recogniser, the player's left hand must reach neither.
+## The board used to accept the right hand only, and MediaPipe flips its
+## handedness label for a frame or two on every fast sweep - so that filter threw
+## the hand away exactly when it moved fastest, which is what the player saw as
+## "the right hand stops working the moment I move it". This suite pins the new
+## contract: left and right are both recognised, the gesture is identical for
+## both, and a flipping label can no longer break a stroke.
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 var receiver
 var sender := PacketPeerUDP.new()
@@ -20,7 +19,7 @@ func _initialize() -> void:
 
 
 ## A plausible open hand: palm span ~0.26 in aspect-corrected units, which sits
-## between the far (0.085) and near (0.34) limits, and stays clear of the frame
+## between the far (0.085) and near (0.52) limits, and stays clear of the frame
 ## edges, so classify_hand() reads "ok".
 func hand(dx: float) -> Array:
 	var base := [
@@ -110,6 +109,14 @@ func send_corrupt(step: float = 0.05) -> void:
 	receiver._process(step)
 
 
+## Hold the hand still until the stroke recogniser has re-armed (rest 0.15s plus
+## the 0.5s cooldown). The label alternates on purpose: a flipping label used to
+## be the thing that killed a stroke, and it must no longer matter at all.
+func settle(frames: int = 24, close := false) -> void:
+	for i in range(frames):
+		await feed("Left" if i % 2 == 0 else "Right", 0.0, close)
+
+
 func _run() -> void:
 	receiver = Receiver.new()
 	root.add_child(receiver)
@@ -119,40 +126,32 @@ func _run() -> void:
 	receiver.hand_changed.connect(func(points): hand_events.append(points.size()))
 	sender.set_dest_address("127.0.0.1", 4243)
 
-	# --- the player's right hand reaches the preview -------------------------
-	receiver.right_hand_only = true
+	# --- the right hand reaches the preview and can slap --------------------
+	receiver.strokes_enabled = true
 	for i in range(3):
 		await send("Right", 0.0)
-	assert(receiver.hand_side == "Right", "the player's right hand is recognised as the right hand")
+	assert(receiver.hand_side == "Right", "the right hand is recognised as the right hand")
 	assert(receiver.hand_landmarks.size() == 21, "the right hand feeds the live skeleton")
 	assert(receiver.hand_state == "ok", "a centred hand is framed properly")
 	assert(hand_events.size() >= 1 and hand_events[-1] == 21, "the preview is told about the 21 points")
-
-	# --- and it can slap -----------------------------------------------------
 	for step in [0.0, -0.07, -0.14, -0.21, -0.28, -0.35]:
 		await feed("Right", step)
 	assert(strokes == ["slap"], "a right-to-left sweep with the right hand fires exactly one slap")
 
-	# --- the player's left hand is not the player's hand ---------------------
-	# A single flipped label is what a fast sweep looks like from MediaPipe's side,
-	# so it must stop the strokes without blanking the skeleton. Only a label that
-	# keeps saying "Left" throws the hand away.
-	await send("Left", 0.0)
-	assert(receiver.hand_side == "Left", "a left label stops the hand counting as the player's hand")
-	assert(receiver.hand_landmarks.size() == 21, "one flipped frame does not blank the skeleton")
+	# --- the left hand is now the same control ------------------------------
+	await settle()
+	assert(receiver.hand_landmarks.size() == 21, "the left hand feeds the live skeleton too")
+	assert(receiver.hand_state == "ok", "the left hand is framed the same way")
 	for step in [0.0, -0.07, -0.14, -0.21, -0.28, -0.35]:
 		await feed("Left", step)
-	assert(strokes == ["slap"], "a left-hand sweep fires nothing")
-	for i in range(6):
-		await send("Left", 0.0)
-	assert(receiver.hand_side != "Right", "a sustained left hand never counts as the player's hand")
-	assert(receiver.hand_landmarks.is_empty(), "a sustained left hand clears the live skeleton")
-	assert(hand_events[-1] == 0, "the preview is told to fall back to its placeholder")
-	# Guidance needs a live feed to speak; borrow our own pid so nothing is spawned.
-	receiver.camera_pid = OS.get_process_id()
-	receiver.age = 0.0
-	assert(receiver.proximity_status() == "That is your left hand · show the right one", "a left hand is named instead of reading as no hand")
-	receiver.camera_pid = -1
+	assert(strokes.size() == 2 and strokes[-1] == "slap", "the same sweep with the left hand fires the same slap")
+
+	# --- a label that flips mid-sweep no longer breaks the stroke ------------
+	await settle()
+	var before: int = strokes.size()
+	for index in range(6):
+		await feed("Left" if index % 2 == 0 else "Right", -0.07 * index)
+	assert(strokes.size() == before + 1 and strokes[-1] == "slap", "a flipping handedness label does not break a slap")
 
 	# --- a few lost frames mid-gesture are not "no hand" ---------------------
 	# A fast chop drops out of MediaPipe for a handful of frames. Clearing on the
@@ -170,6 +169,7 @@ func _run() -> void:
 	for i in range(8):
 		await send_missing(0.05)
 	assert(receiver.hand_landmarks.is_empty(), "a hole longer than the grace still clears the hand")
+	assert(hand_events[-1] == 0, "the preview is told to fall back to its placeholder")
 
 	# --- and the reason is named when the hand left the bottom of the frame --
 	receiver.hand_landmarks = _hand_low()
@@ -181,18 +181,27 @@ func _run() -> void:
 	receiver._has_camera_sample = true
 	receiver.hand_state = "absent"
 	assert(receiver.proximity_status() == "Hand dropped below the frame · start the chop higher", "a chop that leaves the frame is named")
-	receiver.camera_pid = -1
 	receiver._lost_edge = ""
+	receiver.hand_state = "absent"
+	assert(receiver.proximity_status() == "No hand seen · hold a hand up in front of the lens", "a missing hand is asked for, without naming a side")
+	receiver.camera_pid = -1
 
-	# --- the cooking station still accepts either hand -----------------------
-	receiver.right_hand_only = false
-	await send("Left", 0.0)
+	# --- the cooking station still has no strokes ----------------------------
+	receiver.strokes_enabled = false
+	for i in range(3):
+		await send("Left", 0.0)
 	assert(receiver.hand_landmarks.size() == 21, "the cooking station keeps both hands available")
+	var cooking_before: int = strokes.size()
+	for step in [0.0, -0.07, -0.14, -0.21, -0.28, -0.35]:
+		await feed("Left", step)
+	assert(strokes.size() == cooking_before, "strokes stay off outside the roasting board")
 
-	# --- an unlabelled hand keeps the skeleton live --------------------------
-	receiver.right_hand_only = true
-	await send("", 0.0)
-	assert(receiver.hand_landmarks.size() == 21, "a missing label still shows the hand")
+	# --- an unlabelled hand keeps the skeleton live and can still slap -------
+	receiver.strokes_enabled = true
+	await settle()
+	for step in [0.0, -0.07, -0.14, -0.21, -0.28, -0.35]:
+		await feed("", step)
+	assert(strokes.size() == cooking_before + 1 and strokes[-1] == "slap", "a hand with no label still slaps")
 
 	# --- a hand this close still slaps --------------------------------------
 	# Sitting close to the lens used to disable strokes entirely, so a player at
@@ -200,12 +209,13 @@ func _run() -> void:
 	for i in range(3):
 		await send("Right", 0.0, true)
 	assert(receiver.hand_state == "near", "a close hand reads as too close")
-	var before: int = strokes.size()
+	await settle(24, true)
+	var close_before: int = strokes.size()
 	for step in [0.0, -0.07, -0.14, -0.21, -0.28, -0.35]:
 		await feed("Right", step, true)
-	assert(strokes.size() == before + 1 and strokes[-1] == "slap", "a close hand still fires one slap")
+	assert(strokes.size() == close_before + 1 and strokes[-1] == "slap", "a close hand still fires one slap")
 
 	receiver.queue_free()
 	await process_frame
-	print("Right hand: label inversion, live skeleton, slap from the right hand, left hand ignored, cooking station unaffected")
+	print("Either hand: both sides reach the skeleton and the stroke recogniser, flipping labels are harmless, cooking station unaffected")
 	quit()

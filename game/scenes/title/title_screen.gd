@@ -24,6 +24,11 @@ const START_PLATE_RECT := Rect2(200, 500, 380, 88)
 const TITLE_RECT := Rect2(150, 232, 500, 158)
 ## Serif tagline between the title and the plaque, matching the cover's lettering.
 const TAGLINE_RECT := Rect2(150, 420, 500, 52)
+## How far the centred guide panel is nudged up, in design pixels. 0 keeps it
+## dead centre; raise it if the panel should sit above the true centre.
+const GUIDE_LIFT := 0.0
+## Share of the window the guide panel may occupy before it is shrunk to fit.
+const GUIDE_MARGIN := 0.94
 const CREAM := Color("fff1d4")
 const FRAME_PAPER := "res://assets/ui/cooking_station/navigation_paper_frame.png"
 const PANEL_PARCHMENT := "res://assets/ui/cooking_station/parchment_panel.png"
@@ -42,6 +47,8 @@ var _cover_picture: TextureRect
 var _ui: Control
 var _start_button: Button
 var _guide: Control
+var _guide_panel: PanelContainer
+var _guide_holder: CenterContainer
 
 
 func _ready() -> void:
@@ -107,21 +114,28 @@ func _on_start() -> void:
 
 func _show_guide() -> void:
 	if is_instance_valid(_guide):
-		_canvas.remove_child(_guide)
+		remove_child(_guide)
 		_guide.queue_free()
+	# The overlay lives in window coordinates, not on the 1440x900 design canvas:
+	# the canvas is letterboxed on any other aspect ratio, so an overlay parented
+	# to it would leave the bars undimmed and could never be centred on the window.
 	_guide = Control.new()
-	_guide.size = DESIGN_SIZE
-	_canvas.add_child(_guide)
+	_guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_guide)
+	_guide.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var scrim := ColorRect.new()
 	scrim.color = Color(0.05, 0.02, 0.01, 0.62)
-	scrim.size = DESIGN_SIZE
 	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_guide.add_child(scrim)
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(300, 196)
 	panel.custom_minimum_size = Vector2(840, 508)
 	panel.add_theme_stylebox_override("panel", _style(PANEL_PARCHMENT))
-	_guide.add_child(panel)
+	# The engine centres the panel inside this holder and re-centres it by itself
+	# whenever the text changes its height. Only the scale is ours to compute.
+	var holder := CenterContainer.new()
+	_guide.add_child(holder)
+	holder.add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 34)
@@ -136,6 +150,28 @@ func _show_guide() -> void:
 	var ack := _text_button(_t("我知道了", "Got it"), 24, _on_guide_ack)
 	ack.custom_minimum_size = Vector2(260, 62)
 	box.add_child(ack)
+	_guide_panel = panel
+	_guide_holder = holder
+	panel.resized.connect(_layout_guide)
+	if not resized.is_connected(_layout_guide):
+		resized.connect(_layout_guide)
+	_layout_guide()
+
+
+## Keep the panel centred on the window at any size or aspect ratio. The holder
+## spans the window and centres the panel by itself; scaling the holder about the
+## window centre keeps that centre fixed, so both axes stay centred. The scale
+## matches the cover, and shrinks further if the panel would not fit.
+func _layout_guide() -> void:
+	if not is_instance_valid(_guide_panel) or not is_instance_valid(_guide_holder):
+		return
+	var wanted := _guide_panel.get_combined_minimum_size().max(_guide_panel.size)
+	var factor := minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)
+	var fit := minf((size.x * GUIDE_MARGIN) / wanted.x, (size.y * GUIDE_MARGIN) / wanted.y)
+	var scale_factor := minf(factor, fit)
+	_guide_holder.size = size
+	_guide_holder.scale = Vector2.ONE * scale_factor
+	_guide_holder.position = (size - size * scale_factor) * 0.5 - Vector2(0, GUIDE_LIFT * scale_factor)
 
 
 ## Difficulty selector for the score balance only. Guests, recipes and rhythm

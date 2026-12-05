@@ -377,8 +377,8 @@ func _process(delta: float) -> void:
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
 	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open() and not guide_open and not notice_open
-	# The roasting board is right-hand only; the cooking station keeps both hands.
-	receiver.right_hand_only = session.station == "roast"
+	# Motion strokes only exist on the roasting board; either hand drives them.
+	receiver.strokes_enabled = session.station == "roast"
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
 	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
@@ -932,7 +932,7 @@ func _station_guide_lines(station: String) -> Array[String]:
 	if station == "roast":
 		return [
 			"Roasting Station",
-			"01  Right hand only — the camera ignores your left hand.",
+			"01  Either hand works — left or right, same moves.",
 			"02  Slap right to left when an aura closes; that duck turns.",
 			"03  Turn all three, then chop the board — palm down, three cuts.",
 			"04  Plates leave by themselves. Never let a duck BURN.",
