@@ -78,8 +78,7 @@ func initialize(game: Control) -> void:
 	combo_feedback = _piece("rhythm_feedback", Rect2(535, 353, 185, 95))
 	var frame := _piece("instruction_plaque", Rect2(741, 355, 648, 51))
 	frame.instruction = ""
-	score_label = host._label(self, "", Rect2(765, 365, 610, 40), 24)
-	score_label.add_theme_font_override("font", host._serif_font)
+	score_label = _cooking_label(self, "", Rect2(765, 365, 610, 40), 24)
 	var instruction := _piece("instruction_plaque", Rect2(710, 610, 486, 40))
 	instruction.instruction = "Match the ticket. Let unwanted food pass."
 	start_button = host._button(self, "Start Game", Rect2(885, 408, 230, 48), func(): host.start_station_game("prepare", session.start_rhythm))
@@ -102,11 +101,26 @@ func _motion_card(index: int, icon: String, title: String, hint: String) -> void
 	picture.size = Vector2(132, 136)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
-	var heading = host._label(card, title, Rect2(152, 16, 298, 38), 24)
-	heading.add_theme_font_override("font", host._serif_font)
-	var detail = host._label(card, hint, Rect2(152, 55, 294, 50), 16)
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	detail.add_theme_font_override("font", host._serif_font)
+	_cooking_label(card, title, Rect2(152, 16, 298, 38), 24)
+	_cooking_label(card, hint, Rect2(152, 55, 294, 50), 16)
+
+
+## Do not shape these labels first with a platform SystemFont and then swap it:
+## web exports have different fallback metrics and the old clipping rectangle can
+## hide a complete line. Configure the bundled font before text or tree insertion.
+func _cooking_label(parent: Control, text: String, rect: Rect2, font_size: int) -> Label:
+	var label := Label.new()
+	label.add_theme_font_override("font", host._serif_font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("4a2610"))
+	label.text = text
+	label.position = rect.position
+	label.size = rect.size
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
 
 
 func _piece(file: String, rect: Rect2) -> Control:
