@@ -45,7 +45,7 @@ func tick(delta: float) -> void:
 				cues.success.play()
 			elif result == "Wrap complete!" or result.begins_with("Plate ready"):
 				cues.roll.play()
-			elif result != "Good skip":
+			elif result != "Good skip" and not result.begins_with("Spreading") :
 				cues.error.play()
 	var round = session.active_rhythm_round()
 	var active: bool = round != null and not host._popup_open() and round.started and not round.completed

@@ -62,8 +62,15 @@ def main():
         subprocess.run([args.godot, '--headless', '--path', str(ROOT / 'game'), export_mode, 'Web', str(exported_html)], check=True)
     if not exported_html.is_file():
         raise RuntimeError('Godot did not produce a Web build')
-    shutil.copyfile(exported_html, output / 'index.html')
-    for name in ('camera.js', 'camera-worker.mjs', 'gesture-math.mjs', 'mobile.css'):
+    # Version the adapter as well as the Godot pack. A cached one-hand worker
+    # has no fresh `hands` field and cannot drive the new cooking recogniser.
+    camera_name = 'camera-' + revision[:10] + '.js'
+    html = exported_html.read_text(encoding='utf-8').replace('camera.js', camera_name)
+    exported_html.write_text(html, encoding='utf-8')
+    (output / 'index.html').write_text(html, encoding='utf-8')
+    camera = (ROOT / 'web/camera.js').read_text(encoding='utf-8').replace('__MK_BUILD_REVISION__', revision[:10])
+    (output / camera_name).write_text(camera, encoding='utf-8')
+    for name in ('camera-worker.mjs', 'gesture-math.mjs', 'mobile.css'):
         shutil.copyfile(ROOT / 'web' / name, output / name)
     vendor = output / 'vendor'
     (vendor / 'wasm').mkdir(parents=True, exist_ok=True)

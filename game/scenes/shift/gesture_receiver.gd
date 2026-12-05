@@ -7,13 +7,16 @@ signal hand_changed(landmarks: Array)
 ## the finger-count channel so old numeric input and the new gestures coexist.
 signal stroke_triggered(kind: String)
 signal cooking_triggered(kind: String)
+signal sauce_hold_sample(active: bool)
 const CookingMotion = preload("res://scenes/shift/cooking_motion.gd")
 var cooking_motion := CookingMotion.new()
 var cooking_detectors := {"place": cooking_motion, "spread": CookingMotion.new(), "roll": CookingMotion.new()}
 var cooking_enabled := false
-var _cooking_kind := ""
-var _cooking_release := false
-var _cooking_emitted := -100.0
+var cooking_kind := "place"
+var _last_cooking_kind := ""
+var cooking_status := "Pinch once on the beat"
+var side_gate := Gate.new()
+var _side_sample_time := -1.0
 const Gate = preload("res://scenes/shift/gesture_gate.gd")
 const HandStroke = preload("res://scenes/shift/hand_stroke.gd")
 const STATUS_ZH := {
@@ -87,6 +90,9 @@ var _raw_elapsed := 0.0
 
 
 func _ready() -> void:
+	side_gate.stable_seconds = .06
+	side_gate.release_seconds = .10
+	side_gate.allow_changed_gesture = true
 	for kind in cooking_detectors:
 		cooking_detectors[kind].action = kind
 	if OS.has_feature("web"):
@@ -126,8 +132,9 @@ func invalidate() -> void:
 	stroke.reset()
 	for kind in cooking_detectors:
 		cooking_detectors[kind].reset()
-	_cooking_kind = ""
-	_cooking_release = false
+	_last_cooking_kind = ""
+	side_gate.invalidate()
+	_side_sample_time = -1.0
 
 
 func _process(delta: float) -> void:
@@ -215,8 +222,12 @@ func _process(delta: float) -> void:
 
 func _feed_cooking(data: Dictionary) -> void:
 	if not cooking_enabled or not enabled:
+		sauce_hold_sample.emit(false)
 		for kind in cooking_detectors:
 			cooking_detectors[kind].reset()
+		return
+	if not data.has("hands") and not data.get("hand", []).is_empty():
+		cooking_status = "Camera update needed · restart camera"
 		return
 	var hands: Array = []
 	for raw in data.get("hands", []):
@@ -226,25 +237,36 @@ func _feed_cooking(data: Dictionary) -> void:
 		if not hand.is_empty():
 			hands.append(hand)
 	var now := float(data.get("timestamp", Time.get_ticks_usec() / 1000000.0))
-	if _cooking_release:
-		var opened := not hands.is_empty()
-		for h in hands:
-			opened = opened and h.pinch > 0.62
-		if opened and now - _cooking_emitted > 0.45:
-			_cooking_release = false
+	var sample_delta := 0.0 if _side_sample_time < 0 else now - _side_sample_time
+	_side_sample_time = now
+	if _last_cooking_kind != cooking_kind:
+		for kind in cooking_detectors:
+			cooking_detectors[kind].reset()
+		side_gate.invalidate()
+		_last_cooking_kind = cooking_kind
+	if cooking_kind == "sides":
+		cooking_status = "Sides: 1 Hawthorn · 2 Scallion · 3 Cucumber"
+		var number := int(data.get("number", -1))
+		if hands.size() != 1 or not number in [1, 2, 3]:
+			number = -1
+		if sample_delta <= 0 or sample_delta > .22:
+			side_gate.invalidate()
+			return
+		var event := side_gate.sample(number, minf(.1, sample_delta))
+		if event >= 0:
+			gesture_triggered.emit(event)
 		return
-	for kind in ["place", "spread", "roll"]:
-		var detector = cooking_detectors[kind]
-		var event: String = detector.update(hands, now)
-		if not event.is_empty():
-			_cooking_release = true
-			_cooking_emitted = now
-			cooking_triggered.emit(event)
-			# One physical motion may never count as two actions.
-			for other in cooking_detectors:
-				if other != kind:
-					cooking_detectors[other].reset()
-			break
+	if not cooking_kind in cooking_detectors:
+		return
+
+	var detector = cooking_detectors[cooking_kind]
+	var event: String = detector.update(hands, now)
+	if cooking_kind == "spread":
+		sauce_hold_sample.emit(hands.size() == 1 and now <= detector.moving_until)
+	cooking_status = {"place": "Pinch once on the beat", "spread": "Spoon: start on head, keep moving", "roll": "Both hands: fold inward on the beat"}[cooking_kind]
+	if not event.is_empty():
+		cooking_status = {"place": "Place detected", "spread": "Spread started · keep moving", "roll": "Fold detected"}[event]
+		cooking_triggered.emit(event)
 
 
 ## Motion gestures ride on the same 21 landmarks.
@@ -349,6 +371,8 @@ func restart_camera() -> void:
 
 
 func preview_status() -> String:
+	if cooking_enabled and camera_streaming():
+		return cooking_status
 	if _has_camera_sample and age <= 0.8:
 		if hand_landmarks.size() == 21 and latest_number >= 0:
 			return "Gesture recognized: " + ("Fist" if latest_number == 0 else str(latest_number))
@@ -524,8 +548,9 @@ func _clear_hand() -> void:
 	stroke.reset()
 	for kind in cooking_detectors:
 		cooking_detectors[kind].reset()
-	_cooking_kind = ""
-	_cooking_release = false
+	_last_cooking_kind = ""
+	side_gate.invalidate()
+	_side_sample_time = -1.0
 	if hand_landmarks.is_empty():
 		return
 	# Remember where the hand was when it vanished. A chop that drops out of the

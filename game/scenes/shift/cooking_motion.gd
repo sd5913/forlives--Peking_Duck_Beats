@@ -1,31 +1,35 @@
 extends RefCounted
-## Cooking-only port of the team's tested motion lab. Coordinates are normalized
-## by wrist-to-middle-knuckle length, never by screen pixels. No roasting rules.
+## Fast rhythm gestures: pinch edge, short spoon arc, and a two-hand inward fold.
+## The caller arms the type printed on the current chart cue. No drag-and-drop.
 var action := "place"
-var anchor: Array = []
 var previous: Array = []
-var origins: Array = []
 var identity: Array = []
-var path: Array[Vector2] = []
+var anchor: Array = []
+var path: Array = []
 var last_time := -1.0
 var last_emit := -100.0
 var rest := 0.0
-var folded := false
 var locked := false
 var progress := 0.0
+var opened_once := false
+var closed_frames := 0
+var moving_until := -1.0
+var last_movement_time := -1.0
 
 func reset() -> void:
-	anchor.clear()
 	previous.clear()
-	origins.clear()
 	identity.clear()
+	anchor.clear()
 	path.clear()
 	last_time = -1.0
 	last_emit = -100.0
 	rest = 0.0
-	folded = false
 	locked = false
 	progress = 0.0
+	opened_once = false
+	closed_frames = 0
+	moving_until = -1.0
+	last_movement_time = -1.0
 
 static func extract(points: Array, side: String, aspect: float) -> Dictionary:
 	if points.size() != 21 or not is_finite(aspect) or aspect <= 0:
@@ -48,13 +52,13 @@ static func extract(points: Array, side: String, aspect: float) -> Dictionary:
 	for pair in [[8, 6], [12, 10], [16, 14], [20, 18]]:
 		if p[pair[0]].distance_to(p[0]) < p[pair[1]].distance_to(p[0]) * 1.12:
 			fingers += 1
-	return {"side": side, "x": center.x, "y": center.y, "size": size, "pinch": p[4].distance_to(p[8]) / size, "grip": fingers >= 3}
+	return {"side": side, "x": center.x, "y": center.y, "size": size, "pinch": p[4].distance_to(p[8]) / size, "grip": fingers >= 3, "angle": (p[17] - p[5]).angle()}
 
 func update(hands: Array, now: float) -> String:
-	if not is_finite(now) or (last_time >= 0 and (now <= last_time or now - last_time > 0.22)):
+	if not is_finite(now) or (last_time >= 0 and (now <= last_time or now - last_time > .22)):
 		reset()
 		return ""
-	var dt := 0.0 if last_time < 0 else minf(0.1, now - last_time)
+	var dt := 0.0 if last_time < 0 else minf(.1, now - last_time)
 	last_time = now
 	if hands.size() != (2 if action == "roll" else 1):
 		reset()
@@ -73,80 +77,66 @@ func update(hands: Array, now: float) -> String:
 	for h in hands:
 		center += Vector2(h.x, h.y) / hands.size()
 		size += float(h.size) / hands.size()
-		closed = closed and h.pinch < 0.36
-		opened = opened and h.pinch > 0.62
+		closed = closed and h.pinch < .36
+		opened = opened and h.pinch > .62
+	var travel := 0.0
 	if not previous.is_empty():
-		var travel := center.distance_to(previous[0]) / size
+		travel = center.distance_to(previous[0]) / size
 		if travel > 1.8:
 			reset()
 			return ""
-		rest = rest + dt if travel < 0.10 else 0.0
+		rest = rest + dt if travel < .025 else 0.0
 	previous = [center]
+	if action == "spread" and (hands[0].grip or closed) and travel >= .025:
+		moving_until = now + .05
+		last_movement_time = now
 	if locked:
-		if now - last_emit > 0.45 and (rest >= 0.22 if action == "spread" else opened):
+		if now - last_emit >= .15 and (opened or (action == "spread" and rest >= .10)):
 			reset()
+			opened_once = opened
 		return ""
-	if anchor.is_empty():
-		if not closed and not (action == "spread" and hands[0].grip):
-			return ""
-		anchor = [center, size, now, absf(hands[-1].x - hands[0].x)]
-		origins = hands.map(func(h): return Vector2(h.x, h.y))
-		return ""
-	var elapsed := now - float(anchor[2])
-	var scale: float = anchor[1]
-	var origin: Vector2 = anchor[0]
-	if elapsed > 3.0:
-		reset()
-		return ""
-	path.append(center)
-	if path.size() > 150:
-		path.pop_front()
 	var done := false
 	if action == "place":
-		var dy := (center.y - origin.y) / scale
-		progress = clampf(dy / 0.40, 0, 1)
-		done = opened and dy >= 0.40 and elapsed >= 0.15
-		if opened and not done:
-			reset()
+		# Opening only rearms the pinch. The CLOSED edge is the beat, not release.
+		opened_once = opened_once or opened
+		closed_frames = closed_frames + 1 if closed else 0
+		progress = minf(1, float(closed_frames) / 2)
+		done = opened_once and closed_frames >= 2
 	elif action == "spread":
 		if not (hands[0].grip or closed):
-			reset()
+			path.clear()
 			return ""
-		if path.size() >= 10:
-			var low := path[0]
-			var high := low
-			for point in path:
-				low = low.min(point)
-				high = high.max(point)
-			var middle := (low + high) * 0.5
-			var minimum := INF
-			var maximum := 0.0
-			var mean := 0.0
-			var sweep := 0.0
-			var travel := 0.0
-			for i in path.size():
-				var radius := path[i].distance_to(middle) / scale
-				minimum = minf(minimum, radius)
-				maximum = maxf(maximum, radius)
-				mean += radius / path.size()
-				if i > 0:
-					var step := wrapf((path[i] - middle).angle() - (path[i - 1] - middle).angle(), -PI, PI)
-					sweep += step
-					travel += absf(step)
-			progress = minf(1.0, absf(sweep) / (PI * 1.75))
-			done = elapsed >= 0.35 and elapsed <= 2.8 and mean > 0.22 and mean < 1.5 and minimum > 0.10 and maximum / maxf(0.01, minimum) < 3 and absf(sweep) > PI * 1.75 and absf(sweep) / maxf(0.000001, travel) > 0.82 and path[0].distance_to(path[-1]) / scale < 0.5
+		# Ignore held poses and old samples: waiting with a spoon must not poison
+		# the movement path. A small curved stroke is one beat, never a full lap.
+		while not path.is_empty() and now - float(path[0][0]) > .55:
+			path.pop_front()
+		if path.is_empty() or center.distance_to(path[-1][1]) / size >= .025:
+			path.append([now, center])
+		if path.size() >= 3:
+			var length := 0.0
+			var turn := 0.0
+			for i in range(1, path.size()):
+				var direction: Vector2 = path[i][1] - path[i - 1][1]
+				length += direction.length() / size
+				if i >= 2:
+					var before: Vector2 = path[i - 1][1] - path[i - 2][1]
+					turn += wrapf(direction.angle() - before.angle(), -PI, PI)
+			progress = minf(1, absf(turn) / deg_to_rad(35))
+			done = now - float(path[0][0]) >= .04 and length >= .25 and absf(turn) >= deg_to_rad(35) and center.distance_to(path[0][1]) / size >= .15
 	elif action == "roll":
-		if not closed or float(anchor[3]) < 0.8 * scale:
-			reset()
+		if not closed:
+			anchor.clear()
 			return ""
-		var inward := minf(hands[0].x - origins[0].x, origins[1].x - hands[1].x) / scale
-		var push := minf(hands[0].y - origins[0].y, hands[1].y - origins[1].y) / scale
-		folded = folded or inward >= 0.20
-		progress = 0.5 * clampf(inward / 0.20, 0, 1) + (0.5 * clampf(push / 0.50, 0, 1) if folded else 0.0)
-		done = folded and push >= 0.50 and elapsed >= 0.25 and elapsed <= 2.8
+		if anchor.is_empty():
+			if hands[1].x - hands[0].x >= .8 * size:
+				anchor = [hands[0].x, hands[1].x, now, size]
+			return ""
+		var inward := minf(hands[0].x - float(anchor[0]), float(anchor[1]) - hands[1].x) / float(anchor[3])
+		progress = clampf(inward / .18, 0, 1)
+		done = inward >= .18 and now - float(anchor[2]) >= .04
 	if done:
 		locked = true
 		last_emit = now
-		progress = 1.0
+		progress = 1
 		return action
 	return ""

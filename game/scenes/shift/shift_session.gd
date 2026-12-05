@@ -572,7 +572,10 @@ func advance_rhythm(delta: float) -> void:
 			_sync_roast_batch(manager.selected_order_id, round)
 		return
 	if rhythm_enabled and can_interact() and station == "prepare" and current_food().get("stage") == "preparing":
-		rhythm_round().advance(delta)
+		var cooking = rhythm_round()
+		cooking.advance(delta)
+		if 5 in cooking.collected and "sweet_sauce" not in current_food().get("ingredients", []):
+			_apply_action(5)
 
 
 func rhythm_strike(number: int) -> bool:
@@ -581,6 +584,9 @@ func rhythm_strike(number: int) -> bool:
 	var round = rhythm_round()
 	if not round.strike(number):
 		return false
+	if number == 5 and not round.sauce_hold.is_empty():
+		changed.emit()
+		return true
 	if not _apply_action(number):
 		return false
 	if number == 0:

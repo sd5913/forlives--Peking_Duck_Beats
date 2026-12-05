@@ -37,6 +37,15 @@ const NUMBER_TEXTURES := [preload("res://assets/ui/preparation_handoff/gesture_f
 	set(v):
 		instruction = v
 		queue_redraw()
+var hold_length := 0.0:
+	set(v):
+		hold_length = v
+		queue_redraw()
+var hold_active := false:
+	set(v):
+		hold_active = v
+		queue_redraw()
+var gesture_icon: Texture2D
 var energy := 0.0
 var feedback_seconds := 0.0
 
@@ -87,7 +96,7 @@ func centered(text: String, rect: Rect2, font_size: int, color: Color) -> void:
 ## Draw the gesture hint just below the ingredient disc so players can read the
 ## required finger count at a glance: 1-5 badges, or the fist card for ROLL.
 func _draw_gesture_badge() -> void:
-	var badge: Texture2D = NUMBER_TEXTURES[clampi(ingredient, 0, 5)]
+	var badge: Texture2D = gesture_icon if gesture_icon != null else NUMBER_TEXTURES[clampi(ingredient, 0, 5)]
 	if badge == null:
 		return
 	var side: float = minf(size.x, size.y) * 0.40
@@ -101,6 +110,11 @@ func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	var gold := Color("d69b3c")
 	var pale := Color("ffe4a1")
+	if kind == Kind.NOTE and hold_length > 0:
+		var bar := Rect2(size.x * .5, size.y * .5 - 13, hold_length, 26)
+		panel(bar, Color("f5b94e") if hold_active else Color("f5d6a0"), gold, 3, 12)
+		if hold_length - size.x * .5 > 65:
+			centered("HOLD", Rect2(size.x, bar.position.y, hold_length - size.x * .5, bar.size.y), 14, Color("492a13"))
 	if artwork != null:
 		var region := artwork_region if artwork_region.has_area() else Rect2(Vector2.ZERO,artwork.get_size())
 		draw_texture_rect_region(artwork,rect,region)

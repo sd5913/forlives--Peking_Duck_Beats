@@ -27,6 +27,10 @@ func _run() -> void:
 		trial.advance(note.time - trial.time)
 		if trial.wanted(note):
 			assert(trial.strike(note.ingredient))
+			if note.ingredient == 5:
+				for frame in range(12):
+					trial.hold_sauce_input(true)
+					trial.advance(.05)
 	assert(trial.completed and trial.mistakes == penalties and trial.score() < 100, "a missed round can finish without erasing mistakes")
 	game = Game.instantiate()
 	game.roast_rhythm_enabled = false # Isolate cooking rules; full-chain suite covers both modes.
@@ -57,6 +61,8 @@ func _run() -> void:
 		game._navigate("prepare")
 		game._refresh()
 		assert(game._preparation_view.action_buttons.size() == 6)
+		for item in [2, 3, 4]:
+			assert(game._preparation_view._gesture_icon_for(item) == game._preparation_view.Piece.NUMBER_TEXTURES[item - 1], "side badges must show 1/2/3, including flying food")
 		assert(game._preparation_view.plate.size == Vector2(290, 275), "native PNG size must never enlarge the plate beyond the worktop")
 		assert(not session.perform_action(1), "cannot bypass start or timing by direct keyboard input")
 		game._preparation_view.start_button.pressed.emit()
@@ -94,7 +100,13 @@ func _run() -> void:
 				game.rhythm_clock.tick(gap)
 			if not round.wanted(note):
 				continue
-			game._preparation_view.action_buttons[note.ingredient].pressed.emit()
+			if note.ingredient == 5:
+				game._preparation_view.action_buttons[5].button_down.emit()
+				for frame in range(12):
+					game._process(.05)
+				game._preparation_view.action_buttons[5].button_up.emit()
+			else:
+				game._preparation_view.action_buttons[note.ingredient].pressed.emit()
 			assert(note.done)
 			game._refresh()
 			if note.ingredient > 0:

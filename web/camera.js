@@ -1,6 +1,7 @@
 // Browser camera adapter. Video never leaves the device; only landmarks reach Godot.
 (() => {
   let stream,video,worker,frameId,active=false,busy=false,ready=false,generation=0,lastTime=-1;
+  const buildRevision="__MK_BUILD_REVISION__";
   const packets=[];
   const frame=document.createElement('canvas');frame.width=480;frame.height=270;
   const ctx=frame.getContext('2d');
@@ -35,7 +36,9 @@
       video.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0';
       video.srcObject=stream;document.body.append(video);await video.play();
       if(token!==generation)return;
-      worker=new Worker(new URL('camera-worker.mjs',document.baseURI));
+      const workerUrl=new URL('camera-worker.mjs',document.baseURI);
+      workerUrl.searchParams.set('rev',buildRevision);
+      worker=new Worker(workerUrl);
       worker.onmessage=({data})=>{
         if(token!==generation)return;
         if(data.type==='ready'){ready=true;status('Camera connected · show a stable gesture; lower hand between actions',true);}
