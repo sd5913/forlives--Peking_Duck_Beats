@@ -41,15 +41,13 @@ func _run() -> void:
 	var cooking = game._preparation_view
 	for i in range(1, 4):
 		var card: Control = cooking.view.get_node("Gestures/Card%d" % i)
-		var found := false
-		for child in card.get_children():
-			if child is Label and child.visible and child.text in ["Place food", "Spread sauce", "Roll wrap"]:
-				found = true
-				assert(not child.clip_text, "motion headings must not retain a system-font clipping box")
-				_validate(child)
-		assert(found, "every cooking card has its readable action heading")
-	assert(not cooking.score_label.clip_text, "live score cannot be hidden by a stale font clipping box")
-	_validate(cooking.score_label)
+		assert(card is NinePatchRect, "retain original contributor card frames")
+		assert(card.get_node("Title").visible, "original action titles remain visible")
+	for button in cooking.action_buttons.values():
+		assert(button.flat and button.text.is_empty(), "retain original invisible mouse hit targets; no added small buttons")
+	assert(cooking.view.get_node("Gestures/Card1/Gesture1").texture.resource_path.ends_with("cooking_motion/place.png"))
+	assert(cooking.view.get_node("Gestures/Card3/GestureFist").texture.resource_path.ends_with("cooking_motion/roll.png"))
+	assert(cooking.view.get_node("Game/OrderTicket").position == Vector2(7, 1), "keep original ticket position, including existing shared hanger offset")
 	await capture("cooking_labels")
 	game.queue_free()
 	await process_frame

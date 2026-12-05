@@ -35,20 +35,24 @@ roasting preview may still hold its last pose briefly to avoid flicker.
   judge owns timing windows, wrong actions, exclusions, duplicates and incomplete
   wraps. The chart, music, score calculation and penalties are unchanged.
 - Numeric camera poses no longer play Cooking Station. Keyboard 1–5 and Space,
-  plus six clickable food/roll buttons, remain available.
+  plus the six original invisible food/roll hit targets, remain available.
 - Order Station remains mouse driven and does not request camera gestures.
 - Webcam inference now supports two hands in both native and web workers. Only
   landmarks leave a worker; frames stay on the player's device.
 
 ## UI and assets
 
-The three cards reuse the AI-assisted place/spread/roll illustrations from the
-team-tested independent motion lab. English guide text, new cards, camera hint
-and guide confirmation use the bundled Bree Serif game font. Opening guide:
-34 heading / 21 body / 24 confirmation; cooking cards: 24 heading / 16 hint /
-14 compact ingredient buttons. Camera coaching wraps inside its existing slot.
-The header positions are unchanged. The previous cooking fist instruction is
-hidden in rhythm mode.
+The contributor's original three card frames, titles, text positions and six
+invisible mouse hit targets are retained. Only their gesture illustrations and
+motion wording are replaced. The temporary added small buttons and new card
+layout have been removed. The original Cooking Station ticket scene, ticket
+adapter, roasting ticket and recipe/scoring code remain unchanged.
+
+The motion illustrations come from the AI-assisted, team-tested independent
+motion lab. Opening guides retain the teammate's centring fix. Web SystemFont
+fallbacks try the existing bundled Bree Serif before symbol/math faces, so
+missing desktop Georgia/Arial cannot turn ordinary English into math-font text.
+No new font family or new artwork is added in this correction.
 
 ## Validation and remaining check
 
