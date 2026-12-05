@@ -60,7 +60,14 @@ func update(hands: Array, now: float) -> String:
 		return ""
 	var dt := 0.0 if last_time < 0 else minf(.1, now - last_time)
 	last_time = now
-	if hands.size() != (2 if action == "roll" else 1):
+	if action == "roll":
+		if hands.size() < 2:
+			# A fold needs both hands, but one dropped frame must not clear the
+			# anchor mid-fold. Keep the anchor and wait; a real release is caught
+			# by the note window or the next cooking-kind switch.
+			previous.clear()
+			return ""
+	elif hands.size() != 1:
 		reset()
 		return ""
 	hands = hands.duplicate()

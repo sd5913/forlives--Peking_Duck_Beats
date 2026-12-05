@@ -2,6 +2,9 @@ extends RefCounted
 ## Enmin Wu's 100 BPM catch/skip/roll rules, adapted to one real shift ticket.
 const BEAT := 0.6
 const WINDOW := 0.32
+## Dynamic gestures (spread / roll) fire gradually, so they get a wider beat
+## window than the instant pinch / finger-count poses.
+const MOTION_WINDOW := 0.6
 const PERFECT := 0.14
 const PATTERN := [1, 2, 4, 3, 2, 5, 4, 3]
 var required: Array[int] = []
@@ -64,7 +67,7 @@ func advance(delta: float) -> void:
 	time += delta
 	_advance_sauce_hold()
 	for note in notes:
-		if not note.done and note != sauce_hold and time > float(note.time) + WINDOW:
+		if not note.done and note != sauce_hold and time > float(note.time) + _note_window(note):
 			note.done = true
 			if wanted(note):
 				fail("Missed roll — catch missing items next cycle" if note.ingredient == 0 else "Miss")
@@ -73,7 +76,7 @@ func advance(delta: float) -> void:
 				reward(40)
 				judgment = "Good skip"
 				revision += 1
-	if time > cycle * 12.0 + 14.4 + WINDOW:
+	if time > cycle * 12.0 + 14.4 + MOTION_WINDOW:
 		cycle += 1
 		_append_cycle()
 
@@ -82,13 +85,13 @@ func strike(number: int) -> bool:
 	if not started or completed:
 		return false
 	var candidate: Dictionary = {}
-	var distance := WINDOW + 1.0
+	var distance := 1e9
 	for note in notes:
 		var gap := absf(time - float(note.time))
-		if not note.done and gap < distance:
+		if not note.done and gap <= _note_window(note) and gap < distance:
 			candidate = note
 			distance = gap
-	if candidate.is_empty() or distance > WINDOW:
+	if candidate.is_empty():
 		fail("Off beat")
 		return false
 	if candidate.ingredient != number:
@@ -130,6 +133,12 @@ func score() -> int:
 	return clampi(roundi(100.0 * points / maxi(1, possible)), 0, 100)
 
 
+## Spread (5) and roll (0) are motion gestures and get the wider window; the
+## instant poses keep the tight one.
+func _note_window(note: Dictionary) -> float:
+	return MOTION_WINDOW if note.ingredient == 0 or note.ingredient == 5 else WINDOW
+
+
 ## Camera events map to ingredient IDs, never to a missing recipe item.
 func motion_number(kind: String) -> int:
 	return {"place": 1, "spread": 5, "roll": 0}.get(kind, -1)
@@ -142,7 +151,7 @@ func expected_motion() -> String:
 	if not sauce_hold.is_empty():
 		return "spread"
 	for note in notes:
-		if not note.done and float(note.time) >= time - WINDOW:
+		if not note.done and float(note.time) >= time - _note_window(note):
 			return "roll" if note.ingredient == 0 else ("spread" if note.ingredient == 5 else ("place" if note.ingredient == 1 else "sides"))
 	return "place"
 

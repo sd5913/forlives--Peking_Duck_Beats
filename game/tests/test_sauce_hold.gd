@@ -25,8 +25,8 @@ func _initialize() -> void:
 	var late := Round.new()
 	late.configure([5])
 	late.started = true
-	late.time = 11.2
-	assert(not late.strike(5) and late.sauce_hold.is_empty(), "hold head keeps the original timing window")
+	late.time = 11.5
+	assert(not late.strike(5) and late.sauce_hold.is_empty(), "hold head keeps the wider motion window")
 	var excluded := Round.new()
 	excluded.configure([1])
 	excluded.started = true
