@@ -112,3 +112,22 @@ func strike(number: int) -> bool:
 
 func score() -> int:
 	return clampi(roundi(100.0 * points / maxi(1, possible)), 0, 100)
+
+
+## Solid-food placement selects the oncoming chart item, including unwanted
+## items. The unchanged strike() owns timing, duplicates, exclusions and score.
+func motion_number(kind: String) -> int:
+	if kind == "spread":
+		return 5
+	if kind == "roll":
+		return 0
+	var candidate: Dictionary = {}
+	var distance := INF
+	for note in notes:
+		var gap := absf(time - float(note.time))
+		if not note.done and gap < distance:
+			distance = gap
+			candidate = note
+	if not candidate.is_empty() and candidate.ingredient in [1, 2, 3, 4]:
+		return candidate.ingredient
+	return 1

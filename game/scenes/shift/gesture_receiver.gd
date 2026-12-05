@@ -6,6 +6,14 @@ signal hand_changed(landmarks: Array)
 ## Motion strokes ("slap" / "chop") for the roasting station. Kept separate from
 ## the finger-count channel so old numeric input and the new gestures coexist.
 signal stroke_triggered(kind: String)
+signal cooking_triggered(kind: String)
+const CookingMotion = preload("res://scenes/shift/cooking_motion.gd")
+var cooking_motion := CookingMotion.new()
+var cooking_detectors := {"place": cooking_motion, "spread": CookingMotion.new(), "roll": CookingMotion.new()}
+var cooking_enabled := false
+var _cooking_kind := ""
+var _cooking_release := false
+var _cooking_emitted := -100.0
 const Gate = preload("res://scenes/shift/gesture_gate.gd")
 const HandStroke = preload("res://scenes/shift/hand_stroke.gd")
 const STATUS_ZH := {
@@ -22,9 +30,8 @@ const STATUS_ZH := {
 }
 var gate := Gate.new()
 var stroke := HandStroke.new()
-## The roasting station is played with the right hand only, so a left hand in
-## frame must not count as "the player's hand" there at all.
-var right_hand_only := false
+## Roasting strokes accept either hand; cooking has its own input mode.
+var strokes_enabled := false
 var peer := PacketPeerUDP.new()
 var _web_running := false
 var listening := false
@@ -61,13 +68,6 @@ const EDGE_MARGIN := 0.012
 ## A state must hold this long before it is reported, so one dropped frame
 ## never flashes a hint at the player.
 const STATE_HOLD := 0.15
-## MediaPipe flips its handedness label for a frame or two while a hand rotates or
-## blurs through a fast sweep. Blanking the skeleton on the first "Left" sample is
-## what made the preview stutter mid-slap, so the label has to stay wrong for this
-## long before the hand is actually thrown away. Strokes stop on the first frame
-## either way: the right-hand rule is enforced by hand_side, not by the clear.
-const SIDE_HOLD := 0.35
-var _side_reject := 0.0
 ## How long a hand that was just here may stay missing before the UI says so. The
 ## worker replays for 0.22 s; this is the second net, at the layer that actually
 ## owns the skeleton and the "No hand seen" line.
@@ -87,6 +87,8 @@ var _raw_elapsed := 0.0
 
 
 func _ready() -> void:
+	for kind in cooking_detectors:
+		cooking_detectors[kind].action = kind
 	if OS.has_feature("web"):
 		listening = true
 		return
@@ -122,6 +124,10 @@ func _localize(text: String) -> String:
 func invalidate() -> void:
 	gate.invalidate()
 	stroke.reset()
+	for kind in cooking_detectors:
+		cooking_detectors[kind].reset()
+	_cooking_kind = ""
+	_cooking_release = false
 
 
 func _process(delta: float) -> void:
@@ -153,7 +159,7 @@ func _process(delta: float) -> void:
 	else:
 		while listening and peer.get_available_packet_count() > 0 and packets.size() < 64:
 			var packet := peer.get_packet()
-			if packet.size() <= 1024:
+			if packet.size() <= 4096:
 				packets.append(JSON.parse_string(packet.get_string_from_utf8()))
 	for data in packets:
 		if not data is Dictionary:
@@ -167,14 +173,13 @@ func _process(delta: float) -> void:
 				gate.invalidate()
 				_clear_hand()
 		if data.get("type") == "sample" and data.get("number") is float:
+			_feed_cooking(data)
 			var raw := float(data.number)
 			var side := str(data.get("side", ""))
-			var rejected_side := right_hand_only and side == "Left"
-			if raw == floorf(raw) and raw >= -1 and raw <= 5 and not rejected_side:
+			if raw == floorf(raw) and raw >= -1 and raw <= 5:
 				latest_number = int(raw)
 				age = 0.0
 				_has_camera_sample = true
-				_side_reject = 0.0
 				if status_en.begins_with("Camera signal lost"):
 					_set_status("Camera connected · show a stable gesture; lower hand between actions")
 				hand_side = side if side in ["Left", "Right"] else ""
@@ -191,20 +196,6 @@ func _process(delta: float) -> void:
 					latest_number = -1
 				else:
 					_clear_hand()
-			elif rejected_side:
-				# Right hand only on the roasting station: a left hand is "no hand",
-				# so neither finger counts nor strokes can be produced from it. The
-				# skeleton keeps following for a moment though, because a brief
-				# wrong label is what a fast sweep looks like from MediaPipe's side.
-				age = 0.0
-				_has_camera_sample = true
-				latest_number = -1
-				hand_side = "Left"
-				_side_reject += minf(delta, 0.1)
-				if _side_reject >= SIDE_HOLD:
-					_clear_hand()
-				else:
-					_accept_hand(data.get("hand", []))
 		elif data.get("type") == "status":
 			_set_status(str(data.get("message", "")))
 	if age > 0.8 and (_has_camera_sample or _startup_elapsed > _startup_timeout):
@@ -216,10 +207,44 @@ func _process(delta: float) -> void:
 	if not enabled:
 		invalidate()
 		return
-	var action := gate.sample(latest_number, minf(delta, 0.1))
+	var action := gate.sample(-1 if cooking_enabled else latest_number, minf(delta, 0.1))
 	if action >= 0:
 		gesture_triggered.emit(action)
 	_feed_stroke(minf(delta, 0.1))
+
+
+func _feed_cooking(data: Dictionary) -> void:
+	if not cooking_enabled or not enabled:
+		for kind in cooking_detectors:
+			cooking_detectors[kind].reset()
+		return
+	var hands: Array = []
+	for raw in data.get("hands", []):
+		if not raw is Dictionary:
+			continue
+		var hand := CookingMotion.extract(raw.get("points", []), str(raw.get("side", "")), float(data.get("aspect", 4.0 / 3.0)))
+		if not hand.is_empty():
+			hands.append(hand)
+	var now := float(data.get("timestamp", Time.get_ticks_usec() / 1000000.0))
+	if _cooking_release:
+		var opened := not hands.is_empty()
+		for h in hands:
+			opened = opened and h.pinch > 0.62
+		if opened and now - _cooking_emitted > 0.45:
+			_cooking_release = false
+		return
+	for kind in ["place", "spread", "roll"]:
+		var detector = cooking_detectors[kind]
+		var event: String = detector.update(hands, now)
+		if not event.is_empty():
+			_cooking_release = true
+			_cooking_emitted = now
+			cooking_triggered.emit(event)
+			# One physical motion may never count as two actions.
+			for other in cooking_detectors:
+				if other != kind:
+					cooking_detectors[other].reset()
+			break
 
 
 ## Motion gestures ride on the same 21 landmarks.
@@ -230,7 +255,7 @@ func _process(delta: float) -> void:
 ## still hold. Blocking "near" as well meant a player sitting close to the lens
 ## (very common at a desk) could wave all day and never turn a duck.
 func _feed_stroke(delta: float) -> void:
-	if not right_hand_only or hand_side != "Right":
+	if not strokes_enabled:
 		return
 	if hand_state != "ok" and hand_state != "near":
 		return
@@ -287,7 +312,6 @@ func toggle_camera() -> void:
 	age = 0.0
 	_startup_elapsed = 0.0
 	_has_camera_sample = false
-	_side_reject = 0.0
 	_hand_grace = 0.0
 	_lost_edge = ""
 	latest_number = -1
@@ -430,17 +454,13 @@ func hand_edge() -> String:
 func proximity_status() -> String:
 	if not camera_streaming():
 		return ""
-	if right_hand_only and _side_reject >= SIDE_HOLD:
-		# The board only reads the right hand, and a left hand otherwise just looks
-		# like "no hand" - which sends the player hunting for a problem that isn't there.
-		return "That is your left hand · show the right one"
 	match hand_state:
 		"absent":
 			if _lost_edge == "bottom":
 				return "Hand dropped below the frame · start the chop higher"
 			if _lost_edge == "top":
 				return "Hand went above the frame · keep it in view"
-			return "No hand seen · hold your right hand up in front of the lens"
+			return "No hand seen · hold a hand up in front of the lens"
 		"far":
 			return "Too far · move closer to the camera"
 		"near":
@@ -502,6 +522,10 @@ func _clear_hand() -> void:
 	_raw_elapsed = 0.0
 	_hand_grace = 0.0
 	stroke.reset()
+	for kind in cooking_detectors:
+		cooking_detectors[kind].reset()
+	_cooking_kind = ""
+	_cooking_release = false
 	if hand_landmarks.is_empty():
 		return
 	# Remember where the hand was when it vanished. A chop that drops out of the

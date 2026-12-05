@@ -12,10 +12,9 @@ const PERFECT := 0.09
 ## Shared anchor for the instruction line. Keeping one rect for every stage and
 ## every cut count stops the text from drifting between cuts 1/2/3.
 const HINT_RECT := Rect2(350, 682, 1060, 34)
-## Every line starts with the hand tag: the camera ignores the player's left hand
-## on this board, so the constraint belongs in the one place they always read.
-const HINT_ROAST := "Right hand · Slap right to left — the duck whose aura closes gets turned"
-const HINT_SLICE := "Right hand · Chop — three cuts fill a plate, then the plate sends itself on"
+## Either hand drives this board, so the hint lines carry no hand tag at all.
+const HINT_ROAST := "Slap right to left — the duck whose aura closes gets turned"
+const HINT_SLICE := "Chop — three cuts fill a plate, then the plate sends itself on"
 ## Two gestures only: slap (turn) and chop (slice). Actions travel through
 ## _perform_action; 8 is the "slap, you pick the duck" pseudo action.
 const CARD_ACTIONS := [8, 1]
@@ -294,11 +293,11 @@ func card_text(i: int) -> String:
 	var slicing: bool = stage not in ["start", "roast", "transition"]
 	if i == 0:
 		if slicing:
-			return "Slap — turn the duck (right hand)\nOnly while the ducks are roasting"
-		return "Slap right to left (right hand)\nTurns the duck whose aura closes"
+			return "Slap — turn the duck\nOnly while the ducks are roasting"
+		return "Slap right to left\nTurns the duck whose aura closes"
 	if slicing:
-		return "Chop (right hand)\nThree cuts fill the plate"
-	return "Chop — the board (right hand)\nAfter all three ducks are turned"
+		return "Chop\nThree cuts fill the plate"
+	return "Chop — the board\nAfter all three ducks are turned"
 
 func pic(parent: Node, texture: Texture2D, rect: Rect2) -> TextureRect:
 	var node := TextureRect.new()

@@ -32,11 +32,13 @@ func initialize(game: Control) -> void:
 		button.hide()
 	for button in view.side_ingredient_buttons.values():
 		button.hide()
-	# Existing cards keep their artwork; only input hotspots change.
-	_add_action(view.get_node("Gestures/Card1"), Rect2(0, 0, 466, 157), 1)
+	_motion_card(1, "place", "Place food", "Pinch, lower, release · either hand")
+	_motion_card(2, "spread", "Spread sauce", "Hold a spoon; draw one small circle")
+	_motion_card(3, "roll", "Roll wrap", "Both hands: fold inward, push down")
 	for i in range(4):
-		_add_action(view.get_node("Gestures/Card2"), Rect2(14 + i * 110, 52, 105, 103), i + 2)
-	_add_action(view.get_node("Gestures/Card3"), Rect2(0, 0, 466, 157), 0)
+		_add_action(view.get_node("Gestures/Card1"), Rect2(148 + i * 77, 112, 75, 35), i + 1)
+	_add_action(view.get_node("Gestures/Card2"), Rect2(154, 112, 290, 35), 5)
+	_add_action(view.get_node("Gestures/Card3"), Rect2(154, 112, 290, 35), 0)
 	_piece("rhythm_lane", Rect2(620, 462, 786, 141))
 	plate = TextureRect.new()
 	# Ignore the PNG's native minimum BEFORE assigning its bounded layout size.
@@ -88,6 +90,25 @@ func initialize(game: Control) -> void:
 	_update()
 
 
+func _motion_card(index: int, icon: String, title: String, hint: String) -> void:
+	var card: Control = view.get_node("Gestures/Card%d" % index)
+	for child in card.get_children():
+		child.hide()
+	var picture := TextureRect.new()
+	picture.texture = load("res://assets/ui/cooking_motion/%s.png" % icon)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.position = Vector2(12, 10)
+	picture.size = Vector2(132, 136)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(picture)
+	var heading = host._label(card, title, Rect2(152, 16, 298, 38), 24)
+	heading.add_theme_font_override("font", host._serif_font)
+	var detail = host._label(card, hint, Rect2(152, 55, 294, 50), 16)
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_theme_font_override("font", host._serif_font)
+
+
 func _piece(file: String, rect: Rect2) -> Control:
 	var piece: Control = load("res://scenes/rhythm/components/" + file + ".tscn").instantiate()
 	piece.position = rect.position
@@ -100,7 +121,15 @@ func _add_action(parent: Control, rect: Rect2, number: int) -> void:
 	var button := Button.new()
 	button.position = rect.position
 	button.size = rect.size
-	button.flat = true
+	button.flat = false
+	button.text = ["Roll · Space", "Duck", "Hawthorn", "Scallion", "Cucumber", "Sauce · 5"][number]
+	button.tooltip_text = "Keyboard: " + ("Space" if number == 0 else str(number))
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(state, host._style("navigation_paper_frame"))
+	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_override("font", host._serif_font)
+	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
+		button.add_theme_color_override(color_name, Color("4a2610"))
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(func(): host._perform_action(number))
@@ -148,7 +177,7 @@ func _update() -> void:
 	else:
 		view.feedback.text = "Finish roasting and slicing this duck first."
 	view.get_node("Gestures/Card1/Status").text = "Key 1 / show 1 on the beat"
-	view.get_node("Gestures/Card3/Status").text = "Space / fist on ROLL cue"
+	view.get_node("Gestures/Card3/Status").hide()
 	if round.completed:
 		var variant := 2 if 3 not in round.required else (3 if 5 not in round.required else 1)
 		plate.texture = load("res://assets/rhythm/order_%02d_single_wrap.png" % variant)

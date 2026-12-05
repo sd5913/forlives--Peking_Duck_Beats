@@ -101,7 +101,7 @@ func _run() -> void:
 	assert(receiver.proximity_status() == "Hand off the edge · keep it in the middle", "a sideways hand is told to centre")
 	receiver.hand_state = "absent"
 	receiver.hand_landmarks = []
-	assert(receiver.proximity_status() == "No hand seen · hold your right hand up in front of the lens", "missing hand asks the player to raise the right hand")
+	assert(receiver.proximity_status() == "No hand seen · hold a hand up in front of the lens", "missing hand asks the player to raise a hand")
 
 	# Venue calibration without a rebuild.
 	assert(is_equal_approx(receiver._env_threshold("MAGIC_KITCHEN_HAND_TEST_UNSET", 0.085), 0.085), "missing env keeps the default")

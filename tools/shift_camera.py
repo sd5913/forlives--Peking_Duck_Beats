@@ -24,10 +24,10 @@ def player_side(label):
 
 
 def tracked_hand(result):
-    """Return (hand, label) for the single hand in frame.
+    """Keep the first detected hand as the legacy roasting-preview sample.
 
-    max_num_hands is 1, so whichever hand is raised is the one we track; the
-    right-hand rule is enforced by the game, not by dropping samples here.
+    Both fresh hands are sent separately for Cooking Station's two-hand roll.
+    Handedness is descriptive; either hand can drive the roasting board.
     """
     hands = result.multi_hand_landmarks or []
     if not hands:
@@ -118,7 +118,7 @@ def main():
         # lower values than a bright one.
         detection_confidence = float(os.environ.get("MAGIC_KITCHEN_HAND_DETECT", "0.55"))
         tracking_confidence = float(os.environ.get("MAGIC_KITCHEN_HAND_TRACK", "0.45"))
-        with mp.solutions.hands.Hands(max_num_hands=1, model_complexity=0,
+        with mp.solutions.hands.Hands(max_num_hands=2, model_complexity=0,
                                       min_detection_confidence=detection_confidence,
                                       min_tracking_confidence=tracking_confidence) as hands:
             while True:
@@ -135,6 +135,11 @@ def main():
                     height = max(1, round(frame.shape[0] * 480 / frame.shape[1]))
                     frame = cv2.resize(frame, (480, height), interpolation=cv2.INTER_AREA)
                 result = hands.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                motion_hands = []
+                for i, detected in enumerate(result.multi_hand_landmarks or []):
+                    groups = result.multi_handedness or []
+                    label_i = groups[i].classification[0].label if i < len(groups) and groups[i].classification else ""
+                    motion_hands.append({"side": player_side(label_i), "points": [[round(p.x, 5), round(p.y, 5)] for p in detected.landmark]})
                 number = -1
                 points = []
                 side = ""
@@ -158,7 +163,7 @@ def main():
                 else:
                     last_sample = None
                     side_latch.reset()
-                send({"type": "sample", "number": number, "hand": points, "side": side})
+                send({"type": "sample", "number": number, "hand": points, "side": side, "hands": motion_hands, "aspect": frame.shape[1] / frame.shape[0], "timestamp": time.monotonic()})
         return 0
     except Exception as error:
         send({"type": "status", "message": str(error)})
