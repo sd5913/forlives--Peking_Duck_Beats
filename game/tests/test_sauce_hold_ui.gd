@@ -26,9 +26,9 @@ func _run() -> void:
 	for entry in [[4.8, 1], [6.0, 2], [7.2, 4], [8.4, 3]]:
 		game._process(entry[0] - round.time)
 		game._perform_action(entry[1])
-	game._process(10.25 - round.time)
+	game._process(10.65 - round.time)
 	await capture("sauce_hold_incoming")
-	game._process(10.8 - round.time)
+	game._process(11.2 - round.time)
 	game._preparation_view.action_buttons[5].button_down.emit()
 	for i in range(5):
 		game._process(.05)

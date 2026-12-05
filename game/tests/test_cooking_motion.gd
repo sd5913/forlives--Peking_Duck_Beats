@@ -51,7 +51,7 @@ func _run() -> void:
 	round.time = 10.8
 	assert(not round.strike(round.motion_number("place")), "duck pinch cannot substitute for sauce")
 	assert(round.strike(round.motion_number("spread")), "spoon action catches sauce")
-	round.time = 14.4
+	round.time = 15.6
 	assert(not round.strike(round.motion_number("roll")), "incomplete wraps still fail")
 	var receiver := Receiver.new()
 	root.add_child(receiver)

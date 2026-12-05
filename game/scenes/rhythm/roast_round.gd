@@ -3,7 +3,7 @@ extends RefCounted
 const BEAT := 0.6
 const PERFECT := 0.09
 const GOOD := 0.18
-const WINDOW := 0.28
+const WINDOW := 0.56
 ## Pause between the third cut and the plate flying out, so the full plate is
 ## readable before the board resets. Half a beat at BEAT = 0.6.
 const AUTO_SEND_DELAY := 0.35

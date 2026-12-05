@@ -4,9 +4,12 @@ const BEAT := 0.6
 const WINDOW := 0.32
 ## Dynamic gestures (spread / roll) fire gradually, so they get a wider beat
 ## window than the instant pinch / finger-count poses.
-const MOTION_WINDOW := 0.6
+const MOTION_WINDOW := 1.0
 const PERFECT := 0.14
 const PATTERN := [1, 2, 4, 3, 2, 5, 4, 3]
+## One chart loop: the roll note plus its window, so the next cycle starts only
+## after the fold has had its full second to land.
+const CYCLE_SECONDS := 16.6
 var required: Array[int] = []
 var collected: Array[int] = []
 var notes: Array[Dictionary] = []
@@ -36,10 +39,17 @@ func configure(numbers: Array[int]) -> void:
 
 
 func _append_cycle() -> void:
-	var base := cycle * 12.0
+	var base := cycle * CYCLE_SECONDS
+	var t := 4.8
 	for i in PATTERN.size():
-		notes.append({"time": base + 4.8 + i * 1.2, "ingredient": PATTERN[i], "done": false, "duration": SAUCE_DURATION if PATTERN[i] == 5 else 0.0})
-	notes.append({"time": base + 14.4, "ingredient": 0, "done": false})
+		var ingredient: int = PATTERN[i]
+		# Spread and roll get extra room on both sides so their 1s window never
+		# overlaps a neighbouring 0.32s window.
+		if ingredient == 5:
+			t += 0.4
+		notes.append({"time": base + t, "ingredient": ingredient, "done": false, "duration": SAUCE_DURATION if ingredient == 5 else 0.0})
+		t += 1.6 if ingredient == 5 else 1.2
+	notes.append({"time": base + t + 0.4, "ingredient": 0, "done": false})
 
 
 func wanted(note: Dictionary) -> bool:
@@ -76,7 +86,7 @@ func advance(delta: float) -> void:
 				reward(40)
 				judgment = "Good skip"
 				revision += 1
-	if time > cycle * 12.0 + 14.4 + MOTION_WINDOW:
+	if time > (cycle + 1) * CYCLE_SECONDS:
 		cycle += 1
 		_append_cycle()
 
