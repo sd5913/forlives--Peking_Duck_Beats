@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.13'
       - name: Test browser camera lifecycle
-        run: node --test web/camera.test.mjs
+        run: node --test web/camera.test.mjs web/gesture-lab/*.test.mjs
       - name: Install official Godot and export templates
         run: |
           curl -fL --retry 3 -o godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip

@@ -65,6 +65,7 @@ def main():
     shutil.copyfile(exported_html, output / 'index.html')
     for name in ('camera.js', 'camera-worker.mjs', 'gesture-math.mjs', 'mobile.css'):
         shutil.copyfile(ROOT / 'web' / name, output / name)
+    shutil.copytree(ROOT / 'web/gesture-lab', output / 'gesture-lab', dirs_exist_ok=True)
     vendor = output / 'vendor'
     (vendor / 'wasm').mkdir(parents=True, exist_ok=True)
     files = ['vision_bundle.cjs', 'wasm/vision_wasm_internal.js', 'wasm/vision_wasm_internal.wasm',
