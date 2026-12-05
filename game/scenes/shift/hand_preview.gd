@@ -251,11 +251,12 @@ func _draw() -> void:
 		# stroke was accepted (left for a slap, down for a chop).
 		var gold := Color(1.0, 0.89, 0.55, 0.9 * _flash)
 		draw_arc(center, radius - 6.0 + (1.0 - _flash) * 22.0, 0.0, TAU, 72, gold, 2.0 + 3.0 * _flash, true)
-		var tip := center + (Vector2(-1, 0) if _flash_kind == "slap" else Vector2(0, 1)) * (radius - 22.0)
-		var tail := center + (Vector2(1, 0) if _flash_kind == "slap" else Vector2(0, -1)) * 10.0
-		draw_line(tail, tip, gold, 3.0, true)
-		var side := tip + (Vector2(1, 0) if _flash_kind == "slap" else Vector2(0, -1)) * 9.0
-		draw_colored_polygon(PackedVector2Array([tip + (tip - tail).normalized() * 6.0, side + Vector2(0, -5), side + Vector2(0, 5)]), gold)
+		if _flash_kind in ["slap", "chop"]:
+			var tip := center + (Vector2(-1, 0) if _flash_kind == "slap" else Vector2(0, 1)) * (radius - 22.0)
+			var tail := center + (Vector2(1, 0) if _flash_kind == "slap" else Vector2(0, -1)) * 10.0
+			draw_line(tail, tip, gold, 3.0, true)
+			var side := tip + (Vector2(1, 0) if _flash_kind == "slap" else Vector2(0, -1)) * 9.0
+			draw_colored_polygon(PackedVector2Array([tip + (tip - tail).normalized() * 6.0, side + Vector2(0, -5), side + Vector2(0, 5)]), gold)
 	if live and not active:
 		# Nothing detected: no invented hand here. A canned pose is what made the
 		# preview look like it was "recognising a fixed gesture", so the searching

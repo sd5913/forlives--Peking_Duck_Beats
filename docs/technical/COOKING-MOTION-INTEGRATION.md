@@ -1,68 +1,59 @@
-# Cooking Station motion integration — 5 December 2026
+# Cooking input integration — 5 December 2026
 
-This review branch starts from main `90eb00d` and ports Miami's backup fix
-`0e1df31` (either-hand roasting, centred skeleton, responsive opening guide).
-It retains the current web adapter and the earlier partial-stroke reset fix.
-It does not replace main or change the published game automatically.
+## Final mapping agreed with the team
 
-## Actions and completion points
+| Chart item | Camera input | Trigger | Keyboard fallback |
+| --- | --- | --- | --- |
+| Duck | Thumb/index pinch | Two consecutive closed-pinch samples after an open hand; no dragging or release step | D |
+| Hawthorn | One finger | Fresh stable pose for 0.06 seconds | 1 |
+| Scallion | Two fingers | Fresh stable pose for 0.06 seconds | 2 |
+| Cucumber | Three fingers | Fresh stable pose for 0.06 seconds | 3 |
+| Sauce | Grip an imaginary spoon and keep spreading | Short curved stroke starts the head; continue moving to the 0.6-second tail. Early stop breaks the hold; sauce and score are awarded only at the tail | Hold S |
+| Roll | Pinch both wrap edges in advance, fold inward | Each hand moves inward at least 0.18 palm lengths; no second downward push | Space |
 
-| Action | Player movement | Completion point |
-| --- | --- | --- |
-| Place solid food | Either hand pinches thumb and index, lowers toward the pancake, releases | Thumb/index gap starts below 0.36 palm lengths; the palm lowers at least 0.40 lengths; gap opens above 0.62; at least 0.15 seconds |
-| Spread sauce | Either hand grips an imaginary spoon and makes a small circle | At least 10 samples and 315 degrees of coherent rotation; radius 0.22–1.5 palm lengths; closes within 0.5 lengths; 0.35–2.8 seconds |
-| Roll wrap | Both hands pinch the edges, fold inward, push down together | Initial separation at least 0.8 palm lengths; each hand moves inward at least 0.2 lengths, then each moves down at least 0.5; 0.25–2.8 seconds |
+The original six invisible click targets still add the same ingredients; the sauce target now uses mouse down/up as a true hold. Chart
+notes and existing card art now show the same mapping above. The live hand
+preview uses tracked landmarks and its status line describes the current input;
+it no longer announces old 1–5/fist cooking controls. Roasting retains Miami's
+either-hand slap/chop, three ducks, nine cuts and three automatic plates.
 
-A palm length is landmark 0 (wrist) to 9 (middle knuckle). The palm centre is
-landmarks 0, 5, 9, 13 and 17 averaged. Pinch uses landmarks 4 and 8.
-X coordinates use the actual camera aspect ratio before measuring distances.
-The apparent forward roll is measured as downward movement in the 2D image;
-this implementation does not claim depth sensing.
+## Recognition, chart and score
 
-A completed motion blocks further actions until hands open and 0.45 seconds
-pass. Missing hands, ambiguous identity, a gap over 0.22 seconds, abrupt movement
-over 1.8 palm lengths per sample, navigation, pause and modal interruptions
-cancel partial recognition. Cooking actions use fresh samples only; the older
-roasting preview may still hold its last pose briefly to avoid flicker.
+Ingredient IDs inside the existing recipe/chart remain unchanged. A side pose
+is explicitly mapped: camera 1→hawthorn ID 2, camera 2→scallion ID 3, camera
+3→cucumber ID 4. Duck pinch always means duck ID 1; spoon means sauce ID 5;
+fold means roll ID 0. These never select a missing recipe ingredient for the
+player. Wrong side poses, unwanted ingredients, missing food, and off-beat input
+still go through the original judge and penalties.
 
-## Existing game rules retained
+The upcoming chart cue arms its input type. Side finger poses cannot accidentally
+trigger duck, sauce or roll; a single fist cannot roll. Fresh capture timestamps,
+not replayed preview frames, drive motion recognition and side-pose stability.
+A >0.22 second tracking gap cancels partial input. Holding a completed gesture
+does not repeat it. A short release/rest rearms it. Pause, navigation and modal
+boundaries reset partial input.
 
-- Roasting keeps the teammate's slap/chop implementation, three ducks, three cuts
-  per duck and three automatically sent plates. No lift or turn replacement.
-- Solid-food placement chooses the nearest unfinished chart note, including an
-  unwanted ingredient. It never chooses from the recipe's missing ingredients.
-- Sauce always sends action 5; rolling sends action 0. The original rhythm
-  judge owns timing windows, wrong actions, exclusions, duplicates and incomplete
-  wraps. The chart, music, score calculation and penalties are unchanged.
-- Numeric camera poses no longer play Cooking Station. Keyboard 1–5 and Space,
-  plus the six original invisible food/roll hit targets, remain available.
-- Order Station remains mouse driven and does not request camera gestures.
-- Webcam inference now supports two hands in both native and web workers. Only
-  landmarks leave a worker; frames stay on the player's device.
+At 15/30/60 FPS, the synthetic full camera-to-chart test exercises duck pinch,
+1/3/2 side poses on the original 100 BPM chart, a sustained sauce HOLD and a fold.
+It completes with no misses and the original score. Additional 0.15 second
+simulated delivery delay cases still complete, with the original Good/Perfect
+rules. This measures algorithmic timing, not webcam hardware latency or human
+recognition accuracy. A real team webcam playtest remains necessary.
 
-## UI and assets
+The former trial's lower/release and fold-then-push rules
+were not suitable as immediate rhythm inputs. They are not the formal game's current point controls. Sauce deliberately uses a sustained long note, not a point; its head retains the original timing window and its tail requires continuous input. The separate six-action lab remains an earlier experiment.
 
-The contributor's original three card frames, titles, text positions and six
-invisible mouse hit targets are retained. Only their gesture illustrations and
-motion wording are replaced. The temporary added small buttons and new card
-layout have been removed. The original Cooking Station ticket scene, ticket
-adapter, roasting ticket and recipe/scoring code remain unchanged.
+## UI scope and web delivery
 
-The motion illustrations come from the AI-assisted, team-tested independent
-motion lab. Opening guides retain the teammate's centring fix. Web SystemFont
-fallbacks try the existing bundled Bree Serif before symbol/math faces, so
-missing desktop Georgia/Arial cannot turn ordinary English into math-font text.
-No new font family or new artwork is added in this correction.
+The original Cooking Station card frames, titles, positions and invisible hit
+targets are retained. Added small visible buttons and replacement card layouts
+were removed. The original ticket scene/adapter and roasting ticket code are
+unchanged. Only gesture images, input wording, cue badges and the existing camera
+feedback are updated. No new layout or font family is introduced.
 
-## Validation and remaining check
-
-Automated game regressions cover original order/roast/cook/serve flow, both-hand
-roasting, motion completion/reset and original penalties. Browser checks cover
-two fresh hands, frame aspect, timestamps, camera lifecycle and stale-frame
-rejection. Visual review covers cooking cards and centred opening guides at
-1440×900, 960×540 and 800×900 windows.
-
-These checks do not measure real webcam recognition accuracy. Teammates should
-try the integrated cooking actions with each hand, confirm sauce/roll timing,
-and report lighting/camera/frame-rate issues before mainline approval. The
-independent motion-lab website remains a separate experiment.
+Web desktop-font fallbacks try the existing bundled Bree Serif before symbol
+and math fonts. The web export versions both the Godot pack and camera adapter,
+and the adapter versions its worker URL. This prevents a cached old one-hand
+worker, which sends only finger counts, from being mixed with the new input
+receiver. Restart Camera is required after updating an already-running native
+camera process. Frames stay on the player's device.

@@ -93,7 +93,14 @@ func _run() -> void:
 		assert(not session.start_rhythm(), "no second start after the automatic one")
 		for note in prep.notes:
 			game._process(maxf(0, note.time - prep.time))
-			if prep.wanted(note): game._perform_action(note.ingredient)
+			if prep.wanted(note):
+				if note.ingredient == 5:
+					game.sauce_mouse_down()
+					for frame in range(12):
+						game._process(.05)
+					game.sauce_mouse_up()
+				else:
+					game._perform_action(note.ingredient)
 		assert(prep.completed)
 		session.advance_time(1)
 		assert(session.serve_current() and not session.serve_current())

@@ -32,7 +32,7 @@ function harness(getUserMedia){
     body:{append(){}},addEventListener(){}};
   const context={window:{isSecureContext:true,addEventListener(){}},document,navigator:{mediaDevices:{getUserMedia}},
     URL,console:{warn(){}},requestAnimationFrame:()=>1,cancelAnimationFrame(){},performance:{now:()=>10},
-    Worker:class{constructor(){context.worker=this;}postMessage(){}terminate(){terminated++;}}};
+    Worker:class{constructor(url){this.url=String(url);context.worker=this;}postMessage(){}terminate(){terminated++;}}};
   vm.runInNewContext(fs.readFileSync(new URL('camera.js',import.meta.url),'utf8'),context);
   const stream={getTracks:()=>[{stop(){stopped++;}}],getVideoTracks:()=>[{}]};
   return {api:context.window.MKCamera,context,stream,get stopped(){return stopped;},get terminated(){return terminated;}};
@@ -61,4 +61,13 @@ test('stopping while permission is pending does not leak acquired camera',async(
   const h=harness(()=>new Promise(r=>resolve=r));
   const started=h.api.start();h.api.stop();resolve(h.stream);await started;
   assert.equal(h.stopped,1);assert.equal(h.context.worker,undefined);
+});
+
+test('worker URL carries the adapter revision so old one-hand workers cannot be reused',async()=>{
+  let h;h=harness(async()=>h.stream);
+  await h.api.start();
+  const url=new URL(h.context.worker.url);
+  assert.equal(url.pathname,'/game/camera-worker.mjs');
+  assert.equal(url.searchParams.get('rev'),'__MK_BUILD_REVISION__');
+  h.api.stop();
 });

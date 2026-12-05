@@ -49,6 +49,7 @@ var _popup: PanelContainer
 var _popup_scrim: ColorRect
 var _popup_clocks: Dictionary = {}
 var _key_holds: Dictionary = {}
+var _sauce_mouse_held := false
 var _camera_line: Label
 var _last_signature := ""
 var _roast_camera_hint_seen := false
@@ -116,6 +117,7 @@ func _ready() -> void:
 	receiver.gesture_triggered.connect(_receive_gesture)
 	receiver.stroke_triggered.connect(_receive_stroke)
 	receiver.cooking_triggered.connect(_receive_cooking)
+	receiver.sauce_hold_sample.connect(_receive_sauce_hold)
 	receiver.status_changed.connect(func(_status): _dirty = true)
 	receiver.hand_changed.connect(_on_hand_changed)
 	session.changed.connect(func(): _dirty = true)
@@ -166,7 +168,7 @@ func _add_hand_preview() -> void:
 	_hand_preview.size = Vector2(195.5, 195.5)
 	# The roasting board has no finger map any more, so its circle mirrors the real
 	# hand; the cooking station keeps the canned 1-5 poses that match its cards.
-	_hand_preview.live = session.station == "roast"
+	_hand_preview.live = session.station in ["roast", "prepare"]
 	_hand_preview.set_gesture(receiver.latest_number, receiver.hand_side)
 	_hand_preview.set_landmarks(receiver.hand_landmarks)
 	_canvas.add_child(_hand_preview)
@@ -374,6 +376,8 @@ func _process(delta: float) -> void:
 	var notice_open := expired_notice_open()
 	if not guide_open and not notice_open:
 		session.advance_time(delta)
+		if session.station == "prepare" and session.rhythm_enabled:
+			session.rhythm_round().hold_sauce_input(_key_holds.has(KEY_S) or _sauce_mouse_held)
 		rhythm_clock.tick(delta)
 	if session.advance_intro(delta):
 		_dirty = true
@@ -384,6 +388,8 @@ func _process(delta: float) -> void:
 	# Motion strokes only exist on the roasting board; either hand drives them.
 	receiver.strokes_enabled = session.station == "roast"
 	receiver.cooking_enabled = session.station == "prepare" and session.rhythm_enabled
+	if receiver.cooking_enabled:
+		receiver.cooking_kind = session.rhythm_round().expected_motion()
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
 	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
@@ -655,6 +661,7 @@ func _show_expired_notice(entry: Dictionary) -> void:
 		back.add_theme_color_override(key, INK)
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 	audio.play_cue("angry")
 	_fit()
 	back.grab_focus()
@@ -673,6 +680,7 @@ func _clear_expired_notice() -> void:
 	_expired_notice = null
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 
 
 func _popup_open() -> bool:
@@ -686,6 +694,7 @@ func _advance_guest_line() -> void:
 	preparation_highlight = -1
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 	_dirty = true
 
 
@@ -695,18 +704,23 @@ func _confirm_guest_order() -> void:
 	session.confirm_guest_order()
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 	_dirty = true
 
 
 func _receive_gesture(number: int) -> void:
-	if _popup_open():
+	if _popup_open() or is_instance_valid(_guide_overlay) or expired_notice_open():
 		return
 	# The roasting board is a motion board. A finger count is a held, static pose,
 	# so letting it strike would let a player park their hand and still turn ducks
 	# without ever sweeping - which is the opposite of the gesture the board teaches.
 	# Only the stroke channel drives this station; the number keys still work, so
 	# keyboard play is untouched.
-	if (session.station == "roast" and session.roast_rhythm_enabled) or (session.station == "prepare" and session.rhythm_enabled):
+	if session.station == "roast" and session.roast_rhythm_enabled:
+		return
+	if session.station == "prepare" and session.rhythm_enabled:
+		if number in [1, 2, 3] and session.rhythm_round().expected_motion() == "sides":
+			_perform_action(session.rhythm_round().side_number(number))
 		return
 	_perform_action(number)
 
@@ -714,9 +728,23 @@ func _receive_gesture(number: int) -> void:
 func _receive_cooking(kind: String) -> void:
 	if _popup_open() or is_instance_valid(_guide_overlay) or expired_notice_open() or not session.can_interact() or session.station != "prepare":
 		return
+	if is_instance_valid(_hand_preview):
+		_hand_preview.flash_stroke(kind)
 	var round = session.rhythm_round()
 	var number: int = round.motion_number(kind)
 	_perform_action(number)
+
+
+func _receive_sauce_hold(active: bool) -> void:
+	if session.station == "prepare" and receiver.enabled and session.can_interact() and not _popup_open() and not is_instance_valid(_guide_overlay):
+		session.rhythm_round().hold_sauce_input(active)
+
+func sauce_mouse_down() -> void:
+	_sauce_mouse_held = true
+	_perform_action(5)
+
+func sauce_mouse_up() -> void:
+	_sauce_mouse_held = false
 
 
 ## Motion gestures only drive the roasting board: a right-to-left slap turns the
@@ -743,6 +771,7 @@ func _perform_action(number: int) -> void:
 		if session.station != before:
 			receiver.invalidate()
 			_key_holds.clear()
+			_sauce_mouse_held = false
 
 
 func _view_signature() -> String:
@@ -793,6 +822,7 @@ func _on_focus_lost() -> void:
 	# No session.set_paused(true): switching stations / windows keeps the shift running.
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 
 
 func _navigate(destination: String) -> void:
@@ -807,6 +837,7 @@ func _navigate(destination: String) -> void:
 		preparation_highlight = -1
 		receiver.invalidate()
 		_key_holds.clear()
+		_sauce_mouse_held = false
 
 
 func _select(id: String) -> void:
@@ -814,6 +845,7 @@ func _select(id: String) -> void:
 		preparation_highlight = -1
 		receiver.invalidate()
 		_key_holds.clear()
+		_sauce_mouse_held = false
 
 
 func _pause() -> void:
@@ -824,6 +856,7 @@ func _pause() -> void:
 	session.set_paused(not session.paused)
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 	sync_pause_overlay()
 
 
@@ -942,6 +975,7 @@ func _close_station_guide() -> void:
 		_guide_overlay = null
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 	_dirty = true
 
 
@@ -956,10 +990,10 @@ func _station_guide_lines(station: String) -> Array[String]:
 		]
 	return [
 		"Cooking Station",
-		"01  Either hand: pinch, lower, release to place solid food on the beat.",
-		"02  Hold an imaginary spoon; finish one circle for sauce. Skip extras.",
-		"03  On ROLL, pinch both edges, fold inward, then push down together.",
-		"04  Keys 1–5 / Space still work. Complete Order serves the wrap.",
+		"01  Duck: pinch once at HIT TARGET. Sides: 1 Hawthorn, 2 Scallion, 3 Cucumber.",
+		"02  Sauce is a HOLD note: start on the head, keep spreading to the tail.",
+		"03  ROLL: pinch both edges early; fold both hands inward on the beat.",
+		"04  Keyboard: D duck; 1–3 sides; S sauce; Space roll. Click food also works.",
 	]
 
 
@@ -992,6 +1026,8 @@ func _input(event: InputEvent) -> void:
 			_close_popup()
 		else:
 			_pause()
+	elif session.station == "prepare" and session.rhythm_enabled and key in [KEY_D, KEY_S, KEY_1, KEY_2, KEY_3]:
+		_perform_action(1 if key == KEY_D else (5 if key == KEY_S else key - KEY_1 + 2))
 	elif key >= KEY_1 and key <= KEY_5:
 		_perform_action(key - KEY_1 + 1)
 	elif key in [KEY_SPACE, KEY_0]:
@@ -1310,6 +1346,7 @@ func _restart() -> void:
 	session.restart()
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 
 
 func _restart_to_title() -> void:
@@ -1360,6 +1397,7 @@ func _close_popup() -> void:
 	_popup_clocks.clear()
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 
 
 func _show_popup(all_orders: bool) -> void:
@@ -1441,6 +1479,7 @@ func _show_popup(all_orders: bool) -> void:
 	layout.add_child(close)
 	receiver.invalidate()
 	_key_holds.clear()
+	_sauce_mouse_held = false
 	_fit()
 	_refresh_timers()
 	close.grab_focus()

@@ -66,7 +66,10 @@ func _run() -> void:
 			if not round.started: assert(session.start_rhythm())
 			for note in round.notes:
 				if not note.done and round.wanted(note) and round.time >= note.time and round.time < note.time + .09:
-					game._perform_action(note.ingredient)
+					if note.ingredient == 5:
+						game.sauce_mouse_down()
+					else:
+						game._perform_action(note.ingredient)
 			if round.completed and session.current_food().get("stage") == "ready":
 				assert(session.serve_current())
 	assert(not session.rating.is_empty(), "native music run reaches real serving")

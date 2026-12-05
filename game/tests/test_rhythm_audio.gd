@@ -55,7 +55,10 @@ func _run() -> void:
 			game._navigate("prepare")
 		for note in round.notes:
 			if not note.done and round.wanted(note) and round.time >= note.time and round.time < note.time + 0.1:
-				game._perform_action(note.ingredient)
+				if note.ingredient == 5:
+					game.sauce_mouse_down()
+				else:
+					game._perform_action(note.ingredient)
 		if round.time > 7.3 and not captured:
 			captured = true
 			var folder := OS.get_environment("MAGIC_KITCHEN_SCREENSHOT_DIR")

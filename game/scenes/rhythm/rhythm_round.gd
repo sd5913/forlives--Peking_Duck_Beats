@@ -20,6 +20,11 @@ var hits := 0
 var skips := 0
 var judgment := "Read the ticket, then start the rhythm."
 var revision := 0
+const SAUCE_DURATION := BEAT
+const HOLD_GRACE := .12
+var sauce_hold: Dictionary = {}
+var hold_last_seen := -100.0
+var hold_head_distance := 0.0
 
 
 func configure(numbers: Array[int]) -> void:
@@ -30,7 +35,7 @@ func configure(numbers: Array[int]) -> void:
 func _append_cycle() -> void:
 	var base := cycle * 12.0
 	for i in PATTERN.size():
-		notes.append({"time": base + 4.8 + i * 1.2, "ingredient": PATTERN[i], "done": false})
+		notes.append({"time": base + 4.8 + i * 1.2, "ingredient": PATTERN[i], "done": false, "duration": SAUCE_DURATION if PATTERN[i] == 5 else 0.0})
 	notes.append({"time": base + 14.4, "ingredient": 0, "done": false})
 
 
@@ -57,8 +62,9 @@ func advance(delta: float) -> void:
 	if not started or completed or delta <= 0:
 		return
 	time += delta
+	_advance_sauce_hold()
 	for note in notes:
-		if not note.done and time > float(note.time) + WINDOW:
+		if not note.done and note != sauce_hold and time > float(note.time) + WINDOW:
 			note.done = true
 			if wanted(note):
 				fail("Missed roll — catch missing items next cycle" if note.ingredient == 0 else "Miss")
@@ -88,10 +94,20 @@ func strike(number: int) -> bool:
 	if candidate.ingredient != number:
 		fail("Wrong gesture")
 		return false
+	if candidate == sauce_hold:
+		return false
 	candidate.done = true
 	if not wanted(candidate):
 		fail("Not needed — let it pass")
 		return false
+	if number == 5:
+		candidate.done = false
+		sauce_hold = candidate
+		hold_last_seen = time
+		hold_head_distance = distance
+		judgment = "Spreading — keep moving until the tail ends"
+		revision += 1
+		return true
 	if number == 0:
 		if collected.size() != required.size():
 			fail("Wrap incomplete — catch missing items next cycle")
@@ -114,20 +130,42 @@ func score() -> int:
 	return clampi(roundi(100.0 * points / maxi(1, possible)), 0, 100)
 
 
-## Solid-food placement selects the oncoming chart item, including unwanted
-## items. The unchanged strike() owns timing, duplicates, exclusions and score.
+## Camera events map to ingredient IDs, never to a missing recipe item.
 func motion_number(kind: String) -> int:
-	if kind == "spread":
-		return 5
-	if kind == "roll":
-		return 0
-	var candidate: Dictionary = {}
-	var distance := INF
+	return {"place": 1, "spread": 5, "roll": 0}.get(kind, -1)
+
+func side_number(fingers: int) -> int:
+	return fingers + 1 if fingers in [1, 2, 3] else -1
+
+
+func expected_motion() -> String:
+	if not sauce_hold.is_empty():
+		return "spread"
 	for note in notes:
-		var gap := absf(time - float(note.time))
-		if not note.done and gap < distance:
-			distance = gap
-			candidate = note
-	if not candidate.is_empty() and candidate.ingredient in [1, 2, 3, 4]:
-		return candidate.ingredient
-	return 1
+		if not note.done and float(note.time) >= time - WINDOW:
+			return "roll" if note.ingredient == 0 else ("spread" if note.ingredient == 5 else ("place" if note.ingredient == 1 else "sides"))
+	return "place"
+
+
+func hold_sauce_input(active: bool) -> void:
+	if active and not sauce_hold.is_empty():
+		hold_last_seen = time
+
+func _advance_sauce_hold() -> void:
+	if sauce_hold.is_empty():
+		return
+	var tail := float(sauce_hold.time) + float(sauce_hold.duration)
+	if minf(time, tail) - hold_last_seen > HOLD_GRACE:
+		sauce_hold.done = true
+		sauce_hold = {}
+		fail("Sauce interrupted — keep spreading to the tail")
+	elif time >= tail:
+		sauce_hold.done = true
+		sauce_hold = {}
+		collected.append(5)
+		hits += 1
+		reward(100)
+		if hold_head_distance > PERFECT:
+			points -= 30
+		judgment = "Perfect!" if hold_head_distance <= PERFECT else "Good!"
+		revision += 1
