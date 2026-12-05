@@ -138,7 +138,14 @@ func _process(delta: float) -> void:
 			queue_redraw()
 	if not tracked:
 		return
-	var target: Array[Vector2] = _live_target(delta) if live else normalized_positions(_flat_gesture(gesture_number if gesture_number >= 0 else 5), _flat_gesture(5))
+	var target: Array[Vector2]
+	var second_target: Array[Vector2] = []
+	if live and second_landmarks.size() == 21:
+		var layout := _two_hand_layout()
+		target = _live_target_from(landmarks, layout["h1"], layout["palm"])
+		second_target = _live_target_from(second_landmarks, layout["h2"], layout["palm"])
+	else:
+		target = _live_target(delta) if live else normalized_positions(_flat_gesture(gesture_number if gesture_number >= 0 else 5), _flat_gesture(5))
 	if target.size() != 21:
 		return
 	var weight := 1.0 - exp(-12.0 * minf(delta, 0.1))
@@ -148,14 +155,12 @@ func _process(delta: float) -> void:
 		# Smooth display positions only; the rhythm input keeps its original timing.
 		for i in range(21):
 			_display_points[i] = _display_points[i].lerp(target[i], weight)
-	if live and second_landmarks.size() == 21:
-		var second_target := _live_target_from(second_landmarks)
-		if second_target.size() == 21:
-			if _second_display_points.size() != 21:
-				_second_display_points = second_target
-			else:
-				for i in range(21):
-					_second_display_points[i] = _second_display_points[i].lerp(second_target[i], weight)
+	if second_target.size() == 21:
+		if _second_display_points.size() != 21:
+			_second_display_points = second_target
+		else:
+			for i in range(21):
+				_second_display_points[i] = _second_display_points[i].lerp(second_target[i], weight)
 	queue_redraw()
 
 
@@ -193,7 +198,7 @@ func _live_target(_delta: float) -> Array[Vector2]:
 	return _live_target_from(source)
 
 
-func _live_target_from(source: Array) -> Array[Vector2]:
+func _live_target_from(source: Array, hub: Vector2 = Vector2.INF, palm_pixels: float = PALM_PIXELS) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	if source.size() != 21:
 		return result
@@ -208,7 +213,7 @@ func _live_target_from(source: Array) -> Array[Vector2]:
 	var middle := (minimum + maximum) * 0.5
 	var offsets: Array[Vector2] = []
 	for item in source:
-		offsets.append((item - middle) * (PALM_PIXELS / palm))
+		offsets.append((item - middle) * (palm_pixels / palm))
 	# Shrink the whole hand rather than clamping joints: clamping each point to
 	# the rim sheared the shape, which read as "the gesture never shows completely".
 	var spread := 0.001
@@ -220,10 +225,39 @@ func _live_target_from(source: Array) -> Array[Vector2]:
 		var squeeze := room / spread
 		for index in range(offsets.size()):
 			offsets[index] *= squeeze
-	var hub := size * 0.5
+	if hub == Vector2.INF:
+		hub = size * 0.5
 	for offset in offsets:
 		result.append(hub + offset)
 	return result
+
+
+## Horizontal centre of a hand's 21 landmarks, in the same normalised frame the
+## camera sent, so two hands can keep their real left/right relationship.
+func _hand_center(source: Array) -> Vector2:
+	var minimum: Vector2 = source[0]
+	var maximum: Vector2 = source[0]
+	for item in source:
+		minimum = minimum.min(item)
+		maximum = maximum.max(item)
+	return (minimum + maximum) * 0.5
+
+
+## Place both hands side by side like the real frame: each hand's hub follows its
+## real horizontal centre, and both hands shrink so they fit inside the circle at
+## the same time without overlapping.
+func _two_hand_layout() -> Dictionary:
+	var c1 := _hand_center(landmarks)
+	var c2 := _hand_center(second_landmarks)
+	var mid := (c1.x + c2.x) * 0.5
+	# Keep the real left/right order and spacing, but never let the two hubs sit
+	# closer than a minimum span, otherwise nearly-touching hands overlap again.
+	var span := maxf(absf(c1.x - c2.x), 0.35)
+	var pad := size.x * 0.20
+	var usable := size.x - 2.0 * pad
+	var h1 := Vector2(pad + (c1.x - (mid - span * 0.5)) / span * usable, size.y * 0.5)
+	var h2 := Vector2(pad + (c2.x - (mid - span * 0.5)) / span * usable, size.y * 0.5)
+	return {"h1": h1, "h2": h2, "palm": PALM_PIXELS * 0.45}
 
 
 func normalized_positions(points: Array, reference: Array = []) -> Array[Vector2]:
@@ -299,7 +333,10 @@ func _draw() -> void:
 	for point in points:
 		draw_circle(point, 3.3, joint_color)
 	if live and second_landmarks.size() == 21:
-		var second_points := _second_display_points if _second_display_points.size() == 21 else _live_target_from(second_landmarks)
+		var second_points: Array[Vector2] = _second_display_points
+		if second_points.size() != 21:
+			var layout := _two_hand_layout()
+			second_points = _live_target_from(second_landmarks, layout["h2"], layout["palm"])
 		if second_points.size() == 21:
 			var second_line := Color("9fd4ff")
 			var second_joint := Color("d6ecff")
