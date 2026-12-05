@@ -35,6 +35,22 @@ func _run() -> void:
 	_validate(game._guide_overlay)
 	await capture("cooking_guide")
 	game._close_station_guide()
+	game.session.station = "prepare"
+	game._refresh()
+	await process_frame
+	var cooking = game._preparation_view
+	for i in range(1, 4):
+		var card: Control = cooking.view.get_node("Gestures/Card%d" % i)
+		var found := false
+		for child in card.get_children():
+			if child is Label and child.visible and child.text in ["Place food", "Spread sauce", "Roll wrap"]:
+				found = true
+				assert(not child.clip_text, "motion headings must not retain a system-font clipping box")
+				_validate(child)
+		assert(found, "every cooking card has its readable action heading")
+	assert(not cooking.score_label.clip_text, "live score cannot be hidden by a stale font clipping box")
+	_validate(cooking.score_label)
+	await capture("cooking_labels")
 	game.queue_free()
 	await process_frame
 	print("Motion typography: centred guide at three aspect ratios, bundled serif font and readable cooking guide passed")
