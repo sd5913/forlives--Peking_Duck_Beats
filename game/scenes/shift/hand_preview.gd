@@ -38,10 +38,9 @@ var _display_points: Array[Vector2] = []
 ## changes the ring: the skeleton itself must keep reading as the same control.
 var proximity := ""
 var _pulse := 0.0
-## Slow-drifting centre in frame coordinates. Fast strokes show as displacement
-## inside the circle; a hand held off-centre drifts back within about a second.
+## Last palm centre seen, kept for diagnostics. Placement no longer drifts from
+## it: the skeleton is always drawn centred on the circle.
 var _anchor := Vector2(0.5, 0.5)
-const ANCHOR_DRIFT := 2.2
 var _flash := 0.0
 var _flash_kind := ""
 ## Rotation of the "searching" dashes drawn while the roasting board waits for a
@@ -159,10 +158,13 @@ func _shown_alpha() -> float:
 	return clampf(_hold_left / HOLD_SECONDS, 0.0, 1.0)
 
 
-## Live skeleton with a fixed drawn size: the palm sets the scale, so distance
-## from the lens never changes how big the hand looks, and a slow anchor keeps a
-## quick sweep visible as a sweep instead of a hand pinned to the centre.
-func _live_target(delta: float) -> Array[Vector2]:
+## Live skeleton with a fixed drawn size, pinned to the middle of the circle. The
+## palm sets the scale, so distance from the lens never changes how big the hand
+## looks, and the hand's own bounding-box centre is what sits on the hub: a hand
+## held at the edge of the camera frame still draws centred instead of drifting
+## against the rim. Strokes are judged on the raw landmarks by the receiver, so
+## nothing here can affect recognition - the gold ring and arrow carry that.
+func _live_target(_delta: float) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	var source := _shown()
 	if source.size() != 21:
@@ -171,37 +173,33 @@ func _live_target(delta: float) -> Array[Vector2]:
 	for index in [0, 5, 9, 13, 17]:
 		palm_center += source[index]
 	palm_center /= 5.0
-	_anchor = _anchor.lerp(palm_center, 1.0 - exp(-ANCHOR_DRIFT * clampf(delta, 0.0, 0.1)))
+	_anchor = palm_center
 	var palm := maxf((source[5] - source[17]).length(), 0.001)
+	# Centre on the bounding box, not the palm: the fingers reach much further
+	# than the wrist, so a palm-centred hand always sat high in the circle.
+	var minimum: Vector2 = source[0]
+	var maximum: Vector2 = source[0]
+	for item in source:
+		minimum = minimum.min(item)
+		maximum = maximum.max(item)
+	var middle := (minimum + maximum) * 0.5
 	var offsets: Array[Vector2] = []
 	for item in source:
-		offsets.append((item - _anchor) * (PALM_PIXELS / palm))
-	# Fit the hand, then slide it: clamping each point to the rim pinned the
-	# fingertips on the boundary and sheared the shape, which read as "the
-	# gesture never shows completely".
-	var mean := Vector2.ZERO
-	for offset in offsets:
-		mean += offset
-	mean /= float(offsets.size())
+		offsets.append((item - middle) * (PALM_PIXELS / palm))
+	# Shrink the whole hand rather than clamping joints: clamping each point to
+	# the rim sheared the shape, which read as "the gesture never shows completely".
 	var spread := 0.001
 	for offset in offsets:
-		spread = maxf(spread, (offset - mean).length())
+		spread = maxf(spread, offset.length())
 	var limit := size.x * 0.42
 	var room := limit * 0.78
 	if spread > room:
 		var squeeze := room / spread
 		for index in range(offsets.size()):
 			offsets[index] *= squeeze
-		mean *= squeeze
-		spread = room
 	var hub := size * 0.5
-	var origin := hub + Vector2(0, -6)
-	var hand_center := origin + mean
-	# Keep the whole hand inside the rim by sliding its centre, never its joints.
-	var travel := maxf(limit - spread, 0.0)
-	var slide := hub + (hand_center - hub).limit_length(travel) - hand_center
 	for offset in offsets:
-		result.append(origin + offset + slide)
+		result.append(hub + offset)
 	return result
 
 
@@ -242,7 +240,7 @@ func _draw() -> void:
 	draw_arc(center, radius - 2.0, 0.0, TAU, 72, ring, ring_width, true)
 	draw_arc(center, radius - 11.0, 0.0, TAU, 72, Color(1.0, 0.8, 0.48, 0.36), 1.5, true)
 	if live and not active:
-		# Searching: eight slow dashes turn while the board waits for a right hand,
+		# Searching: eight slow dashes turn while the board waits for a hand,
 		# so an empty frame never looks like a hand that is being tracked.
 		var dash := Color(1.0, 0.8, 0.48, 0.45)
 		for i in range(8):

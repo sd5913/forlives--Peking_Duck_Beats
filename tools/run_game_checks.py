@@ -28,6 +28,8 @@ SCRIPTS = [
     'tests/test_roast_rhythm.gd',
     'tests/test_roast_auto_send.gd',
     'tests/test_hand_stroke.gd',
+    'tests/test_cooking_motion.gd',
+    'tests/test_motion_typography.gd',
     'tests/test_right_hand_sample.gd',
     'tests/test_station_demo.gd',
     'tests/test_station_guide.gd',

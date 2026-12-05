@@ -115,6 +115,7 @@ func _ready() -> void:
 	receiver.gate.release_seconds = float(session.rules.gesture_release_seconds)
 	receiver.gesture_triggered.connect(_receive_gesture)
 	receiver.stroke_triggered.connect(_receive_stroke)
+	receiver.cooking_triggered.connect(_receive_cooking)
 	receiver.status_changed.connect(func(_status): _dirty = true)
 	receiver.hand_changed.connect(_on_hand_changed)
 	session.changed.connect(func(): _dirty = true)
@@ -206,6 +207,9 @@ func _add_shared_header_controls(with_station_actions: bool) -> void:
 		_camera_feedback = _label(_canvas, "", Rect2(1080, 80, 340, 40), 17, PAPER)
 		_camera_feedback.name = "LiveCameraStatus"
 		_camera_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_camera_feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_camera_feedback.add_theme_font_size_override("font_size", 15)
+		_camera_feedback.add_theme_font_override("font", _serif_font)
 		_camera_feedback.add_theme_color_override("font_shadow_color", Color(0.12, 0.04, 0.01))
 		_camera_feedback.add_theme_constant_override("shadow_offset_x", 1)
 		_camera_feedback.add_theme_constant_override("shadow_offset_y", 1)
@@ -377,8 +381,9 @@ func _process(delta: float) -> void:
 		_order_view.sync_guest_alpha()
 		_order_view.sync_order_reminder()
 	receiver.enabled = session.can_interact() and session.station in ["roast", "prepare"] and not _popup_open() and not guide_open and not notice_open
-	# The roasting board is right-hand only; the cooking station keeps both hands.
-	receiver.right_hand_only = session.station == "roast"
+	# Motion strokes only exist on the roasting board; either hand drives them.
+	receiver.strokes_enabled = session.station == "roast"
+	receiver.cooking_enabled = session.station == "prepare" and session.rhythm_enabled
 	var rhythm_input: bool = (session.rhythm_enabled and session.station == "prepare") or (session.roast_rhythm_enabled and session.station == "roast")
 	receiver.gate.allow_changed_gesture = rhythm_input
 	receiver.gate.stable_seconds = 0.12 if rhythm_input else float(session.rules.gesture_stable_seconds)
@@ -701,8 +706,16 @@ func _receive_gesture(number: int) -> void:
 	# without ever sweeping - which is the opposite of the gesture the board teaches.
 	# Only the stroke channel drives this station; the number keys still work, so
 	# keyboard play is untouched.
-	if session.station == "roast" and session.roast_rhythm_enabled:
+	if (session.station == "roast" and session.roast_rhythm_enabled) or (session.station == "prepare" and session.rhythm_enabled):
 		return
+	_perform_action(number)
+
+
+func _receive_cooking(kind: String) -> void:
+	if _popup_open() or is_instance_valid(_guide_overlay) or expired_notice_open() or not session.can_interact() or session.station != "prepare":
+		return
+	var round = session.rhythm_round()
+	var number: int = round.motion_number(kind)
 	_perform_action(number)
 
 
@@ -907,14 +920,18 @@ func _show_station_guide(station: String, start_callback: Callable) -> void:
 	var lines: Array[String] = _station_guide_lines(station)
 	var heading := _label(panel, lines[0], Rect2(60, 40, 720, 60), 34)
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font", _serif_font)
 	var y := 112.0
 	for text in lines.slice(1):
-		_label(panel, text, Rect2(70, y, 700, 62), 21)
+		var line := _label(panel, text, Rect2(70, y, 700, 62), 21)
+		line.add_theme_font_override("font", _serif_font)
 		y += 62.0
-	_button(panel, "Got it", Rect2((840 - 260) / 2.0, 386, 260, 62), func():
+	var ack := _button(panel, "Got it", Rect2((840 - 260) / 2.0, 386, 260, 62), func():
 		_close_station_guide()
 		start_callback.call()
 	)
+	ack.add_theme_font_override("font", _serif_font)
+	ack.add_theme_font_size_override("font_size", 24)
 
 
 func _close_station_guide() -> void:
@@ -932,17 +949,17 @@ func _station_guide_lines(station: String) -> Array[String]:
 	if station == "roast":
 		return [
 			"Roasting Station",
-			"01  Right hand only — the camera ignores your left hand.",
+			"01  Either hand works — left or right, same moves.",
 			"02  Slap right to left when an aura closes; that duck turns.",
 			"03  Turn all three, then chop the board — palm down, three cuts.",
 			"04  Plates leave by themselves. Never let a duck BURN.",
 		]
 	return [
 		"Cooking Station",
-		"01  Use gestures 1-5 to catch needed food at HIT TARGET.",
-		"02  Let unwanted food pass - do not press.",
-		"03  Hold a fist (or Space) on ROLL to wrap.",
-		"04  Match the ticket, then click Complete Order to serve.",
+		"01  Either hand: pinch, lower, release to place solid food on the beat.",
+		"02  Hold an imaginary spoon; finish one circle for sauce. Skip extras.",
+		"03  On ROLL, pinch both edges, fold inward, then push down together.",
+		"04  Keys 1–5 / Space still work. Complete Order serves the wrap.",
 	]
 
 

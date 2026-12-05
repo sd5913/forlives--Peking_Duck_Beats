@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import fs from 'node:fs';
+const source=fs.readFileSync(new URL('./camera-worker.mjs',import.meta.url),'utf8').replace("await import('./gesture-math.mjs')",'({fingerCount:()=>3})');
+test('worker keeps two fresh hands, actual frame aspect and capture time; preview replay cannot replay cooking motion',async()=>{
+ let options,result={landmarks:[],handedness:[]};const messages=[];
+ const context={URL,console,postMessage:x=>messages.push(x)};
+ context.self={location:{href:'https://example.test/camera-worker.mjs'},exports:{}};
+ context.importScripts=()=>Object.assign(context.self.exports,{FilesetResolver:{forVisionTasks:async()=>({})},HandLandmarker:{createFromOptions:async(_v,o)=>{options=o;return{detectForVideo:()=>result};}}});
+ vm.runInNewContext(source,context);
+ await context.self.onmessage({data:{type:'init'}});
+ assert.equal(options.numHands,2);
+ const points=Array.from({length:21},()=>({x:.4,y:.5}));
+ result={landmarks:[points,points],handedness:[[{categoryName:'Left'}],[{categoryName:'Right'}]]};
+ let closed=0;const frame={width:640,height:480,close:()=>closed++};
+ await context.self.onmessage({data:{type:'frame',frame,time:1000}});
+ assert.equal(messages.at(-1).hands.length,2);
+ assert.equal(messages.at(-1).aspect,4/3);
+ assert.equal(messages.at(-1).timestamp,1);
+ result={landmarks:[],handedness:[]};
+ await context.self.onmessage({data:{type:'frame',frame,time:1100}});
+ assert.equal(messages.at(-1).hand.length,21,'legacy roasting preview keeps its grace');
+ assert.equal(messages.at(-1).hands.length,0,'cooking never uses a stale replay');
+ assert.equal(closed,2);
+});
