@@ -1,6 +1,6 @@
 # 原方案在线手势试验台
 
-入口：https://sd5913.github.io/forlives--Peking_Duck_Beats/gesture-lab/
+入口：https://peking-duck-cooking-motion-lab.im-yoehi.chatgpt.site/
 
 这是 `feature/real-cooking-gesture-lab` 的六动作方案：转鸭、提起、切鸭、放料、抹酱、双手卷饼。沿用原六张像素图标与判定阈值，独立于正式游戏当前的挥手／下切流程。没有节拍评分，也不改正式游戏的玩法。
 
@@ -14,6 +14,6 @@
 node --test web/gesture-lab/*.test.mjs
 ```
 
-发布通过现有网页构建将此文件夹复制到 `build/web/gesture-lab`，复用上一级的固定版本识别模型。组员可从原分支继续调整；正式游戏入口仍在网站根目录。
+在线版通过独立站点发布，单独携带固定版本识别模型，不使用正式游戏的构建或发布流程，也不合入游戏 main。组员可以继续在本分支调整。
 
 图标由 AI 辅助生成，来自组内手势试验方案，风格参考项目原有像素手型；生成记录保留在原分支的 `docs/design/cooking_gestures_v2/icons/prompts.json`。

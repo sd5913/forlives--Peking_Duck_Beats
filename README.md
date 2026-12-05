@@ -176,3 +176,7 @@ For a repeatable review package, run `python3 tools/package_review.py --godot /p
 [Project board](https://github.com/orgs/sd5913/projects/23) · [Progress](docs/WEEKLY-PROGRESS.md) · [Credits and AI assistance](CREDITS.md)
 
 [项目看板](https://github.com/orgs/sd5913/projects/23) · [开发进度](docs/WEEKLY-PROGRESS.md) · [致谢与 AI 辅助说明](CREDITS.md)
+
+## 独立手势方案试玩
+
+[打开六动作试验台](https://peking-duck-cooking-motion-lab.im-yoehi.chatgpt.site/)。代码保留在本分支，与正式游戏分开发布。
