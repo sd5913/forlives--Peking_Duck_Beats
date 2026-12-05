@@ -15,6 +15,10 @@ func _ready() -> void:
 func _add_symbols(font: Font) -> void:
 	if font != null and font != SYMBOLS and font != MATH and SYMBOLS not in font.fallbacks:
 		var fallbacks := font.fallbacks
+		# Browsers cannot resolve desktop Georgia/Arial. Latin must fall back to
+		# the existing game font before the tall symbol/math faces.
+		if font is SystemFont and BODY not in fallbacks:
+			fallbacks.push_front(BODY)
 		fallbacks.append(SYMBOLS)
 		fallbacks.append(MATH)
 		font.fallbacks = fallbacks
