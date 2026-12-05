@@ -108,7 +108,7 @@ def main() -> int:
             shown = "No hand" if count is None else f"Fingers: {count}"
             cv2.putText(frame, shown, (20, 42), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (40, 220, 80), 2)
             cv2.putText(frame, "Hold gesture steady; Q quits", (20, 78), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (240, 240, 240), 2)
-            cv2.imshow("Magic Kitchen Gesture Camera", frame)
+            cv2.imshow("Peking Duck Beats Gesture Camera", frame)
             if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
                 break
 

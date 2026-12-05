@@ -150,7 +150,7 @@ func _build() -> void:
 	_canvas.size = DESIGN_SIZE
 	add_child(_canvas)
 	_picture(_canvas, _background, Rect2(0, 0, 1440, 900), false)
-	_label(_canvas, _t("Magic Kitchen", "烤鸭卷制作"), Rect2(48, 15, 260, 40), 29, PAPER)
+	_label(_canvas, _t("Peking Duck Beats", "烤鸭卷制作"), Rect2(48, 15, 260, 40), 29, PAPER)
 	_label(_canvas, _t("ORDER COUNTER", "点单区"), Rect2(48, 58, 260, 26), 17, PAPER)
 	_button(_canvas, _t("Orders", "点单台"), Rect2(320, 18, 200, 64), "station", func(): _notice_text(_t("You are at the order station.", "你正在点单台。")), true)
 	_button(_canvas, _t("Roast", "烤炉台"), Rect2(536, 18, 200, 64), "roast_stub", func(): _open_workbench("roast"))

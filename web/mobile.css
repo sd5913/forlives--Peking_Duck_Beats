@@ -1,0 +1,6 @@
+html,body{margin:0;background:#20100a;overscroll-behavior:none;}
+#canvas{touch-action:none;}
+#rotate-hint{display:none;position:fixed;inset:0;background:#29150cf5;color:#ffe5ac;z-index:10000;align-items:center;justify-content:center;text-align:center;font:600 22px/1.5 Georgia,serif;padding:32px;}
+#web-help{position:fixed;bottom:2px;left:0;right:0;text-align:center;pointer-events:none;color:#ffe5ac88;font:10px/1.4 sans-serif;z-index:1;}
+@media(orientation:portrait) and (pointer:coarse){#rotate-hint{display:flex;}}
+@media(orientation:landscape) and (max-height:500px){#web-help{display:none;}}

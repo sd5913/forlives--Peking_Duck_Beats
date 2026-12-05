@@ -1,8 +1,10 @@
-# Roast Duck Kitchen / 烤鸭小店
+# Peking Duck Beats / 烤鸭小店
 
-## Cooking gesture trial / 烹饪动作试验版
+**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)**
 
-本分支新增独立的[摄像头手势试验台](tools/cooking_gestures/README.md)，以及[动作方案、Word／PDF 和六张图标](docs/design/cooking_gestures_v2/README.md)。已有摄像头环境可打开 `tools/cooking_gestures/run.command`（Mac）或 `run.bat`（Windows）。它用于组员试做和记录，不接管下方原有游戏入口。
+Open the link in a browser. On phones, use landscape mode and allow camera access to play with gestures.
+
+在浏览器中打开即可试玩；手机请横屏，使用手势时允许摄像头权限。
 
 
 Take orders, watch the roast and roll each duck wrap the way the customer likes it. We’re making a 2D time-management game inspired by Papa’s Burgeria, with a warm Beijing roast-duck shop as its setting.

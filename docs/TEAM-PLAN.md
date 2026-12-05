@@ -60,7 +60,7 @@ Assign each implementation task to a real teammate before starting. The initial 
 
 ## Board setup
 
-[Magic Kitchen team board #23](https://github.com/orgs/sd5913/projects/23) is the existing board created by MiaJiao5 from [Group Project 2026](https://github.com/orgs/sd5913/projects/1), owned by **sd5913**. It contains all five tutor review cards, the final deadline card and the starter planning card. Those existing cards are preserved. The repository is linked, and the setup issues have been added. A temporary duplicate was created while this board was inaccessible; setup was consolidated back into #23 at the team's request.
+[Peking Duck Beats team board #23](https://github.com/orgs/sd5913/projects/23) is the existing board created by MiaJiao5 from [Group Project 2026](https://github.com/orgs/sd5913/projects/1), owned by **sd5913**. It contains all five tutor review cards, the final deadline card and the starter planning card. Those existing cards are preserved. The repository is linked, and the setup issues have been added. A temporary duplicate was created while this board was inaccessible; setup was consolidated back into #23 at the team's request.
 
 Use the template's weekly Iteration field and views. A useful status flow is Backlog → Todo → In progress → Review → Done. Check the copied automation settings rather than assuming closed issues or merged PRs meet the Definition of Done. A Project's collaborators and repository links do not automatically come from the template.
 

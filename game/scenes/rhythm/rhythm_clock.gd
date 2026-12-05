@@ -34,7 +34,9 @@ func initialize(game: Control) -> void:
 func tick(delta: float) -> void:
 	var session = host.session
 	for sound in cues.values():
-		sound.stream_paused = session.paused or host.audio.muted or host._popup_open() or session.station not in ["roast", "prepare"]
+		var pause_cue: bool = session.paused or host.audio.muted or host._popup_open() or session.station not in ["roast", "prepare"]
+		if sound.stream_paused != pause_cue:
+			sound.stream_paused = pause_cue
 	if current_round != null and current_round.revision != last_revision:
 		last_revision = current_round.revision
 		var result: String = current_round.judgment
@@ -48,7 +50,8 @@ func tick(delta: float) -> void:
 	var round = session.active_rhythm_round()
 	var active: bool = round != null and not host._popup_open() and round.started and not round.completed
 	if not active:
-		player.stream_paused = true
+		if not player.stream_paused:
+			player.stream_paused = true
 		suspended = true
 		return
 	if round != current_round:

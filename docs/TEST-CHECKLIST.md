@@ -1,5 +1,5 @@
 
-# Roast Duck Kitchen / 烤鸭小店
+# Peking Duck Beats / 烤鸭小店
 
 当前共享 Demo 的程序验证另见[11 月 30 日整合复查](technical/INTEGRATION-REVIEW-1130.md)。本清单的一单范围属于原单模块验收口径，尚不等于当前五单整合版全部经过真人验收；以下勾选状态保留。
 
@@ -8,7 +8,7 @@
 
 ## 1. 测试目的与范围
 
-本清单用于验证《Roast Duck Kitchen / 烤鸭小店》当前 Demo 的功能完整性、操作正确性、评分准确性及基本运行稳定性。
+本清单用于验证《Peking Duck Beats / 烤鸭小店》当前 Demo 的功能完整性、操作正确性、评分准确性及基本运行稳定性。
 
 ### 1.1 当前 Demo 目标
 

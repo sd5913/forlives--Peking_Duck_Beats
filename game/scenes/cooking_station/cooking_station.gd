@@ -41,7 +41,7 @@ var camera_process_id := -1
 
 func _ready() -> void:
 	if get_parent() == get_tree().root:
-		get_window().title = "Magic Kitchen - Cooking Station"
+		get_window().title = "Peking Duck Beats - Cooking Station"
 	_build_interface()
 	gesture_adapter = GestureAdapter.new()
 	gesture_adapter.station = self
