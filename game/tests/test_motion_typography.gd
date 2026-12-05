@@ -50,6 +50,7 @@ func _run() -> void:
 	assert(cooking.view.get_node("Gestures/Card1/Gesture1").texture.resource_path.ends_with("cooking_motion/place.png"))
 	assert(cooking.view.get_node("Gestures/Card3/GestureFist").texture.resource_path.ends_with("cooking_motion/roll.png"))
 	assert(cooking.view.get_node("Game/OrderTicket").position == Vector2(7, 1), "keep original ticket position, including existing shared hanger offset")
+	assert(cooking.view.get_node("Game/OrderTicket/Sauce").text == "Sweet Bean\nSauce", "sauce label keeps clear of the original checkbox")
 	for label_name in ["Duck", "Hawthorn", "Cucumber", "Scallion", "Sauce"]:
 		var label: Label = cooking.view.get_node("Game/OrderTicket/" + label_name)
 		assert(label.get_theme_font("font") == preload("res://assets/fonts/bree_serif_regular.ttf"), "web ticket uses bundled Latin glyphs instead of SystemFont substitution")

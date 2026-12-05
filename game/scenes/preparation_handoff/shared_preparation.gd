@@ -252,7 +252,8 @@ func apply_shared_controls() -> void:
 		if show_row:
 			view.order_rows[index].position.y = 220 + row_index * row_step
 			var row_name := name_of(ingredient)
-			view.order_rows[index].text = row_name.replace(" Strips", "\nStrips") if language == "en" else row_name
+			# Preserve the original two-line ticket column beside the checkbox.
+			view.order_rows[index].text = row_name.replace(" Strips", "\nStrips").replace("Bean Sauce", "Bean\nSauce") if language == "en" else row_name
 			icon.position.y = 208 + row_index * row_step
 			if ingredient != "duck":
 				view.order_checks[index].position.y = 218 + row_index * row_step
