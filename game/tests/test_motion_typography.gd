@@ -7,6 +7,8 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	# Exercise the export-only font adapter as well as the native guide.
+	root.add_child(preload("res://scenes/web_support/font_compat.gd").new())
 	var title := Title.instantiate()
 	root.add_child(title)
 	await process_frame
@@ -48,6 +50,10 @@ func _run() -> void:
 	assert(cooking.view.get_node("Gestures/Card1/Gesture1").texture.resource_path.ends_with("cooking_motion/place.png"))
 	assert(cooking.view.get_node("Gestures/Card3/GestureFist").texture.resource_path.ends_with("cooking_motion/roll.png"))
 	assert(cooking.view.get_node("Game/OrderTicket").position == Vector2(7, 1), "keep original ticket position, including existing shared hanger offset")
+	for label_name in ["Duck", "Hawthorn", "Cucumber", "Scallion", "Sauce"]:
+		var label: Label = cooking.view.get_node("Game/OrderTicket/" + label_name)
+		assert(label.get_theme_font("font") == preload("res://assets/fonts/bree_serif_regular.ttf"), "web ticket uses bundled Latin glyphs instead of SystemFont substitution")
+		assert(label.get_line_height() <= 27, "symbol fallback must not inflate ordinary ticket line height")
 	await capture("cooking_labels")
 	game.queue_free()
 	await process_frame
@@ -57,11 +63,13 @@ func _run() -> void:
 func _validate(node: Node) -> void:
 	if (node is Label or node is Button) and node.is_visible_in_tree() and not node.text.is_empty():
 		var font: Font = node.get_theme_font("font")
+		if font is FontVariation:
+			font = font.base_font
 		assert(font.resource_path.ends_with("bree_serif_regular.ttf"), "buttons and labels use bundled game font")
 		if node is Button:
 			return
 		var label := node as Label
-		assert(label.get_theme_font("font").resource_path.ends_with("bree_serif_regular.ttf"), "guide uses bundled game font, not computer-dependent fallback")
+		assert(font.resource_path.ends_with("bree_serif_regular.ttf"), "guide uses bundled game font, not computer-dependent fallback")
 		assert(label.get_line_count() * label.get_line_height() <= label.size.y + 3, "guide text fits vertically: %s" % label.text)
 	for child in node.get_children():
 		_validate(child)
