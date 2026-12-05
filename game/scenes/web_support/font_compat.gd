@@ -1,27 +1,13 @@
 extends Node
-## Export-only font fallback. Desktop scenes, layouts and game state stay unchanged.
+## Export-only fonts. Keep symbol fallback metrics out of ordinary Latin labels.
 const SYMBOLS = preload("res://assets/fonts/noto_sans_symbols_2.ttf")
 const MATH = preload("res://assets/fonts/noto_sans_math.ttf")
 const BODY = preload("res://assets/fonts/bree_serif_regular.ttf")
 
 
 func _ready() -> void:
-	_add_symbols(BODY)
-	_add_symbols(ThemeDB.fallback_font)
 	get_tree().node_added.connect(_added)
 	_patch_tree(get_tree().root)
-
-
-func _add_symbols(font: Font) -> void:
-	if font != null and font != SYMBOLS and font != MATH and SYMBOLS not in font.fallbacks:
-		var fallbacks := font.fallbacks
-		# Browsers cannot resolve desktop Georgia/Arial. Latin must fall back to
-		# the existing game font before the tall symbol/math faces.
-		if font is SystemFont and BODY not in fallbacks:
-			fallbacks.push_front(BODY)
-		fallbacks.append(SYMBOLS)
-		fallbacks.append(MATH)
-		font.fallbacks = fallbacks
 
 
 func _added(node: Node) -> void:
@@ -37,10 +23,22 @@ func _patch_id(id: int) -> void:
 func _patch(node: Node) -> void:
 	if not is_instance_valid(node) or not node is Control:
 		return
-	_add_symbols(node.get_theme_font("font"))
-	if node is RichTextLabel:
-		for key in ["normal_font", "bold_font", "italics_font", "bold_italics_font"]:
-			_add_symbols(node.get_theme_font(key))
+	var font: Font = node.get_theme_font("font")
+	# Browsers may silently resolve desktop Georgia to a different Latin face.
+	if font is SystemFont:
+		font = BODY
+		node.add_theme_font_override("font", font)
+	if node is Label or node is Button:
+		for character in node.text:
+			if character in "\n\r\t":
+				continue
+			if not font.has_char(character.unicode_at(0)):
+				# Tall symbol/math faces otherwise increase every ticket line's height.
+				var local_font := FontVariation.new()
+				local_font.base_font = font
+				local_font.fallbacks = [SYMBOLS, MATH]
+				node.add_theme_font_override("font", local_font)
+				break
 
 
 func _patch_tree(node: Node) -> void:
