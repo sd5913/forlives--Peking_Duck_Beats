@@ -5,7 +5,7 @@ extends Control
 enum Kind { LANE, TARGET, NOTE, FEEDBACK, INSTRUCTION }
 const FONT = preload("res://assets/fonts/bree_serif_regular.ttf")
 const FOOD := ["finished_duck_wrap_plate.png", "filling_sliced_roast_duck_1.png", "filling_hawthorn_strips.png", "filling_scallion_strips.png", "filling_cucumber_strips_1.png", "filling_sauce.png"]
-const FOOD_TEXTURES := [preload("res://assets/ui/preparation_handoff/finished_duck_wrap_plate.png"), preload("res://assets/ui/preparation_handoff/filling_sliced_roast_duck_1.png"), preload("res://assets/ui/preparation_handoff/filling_hawthorn_strips.png"), preload("res://assets/ui/preparation_handoff/filling_scallion_strips.png"), preload("res://assets/ui/preparation_handoff/filling_cucumber_strips_1.png"), preload("res://assets/ui/preparation_handoff/sweet_bean_sauce_tray.png")]
+const FOOD_TEXTURES := [preload("res://assets/ui/preparation_handoff/finished_duck_wrap_plate.png"), preload("res://assets/ui/preparation_handoff/filling_sliced_roast_duck_1.png"), preload("res://assets/ui/preparation_handoff/filling_hawthorn_strips.png"), preload("res://assets/ui/preparation_handoff/filling_scallion_strips.png"), preload("res://assets/ui/preparation_handoff/filling_cucumber_strips_1.png"), preload("res://assets/ui/food/sweet_bean_sauce.png")]
 ## Gesture hint badges under each rolling note: 1-5 = finger count matched to
 ## the ingredient, 0 = fist/roll shown with the team's fist card artwork.
 const NUMBER_TEXTURES := [preload("res://assets/ui/preparation_handoff/gesture_fist.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_1.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_2.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_3.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_4.png"), preload("res://assets/ui/preparation_handoff/order_thumbnail_5.png")]
@@ -111,10 +111,12 @@ func _draw() -> void:
 	var gold := Color("d69b3c")
 	var pale := Color("ffe4a1")
 	if kind == Kind.NOTE and hold_length > 0:
-		var bar := Rect2(size.x * .5, size.y * .5 - 13, hold_length, 26)
-		panel(bar, Color("f5b94e") if hold_active else Color("f5d6a0"), gold, 3, 12)
+		var bar := Rect2(size.x * .5, size.y * .5 - 29, hold_length, 58)
+		panel(bar, Color("f5b94e") if hold_active else Color("f5d6a0"), gold, 4, 25)
+		if hold_length > 16:
+			panel(bar.grow(-6), Color("ffd782") if hold_active else Color("ffe7ba"), Color("fff1cf"), 1, 18)
 		if hold_length - size.x * .5 > 65:
-			centered("HOLD", Rect2(size.x, bar.position.y, hold_length - size.x * .5, bar.size.y), 14, Color("492a13"))
+			centered("HOLD", Rect2(size.x, bar.position.y, hold_length - size.x * .5, bar.size.y), 20, Color("492a13"))
 	if artwork != null:
 		var region := artwork_region if artwork_region.has_area() else Rect2(Vector2.ZERO,artwork.get_size())
 		draw_texture_rect_region(artwork,rect,region)
@@ -128,7 +130,7 @@ func _draw() -> void:
 		elif kind == Kind.NOTE:
 			var tex: Texture2D = FOOD_TEXTURES[ingredient]
 			if tex:
-				var source := Rect2(75,0,255,180) if ingredient == 5 else Rect2(Vector2.ZERO,tex.get_size())
+				var source := Rect2(Vector2.ZERO,tex.get_size())
 				var factor := minf(size.x,size.y)*.76/maxf(source.size.x,source.size.y)
 				var ts := source.size*factor
 				draw_texture_rect_region(tex,Rect2(size*.5-ts*.5,ts),source)
