@@ -52,7 +52,7 @@ static func extract(points: Array, side: String, aspect: float) -> Dictionary:
 	for pair in [[8, 6], [12, 10], [16, 14], [20, 18]]:
 		if p[pair[0]].distance_to(p[0]) < p[pair[1]].distance_to(p[0]) * 1.12:
 			fingers += 1
-	return {"side": side, "x": center.x, "y": center.y, "size": size, "pinch": p[4].distance_to(p[8]) / size, "grip": fingers >= 3, "angle": (p[17] - p[5]).angle()}
+	return {"side": side, "x": center.x, "y": center.y, "size": size, "pinch": p[4].distance_to(p[8]) / size, "grip": fingers >= 3, "folded": fingers, "angle": (p[17] - p[5]).angle()}
 
 func update(hands: Array, now: float) -> String:
 	if not is_finite(now) or (last_time >= 0 and (now <= last_time or now - last_time > .22)):
@@ -127,14 +127,14 @@ func update(hands: Array, now: float) -> String:
 		progress = minf(1, displacement / .15)
 		done = displacement >= .15
 	elif action == "roll":
-		# Two open or relaxed hands fold inward; finger pose is irrelevant.
-		if anchor.is_empty():
-			if hands[1].x - hands[0].x >= .8 * size:
-				anchor = [hands[0].x, hands[1].x, now, size]
-			return ""
-		var inward := minf(hands[0].x - float(anchor[0]), float(anchor[1]) - hands[1].x) / float(anchor[3])
-		progress = clampf(inward / .12, 0, 1)
-		done = inward >= .12 and now - float(anchor[2]) >= .04
+		# Keep both palms in place. The fingers themselves go from open to bent.
+		var both_open: bool = hands.all(func(h): return int(h.get("folded", 0)) <= 1)
+		var both_bent: bool = hands.all(func(h): return int(h.get("folded", 0)) >= 2)
+		opened_once = opened_once or both_open
+		closed_frames = closed_frames + 1 if both_bent and opened_once else 0
+		progress = minf(1, float(closed_frames) / 2)
+		done = opened_once and closed_frames >= 2
+
 	if done:
 		locked = true
 		last_emit = now

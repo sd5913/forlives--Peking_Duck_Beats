@@ -2,8 +2,8 @@ extends SceneTree
 const Motion = preload("res://scenes/shift/cooking_motion.gd")
 const Round = preload("res://scenes/rhythm/rhythm_round.gd")
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
-func hand(x: float, y: float, pinch := .2, side := "Left") -> Dictionary:
-	return {"side": side, "x": x, "y": y, "size": .2, "pinch": pinch, "grip": true}
+func hand(x: float, y: float, pinch := .2, side := "Left", folded := 0) -> Dictionary:
+	return {"side": side, "x": x, "y": y, "size": .2, "pinch": pinch, "grip": true, "folded": folded}
 func _initialize() -> void:
 	_run.call_deferred()
 func _run() -> void:
@@ -37,21 +37,22 @@ func _run() -> void:
 	assert(straight_hits == 1, "a straight slide alone counts as one smear")
 	var roll := Motion.new()
 	roll.action = "roll"
-	roll.update([hand(.3, .4), hand(.7, .4, .2, "Right")], 0)
-	assert(roll.update([hand(.35, .4), hand(.65, .4, .2, "Right")], .066) == "roll", "fold triggers without a second downward push")
-	var relaxed := Motion.new()
-	relaxed.action = "roll"
 	for i in range(5):
-		assert(relaxed.update([hand(.3, .4, .8), hand(.7, .4, .8, "Right")], i * .033) == "", "two hands appearing or staying still cannot auto-roll")
-	assert(relaxed.update([hand(.33, .4, .8, "Right"), hand(.67, .4, .8, "Right")], .20) == "roll", "open hands can gently fold even if handedness labels flicker")
-	assert(relaxed.update([hand(.36, .4, .8), hand(.64, .4, .8, "Right")], .40) == "", "holding a completed fold cannot score twice")
-	var together := Motion.new()
-	together.action = "roll"
-	together.update([hand(.3, .4, .8), hand(.7, .4, .8, "Right")], 0)
-	assert(together.update([hand(.35, .4, .8), hand(.75, .4, .8, "Right")], .066) == "", "moving both hands sideways is not an inward fold")
+		assert(roll.update([hand(.3, .4), hand(.7, .4, .8, "Right")], i * .033) == "", "hands merely appearing or staying still cannot roll")
+	assert(roll.update([hand(.3, .4, .8, "Left", 2), hand(.7, .4, .8, "Right", 3)], .20) == "", "finger bend needs a second fresh frame")
+	assert(roll.update([hand(.3, .4, .8, "Right", 2), hand(.7, .4, .8, "Right", 3)], .233) == "roll", "both hands curl fingers without moving or pinching; label flicker is harmless")
+	assert(roll.update([hand(.3, .4, .8, "Left", 2), hand(.7, .4, .8, "Right", 3)], .40) == "", "holding bent fingers cannot score twice")
+	var inward := Motion.new()
+	inward.action = "roll"
+	inward.update([hand(.3, .4), hand(.7, .4, .8, "Right")], 0)
+	assert(inward.update([hand(.35, .4), hand(.65, .4, .8, "Right")], .066) == "", "moving palms together with straight fingers is not the action")
+	var already_bent := Motion.new()
+	already_bent.action = "roll"
+	for i in range(5):
+		assert(already_bent.update([hand(.3, .4, .8, "Left", 3), hand(.7, .4, .8, "Right", 3)], i * .033) == "", "already bent fingers cannot auto-roll without an open start")
 	var one := Motion.new()
 	one.action = "roll"
-	assert(one.update([hand(.3, .4)], 0) == "", "a single fist cannot roll")
+	assert(one.update([hand(.3, .4)], 0) == "", "one hand cannot roll")
 	var round := Round.new()
 	round.configure([1, 5])
 	round.started = true
@@ -70,5 +71,5 @@ func _run() -> void:
 	receiver.invalidate()
 	assert(receiver.cooking_motion.update([hand(.5, .4)], .066) == "", "popup invalidation cancels partial input")
 	receiver.free()
-	print("Cooking inputs: fast duck pinch, 1/2/3 sides, straight smear, inward fold, reset and original penalties passed")
+	print("Cooking inputs: fast duck pinch, 1/2/3 sides, straight smear, stationary-palm finger curl, reset and original penalties passed")
 	quit()
