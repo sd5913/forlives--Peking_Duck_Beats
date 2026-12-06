@@ -39,6 +39,16 @@ func _run() -> void:
 	roll.action = "roll"
 	roll.update([hand(.3, .4), hand(.7, .4, .2, "Right")], 0)
 	assert(roll.update([hand(.35, .4), hand(.65, .4, .2, "Right")], .066) == "roll", "fold triggers without a second downward push")
+	var relaxed := Motion.new()
+	relaxed.action = "roll"
+	for i in range(5):
+		assert(relaxed.update([hand(.3, .4, .8), hand(.7, .4, .8, "Right")], i * .033) == "", "two hands appearing or staying still cannot auto-roll")
+	assert(relaxed.update([hand(.33, .4, .8, "Right"), hand(.67, .4, .8, "Right")], .20) == "roll", "open hands can gently fold even if handedness labels flicker")
+	assert(relaxed.update([hand(.36, .4, .8), hand(.64, .4, .8, "Right")], .40) == "", "holding a completed fold cannot score twice")
+	var together := Motion.new()
+	together.action = "roll"
+	together.update([hand(.3, .4, .8), hand(.7, .4, .8, "Right")], 0)
+	assert(together.update([hand(.35, .4, .8), hand(.75, .4, .8, "Right")], .066) == "", "moving both hands sideways is not an inward fold")
 	var one := Motion.new()
 	one.action = "roll"
 	assert(one.update([hand(.3, .4)], 0) == "", "a single fist cannot roll")

@@ -9,7 +9,7 @@
 | Scallion | Two fingers | Fresh stable pose for 0.06 seconds | 2 |
 | Cucumber | Three fingers | Fresh stable pose for 0.06 seconds | 3 |
 | Sauce | Grip an imaginary spoon and keep spreading | Short curved stroke starts the head; continue moving to the 0.6-second tail. Early stop breaks the hold; sauce and score are awarded only at the tail | Hold S |
-| Roll | Pinch both wrap edges in advance, fold inward | Each hand moves inward at least 0.18 palm lengths; no second downward push | Space |
+| Roll | Show both hands, then gently move them inward | Open or relaxed hands work. Each hand moves inward at least 0.12 palm lengths; no pinch or downward push. Handedness labels do not gate the fold. Merely appearing or staying still does not trigger it | Space |
 
 The original six invisible click targets still add the same ingredients; the sauce target now uses mouse down/up as a true hold. Chart
 notes and existing card art now show the same mapping above. The live hand

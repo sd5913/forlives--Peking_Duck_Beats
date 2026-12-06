@@ -103,7 +103,7 @@ func _replace_cooking_gesture_art() -> void:
 		view.get_node("Gestures/Card2/SideLabel%d" % (i + 1)).text = ["1 Hawthorn", "2 Scallion", "3 Cucumber"][i]
 	view.get_node("Gestures/Card2/SideLabel4").text = "Sauce · HOLD"
 	view.get_node("Gestures/Card1/Hint").text = "Pinch once on the beat"
-	view.get_node("Gestures/Card3/Hint").text = "Both hands · pinch the edges"
+	view.get_node("Gestures/Card3/Hint").text = "Both hands · move inward"
 
 
 func _piece(file: String, rect: Rect2) -> Control:

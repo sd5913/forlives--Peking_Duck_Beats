@@ -269,6 +269,8 @@ func _feed_cooking(data: Dictionary) -> void:
 	if cooking_kind == "spread":
 		sauce_hold_sample.emit(hands.size() == 1 and now <= detector.moving_until)
 	cooking_status = {"place": "Pinch once on the beat", "spread": "Spoon: start on head, keep moving", "roll": "Both hands: fold inward on the beat"}[cooking_kind]
+	if cooking_kind == "roll":
+		cooking_status = "2 hands: move inward" if hands.size() == 2 else "Roll: show both hands (%d/2)" % hands.size()
 	if not event.is_empty():
 		cooking_status = {"place": "Place detected", "spread": "Spread started · keep moving", "roll": "Fold detected"}[event]
 		cooking_triggered.emit(event)

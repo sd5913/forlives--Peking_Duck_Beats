@@ -73,7 +73,7 @@ func update(hands: Array, now: float) -> String:
 	hands = hands.duplicate()
 	hands.sort_custom(func(a, b): return a.x < b.x)
 	var ids: Array = hands.map(func(h): return h.side)
-	if (ids.size() == 2 and ids[0] == ids[1]) or (not identity.is_empty() and ids != identity):
+	if action != "roll" and not identity.is_empty() and ids != identity:
 		reset()
 		return ""
 	identity = ids
@@ -100,6 +100,9 @@ func update(hands: Array, now: float) -> String:
 		moving_until = now + .05
 		last_movement_time = now
 	if locked:
+		# A completed fold remains locked until the next cue resets this detector.
+		if action == "roll":
+			return ""
 		if now - last_emit >= .15 and (opened or (action == "spread" and rest >= .10)):
 			reset()
 			opened_once = opened
@@ -124,16 +127,14 @@ func update(hands: Array, now: float) -> String:
 		progress = minf(1, displacement / .15)
 		done = displacement >= .15
 	elif action == "roll":
-		if not closed:
-			anchor.clear()
-			return ""
+		# Two open or relaxed hands fold inward; finger pose is irrelevant.
 		if anchor.is_empty():
 			if hands[1].x - hands[0].x >= .8 * size:
 				anchor = [hands[0].x, hands[1].x, now, size]
 			return ""
 		var inward := minf(hands[0].x - float(anchor[0]), float(anchor[1]) - hands[1].x) / float(anchor[3])
-		progress = clampf(inward / .18, 0, 1)
-		done = inward >= .18 and now - float(anchor[2]) >= .04
+		progress = clampf(inward / .12, 0, 1)
+		done = inward >= .12 and now - float(anchor[2]) >= .04
 	if done:
 		locked = true
 		last_emit = now

@@ -63,12 +63,12 @@ func circle(target: float) -> void:
 
 func roll(target: float) -> void:
 	idle(target - .2)
-	sample(target - .2, [raw_hand(.28, .4, .2), raw_hand(.70, .4, .2, "Right")])
-	sample(target - .1, [raw_hand(.28, .4, .2), raw_hand(.70, .4, .2, "Right")])
+	sample(target - .2, [raw_hand(.28, .4, .8), raw_hand(.70, .4, .8, "Right")])
+	sample(target - .1, [raw_hand(.28, .4, .8), raw_hand(.70, .4, .8, "Right")])
 	var count := maxi(2, ceili(.1 * fps))
 	for i in range(count + 1):
 		var inward := .06 * float(i) / count
-		sample(target + float(i) / count * .1, [raw_hand(.28 + inward, .4, .2), raw_hand(.70 - inward, .4, .2, "Right")])
+		sample(target + float(i) / count * .1, [raw_hand(.28 + inward, .4, .8), raw_hand(.70 - inward, .4, .8, "Right")])
 
 func _run() -> void:
 	for settings in [[15.0, 0.0], [30.0, 0.0], [60.0, 0.0], [15.0, .15], [30.0, .15]]:
