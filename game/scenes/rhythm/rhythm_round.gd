@@ -9,7 +9,7 @@ const PERFECT := 0.14
 const PATTERN := [1, 2, 4, 3, 2, 5, 4, 3]
 ## One chart loop: the roll note plus its window, so the next cycle starts only
 ## after the fold has had its full second to land.
-const CYCLE_SECONDS := 16.6
+const CYCLE_SECONDS := BEAT * 30.0
 var required: Array[int] = []
 var collected: Array[int] = []
 var notes: Array[Dictionary] = []
@@ -40,16 +40,16 @@ func configure(numbers: Array[int]) -> void:
 
 func _append_cycle() -> void:
 	var base := cycle * CYCLE_SECONDS
-	var t := 4.8
-	for i in PATTERN.size():
-		var ingredient: int = PATTERN[i]
-		# Spread and roll get extra room on both sides so their 1s window never
-		# overlaps a neighbouring 0.32s window.
+	# Keep every cue and every repeated cycle on the music's 100 BPM grid.
+	# Preserve the extra room around the team's two dynamic gestures.
+	var beat := 8
+	for ingredient in PATTERN:
 		if ingredient == 5:
-			t += 0.4
-		notes.append({"time": base + t, "ingredient": ingredient, "done": false, "duration": SAUCE_DURATION if ingredient == 5 else 0.0})
-		t += 1.6 if ingredient == 5 else 1.2
-	notes.append({"time": base + t + 0.4, "ingredient": 0, "done": false})
+			beat += 1
+		notes.append({"time": base + beat * BEAT, "ingredient": ingredient, "done": false, "duration": SAUCE_DURATION if ingredient == 5 else 0.0})
+		beat += 3 if ingredient == 5 else 2
+	notes.append({"time": base + (beat + 1) * BEAT, "ingredient": 0, "done": false})
+
 
 
 func wanted(note: Dictionary) -> bool:
@@ -115,6 +115,7 @@ func strike(number: int) -> bool:
 		return false
 	if number == 5:
 		candidate.done = false
+		candidate.hold_started = time
 		sauce_hold = candidate
 		hold_last_seen = time
 		hold_head_distance = distance
@@ -173,7 +174,7 @@ func hold_sauce_input(active: bool) -> void:
 func _advance_sauce_hold() -> void:
 	if sauce_hold.is_empty():
 		return
-	var tail := float(sauce_hold.time) + float(sauce_hold.duration)
+	var tail := float(sauce_hold.hold_started) + float(sauce_hold.duration)
 	if minf(time, tail) - hold_last_seen > HOLD_GRACE:
 		sauce_hold.done = true
 		sauce_hold = {}

@@ -1,3 +1,6 @@
+> Current delivery status (6 December 2026): see the [final review](assessment/FINAL-REVIEW-2026-12-06.md) and [current README](../README.md). The dated snapshots below are historical, not unresolved-work claims for the final build.
+> 当前交付状态以最终核对和 README 为准；下方日期快照保留历史，不代表最终版仍未整合。
+
 # Shared project status and handoff
 
 Updated 25 November 2026, Hong Kong time. I am JIN Minyi (`IceyHikari`). I keep current implementation, design delivery and remaining work separate so the team can continue from either computer.

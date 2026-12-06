@@ -33,6 +33,7 @@ SCRIPTS = [
     'tests/test_sauce_hold.gd',
     'tests/test_sauce_hold_ui.gd',
     'tests/test_motion_typography.gd',
+    'tests/test_notice_typography.gd',
     'tests/test_right_hand_sample.gd',
     'tests/test_station_demo.gd',
     'tests/test_station_guide.gd',

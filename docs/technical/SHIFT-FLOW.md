@@ -5,13 +5,9 @@
 
 ## Current rhythm flow / 当前音游流程
 
-The main game now uses both rhythm handoffs: accept a real ticket, start roasting, use 1 for turn/remove cues, then make three timed cuts with 1 and send the full plate with 2. The same ticket continues into ingredient rhythm and serving. [Roasting/slicing details](ROAST-RHYTHM-INTEGRATION.md) and [ingredient rhythm details](RHYTHM-INTEGRATION.md) describe current timing, controls and checks. While a round is off-screen or a ticket overlay is open, its chart/music/heat freeze; patience continues. Esc pauses the whole shift. Gesture stability/release are 120 ms in both rhythm stations.
+**Updated 6 December:** use the [current README controls](../../README.md#controls--当前操作) and [gesture contract](COOKING-MOTION-INTEGRATION.md). Roasting accepts either hand; three ducks each need three cuts and plates leave automatically. Cooking uses duck pinch/D, side poses or keys 1/2/3, sauce HOLD/S and two-hand stationary-palm finger curls/Space. The default roast start requires a live camera. The numbered/fist mappings below are historical free-mode notes, not the current rhythm controls.
 
-主游戏现使用两份音游交接：接收实际小票，开始烤制，用 1 在提示点翻面／出炉，再用 1 对齐圆环切三刀、用 2 送出满盘，继续同一小票的配料音游和交付。[烤鸭／片鸭说明](ROAST-RHYTHM-INTEGRATION.md)与[配料音游说明](RHYTHM-INTEGRATION.md)记录当前判定、控制和检查。离开回合或打开小票弹窗时，该轮谱面、音乐和火候冻结，耐心继续计时；Esc 暂停整轮营业。两个音游工作区的手势稳定／释放均为 120 毫秒。
-
-We now play one shift across ordering, roasting, preparation and serving. The [six-part team flow](../design/sources/interaction_flow_six_parts.pdf), supplied on 23 November, is the implementation reference. The original order and cooking scenes remain available for independent editing; `shift_game.tscn` is the integrated entry.
-
-我们把点单、烤制、料理和交付接到同一轮营业中。实现依据是 11 月 23 日收到的[六部分流程图](../design/sources/interaction_flow_six_parts.pdf)。原点单和料理场景保留，可单独编辑；整合入口为 `shift_game.tscn`。
+**12 月 6 日更新：**以 README 的当前操作表和手势说明为准。保留三鸭、各三刀、自动送盘；料理为捏鸭肉、1/2/3 配菜、持续抹酱和双手原地弯指。默认烤炉入口需相机在线。下方旧数字／握拳说明为历史自由模式记录。
 
 ## Legacy free-roast/preparation flow / 旧版自由烤制与料理流程
 

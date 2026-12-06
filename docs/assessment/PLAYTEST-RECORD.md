@@ -1,8 +1,16 @@
 # Playtest record / 试玩记录
 
-This is an unfilled record, not evidence of a completed trial. Use one copy per actual session. The course requires another person to experience the project; trying before an explanation is a useful way to check learnability, not an additional requirement stated in the group brief. A public name or signature is not requested by that brief.
+The template below remains available for detailed sessions. The confirmation recorded first is a limited team report, not an assistant-observed human trial. Use one copy per actual session. The course requires another person to experience the project; trying before an explanation is a useful way to check learnability, not an additional requirement stated in the group brief. A public name or signature is not requested by that brief.
 
-本页为待填记录，不代表已完成试玩。每次真实试玩填写一份。课程要求他人体验；先不解释玩法有助检查可理解性，但不是小组要求新增的硬性条件。当前要求未要求公开姓名或签名。
+下方保留详细试玩模板；本次确认记录为有限的组内转述，不是助手现场观察。每次真实试玩填写一份。课程要求他人体验；先不解释玩法有助检查可理解性，但不是小组要求新增的硬性条件。当前要求未要求公开姓名或签名。
+
+## Confirmation recorded 6 December 2026 / 12 月 6 日确认
+
+JIN Minyi answered “有” when asked whether another group member used their own computer to complete the current game from accepting an order through delivery. Record only that confirmation. The session date, exact build, OS/browser, input method, help needed and outcome details were not supplied. Do not infer that the newest mirrored finger-curl revision was independently camera-tested or that no bugs occurred.
+
+JIN Minyi 对“是否有组员在自己的电脑从接单一直玩到交付”回答“有”。据实记录这一确认；实际日期、精确版本、平台／浏览器、输入方式、是否需帮助与具体反馈未说明。不据此认定最新镜像弯指版本已完成独立真人相机复测，也不推断没有问题。
+
+## Detailed session template / 详细记录模板
 
 | Field / 项目 | Actual record / 真实记录 |
 | --- | --- |
