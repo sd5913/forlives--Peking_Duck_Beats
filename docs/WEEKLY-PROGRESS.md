@@ -1,5 +1,15 @@
 # Weekly progress and tutor deliveries
 
+## 6 December 2026: final integration and assessment review
+
+Goal: preserve the approved three-duck batch and shared layouts while completing the cooking gesture contract and reviewing delivery against the course brief. The team's latest feedback asked for cooking-related gestures, quick recognition, sauce as a sustained note, and two stationary palms with fingers curling down. Number gestures remain only for the three side ingredients. Sybil's sauce and two-hand refinements were retained; PRs 42–43 document the finger-curl integration and corrected mirrored simulation.
+
+目标：保留三鸭、每只三刀和三盘及既定布局，完成料理手势衔接并核对交付。依照最新反馈保留三种配菜数字手势，其余对应做饭动作；抹酱为持续长条，卷饼为双掌不移动、手指弯下。沿用 Sybil 的抹酱和双手改进，PR 42–43 记录弯指与镜像模拟修正。
+
+The final audit found cues drifting off the fixed 100 BPM grid, inconsistent sauce duration after early/late accepted input, and system-font use in notices. Cues now use integer beats; every accepted sauce input needs 0.6 seconds; six notice types use the bundled serif. Camera-required and first-visit hints no longer overlap. Integration checks cover the five-guest flow, state/history, actual music playback and simulated input. See the [dated evidence and limits](assessment/FINAL-REVIEW-2026-12-06.md).
+
+最终检查修复了节拍偏移、提前／延后抹酱持续时长不一致及弹窗字体混用，也避免两个相机提示重叠。检查覆盖五位顾客、状态记录、真实音乐播放和模拟输入。JIN Minyi 确认已有组员在自己的电脑完成订单；设备、版本及输入方式未提供，故没有补写真人识别率或反馈。下一步是按演示设备复核相机，并核对 Canvas 仓库链接与提交回执；此记录不是新增或补造历史课堂交付。
+
 ## 4 December 2026: roasting motion controls
 
 Integrated Miami's complete roasting update from `Backup-roasting-area-change-gesture`. A right-hand sweep from right to left turns the duck whose cue is closing; a downward chop cuts on the beat. The three-duck batch and three cuts per duck remain, and each full plate now leaves automatically. The roasting handoff starts the cooking round after its first-use guide. Numeric keyboard controls remain available.

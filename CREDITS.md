@@ -2,9 +2,9 @@
 
 ## Rhythm cooking handoff / 音游料理交接
 
-The subsequent [roasting and slicing handoff](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/roasting_playtest_readme.md) by Enmin Wu supplies eight roasting/carving PNGs, the approach-ring and board rendering, and the roasting music. The shared adapter binds these to accepted tickets, replaces the prototype's fixed three-duck batch with each actual order, and retains the original timing grades and overcooking deadline. The source package discloses art-generation and coding assistance. Codex assisted with the adaptation, input/state isolation, audio-clock handoff and regression checks; this integration generated no new artwork or music. Runtime Ogg audio loops at the supplied 38.4-second musical boundary.
+The subsequent [roasting and slicing handoff](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/roasting_playtest_readme.md) by Enmin Wu supplies eight roasting/carving PNGs, the approach-ring and board rendering, and the roasting music. The shared adapter binds these to accepted tickets, preserves its three-duck batch, three cuts per duck and three prepared plates with per-ticket reservations, and retains the original timing grades and overcooking deadline. The source package discloses art-generation and coding assistance. Codex assisted with the adaptation, input/state isolation, audio-clock handoff and regression checks; this integration generated no new artwork or music. Runtime Ogg audio loops at the supplied 38.4-second musical boundary.
 
-恩敏随后提供的[烤鸭与片鸭交接](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/roasting_playtest_readme.md)包含八张烤制／切片 PNG、接近圆环与案板绘制，以及烤制音乐。共享适配将它们绑定已接小票，以实际订单替代固定三鸭批次，保留原时序评分与烤焦时限。来源包说明使用了美术生成与编码辅助；Codex 协助适配、隔离输入与状态、衔接音乐时钟并做回归检查，本轮没有新生成美术或音乐。运行音频转换为 Ogg，按原定 38.4 秒音乐边界循环。
+恩敏随后提供的[烤鸭与片鸭交接](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/roasting_playtest_readme.md)包含八张烤制／切片 PNG、接近圆环与案板绘制，以及烤制音乐。共享适配将它们绑定已接小票，保留三鸭批次、每只三刀和三盘备料，并按小票领取，保留原时序评分与烤焦时限。来源包说明使用了美术生成与编码辅助；Codex 协助适配、隔离输入与状态、衔接音乐时钟并做回归检查，本轮没有新生成美术或音乐。运行音频转换为 Ogg，按原定 38.4 秒音乐边界循环。
 
 Enmin Wu supplied the rhythm playtest and its updated components on the [roasting-station branch](https://github.com/sd5913/forlives--magic_kitchen/blob/feature/roasting-station-art/rhythm_playtest_readme.md). The integrated worktop reuses its seven new PNGs, component scripts, 100 BPM groove and three feedback sounds. Identical existing food, gesture and font assets are referenced rather than copied. The supplied notes disclose AI assistance for scripting, synthetic music and checks. `make_groove_v4.py` and `make_sfx.py` are retained with the components; runtime audio is converted to Ogg Vorbis. This is a fixed-tempo chart, not automatic beat extraction from arbitrary music.
 
@@ -118,3 +118,11 @@ The seven music and sound-effect files were supplied by a group member. JIN Miny
 I reused the three new five-state customer sets contributed by ZHANGYan-Sybil. The supplied RAR's 15 PNGs match those committed assets byte-for-byte. Codex assisted with order profiles, same-character result expressions, sequential arrivals, transparent-padding bounds and regression checks. Original art files are unchanged; no new characters or expressions were generated. Generic labels remain where final names were not supplied.
 
 我复用 ZHANGYan-Sybil 已提交的三套五态素材，收到的 RAR 内 15 张 PNG 与仓库原件完全一致。Codex 协助人物资料、同人结算、接续到店、透明留白边界与回归检查。原图未改，没有新增生成人物或表情；未定名的角色保留通用称呼。
+
+## Current motion icons and camera dependency / 当前动作图标与相机依赖
+
+The place/spread/roll icons in `game/assets/ui/cooking_motion/` were generated with OpenAI image generation using the existing team hand-art style as a reference. Codex assisted with integration and iteration. They are development assets, not images generated during play.
+
+当前捏取、抹酱、卷饼动作图标使用 OpenAI 图像生成，以既有组内手势美术为风格参考；Codex 协助接入与迭代。运行时不生成图片。
+
+Camera tracking uses MediaPipe Tasks Vision 0.10.21 and Hand Landmarker. MediaPipe is distributed under [Apache 2.0](https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE); the browser build bundles the pinned runtime/model locally. Godot and the bundled font/symbol font notices remain with their original sources. Camera landmarks are processed on the player's device.

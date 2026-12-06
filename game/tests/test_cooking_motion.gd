@@ -59,10 +59,10 @@ func _run() -> void:
 	round.time = 6
 	assert(round.side_number(1) == 2 and round.side_number(2) == 3 and round.side_number(3) == 4)
 	assert(not round.strike(round.side_number(1)) and round.mistakes == 1, "unwanted side still penalized")
-	round.time = 10.8
+	round.time = 11.4
 	assert(not round.strike(round.motion_number("place")), "duck pinch cannot substitute for sauce")
 	assert(round.strike(round.motion_number("spread")), "spoon action catches sauce")
-	round.time = 15.6
+	round.time = 16.2
 	assert(not round.strike(round.motion_number("roll")), "incomplete wraps still fail")
 	var receiver := Receiver.new()
 	root.add_child(receiver)

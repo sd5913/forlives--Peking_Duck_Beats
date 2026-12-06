@@ -19,9 +19,9 @@ A classmate found that gestures could trigger effects belonging to different scr
 
 ## Tutor reviews / Tutor 展示
 
-JIN Minyi later supplied the teacher’s original comments and proposed responses. They are reproduced in the root [README](../../README.md#project-feedback--improvement-plan-teachers-original-comments). The review date and exact build/version shown still need confirmation. The proposed improvements are plans, not evidence that they have been implemented; this record does not imply approval of the latest scope or final submission.
+JIN Minyi later supplied the teacher’s original comments and proposed responses. They are reproduced in the root [README](../../README.md#teacher-feedback-and-iteration--教师反馈与迭代). The review date and exact build/version shown still need confirmation. The proposed improvements are plans, not evidence that they have been implemented; this record does not imply approval of the latest scope or final submission.
 
-之后，JIN Minyi 补充了老师的原始意见及拟采取的改进方向，详见根目录 [README](../../README.md#project-feedback--improvement-plan-teachers-original-comments)。审阅日期及当时展示的具体版本仍待确认。改进内容属于计划，并不代表已经实现；本记录也不表示老师已认可当前全部范围或最终提交。
+之后，JIN Minyi 补充了老师的原始意见及拟采取的改进方向，详见根目录 [README](../../README.md#teacher-feedback-and-iteration--教师反馈与迭代)。审阅日期及当时展示的具体版本仍待确认。改进内容属于计划，并不代表已经实现；本记录也不表示老师已认可当前全部范围或最终提交。
 
 ## Question for the 26 November review / 11 月 26 日拟提问
 
@@ -38,3 +38,11 @@ This is our proposed professional review angle, not a remembered tutor comment. 
 The later Canvas submission-details screenshot confirms that JIN Minyi submitted the correct group repository URL on 25 November at 07:57 (the time displayed by Canvas). The URL is https://github.com/sd5913/forlives--magic_kitchen. This supersedes the earlier same-day report that submission was pending. The displayed score is “-/40”, so no grade or final assessment result is established.
 
 随后提供的 Canvas 提交详情截图确认：JIN Minyi 于 11 月 25 日 07:57（Canvas 显示时间）提交了正确的小组仓库 URL：https://github.com/sd5913/forlives--magic_kitchen。此前同日“待提交”的状态已被新回执更新。页面评分为“-/40”，尚不能据此认定已评分或通过最终审查。
+
+## Latest supplied feedback and revisions / 最近反馈与调整（记录于 2026-12-06）
+
+JIN Minyi supplied a later tutor direction: fewer gestures that relate to cooking, with 1–3 acceptable as a transition for ingredient selection. This supersedes the earlier proposal to accumulate complex unrelated gestures; the earlier meeting dates remain unconfirmed. Current response: either-hand roast sweep/chop, duck pinch, 1–3 sides, sustained sauce and two-hand finger curls.
+
+JIN Minyi also relayed teammate difficulty matching the cooking controls and music, difficulty triggering sauce, and weak two-hand feedback. ZHANGYan-Sybil simplified sauce into a straight smear, added two-hand preview and widened motion windows. Subsequent user steering clarified that roll means stationary palms with fingers bending, not palms moving inward. PRs #42–#43 implement and validate that interpretation and correct the synthetic left/right mirror pair. These are reported observations and development checks, not invented tutor approval or a measured camera recognition rate.
+
+The final assessment audit additionally found stale README controls, mixed system/bundled notice fonts, off-grid cue offsets and early/late HOLD duration inconsistencies. Fixes and exact validation are recorded in the [final review](FINAL-REVIEW-2026-12-06.md). The real-person completion confirmation is recorded separately in [PLAYTEST-RECORD](PLAYTEST-RECORD.md).

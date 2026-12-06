@@ -33,8 +33,8 @@ headers. Camera inference runs in a separate Web Worker to avoid blocking rhythm
 
 Automated game tests cannot validate a person's gestures or every phone's camera
 and WebGL support. Before presenting, test the final public URL on the actual
-phones, including permission refusal/retry, the right-hand rule, slap/chop,
-finger counts, audio timing, and returning from another browser tab.
+phones, including permission refusal/retry, either-hand slap/chop,
+duck pinch, 1–3 sides, sustained sauce, two-hand finger curls, audio timing, and returning from another browser tab.
 
 ## Dependencies
 

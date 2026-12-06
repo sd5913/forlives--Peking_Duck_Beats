@@ -8,7 +8,7 @@
 | Hawthorn | One finger | Fresh stable pose for 0.06 seconds | 1 |
 | Scallion | Two fingers | Fresh stable pose for 0.06 seconds | 2 |
 | Cucumber | Three fingers | Fresh stable pose for 0.06 seconds | 3 |
-| Sauce | Grip an imaginary spoon and keep spreading | Short curved stroke starts the head; continue moving to the 0.6-second tail. Early stop breaks the hold; sauce and score are awarded only at the tail | Hold S |
+| Sauce | Grip an imaginary spoon and keep spreading | A short straight slide starts the head; continue moving to the 0.6-second tail. Early stop breaks the hold; sauce and score are awarded only at the tail | Hold S |
 | Roll | Keep both palms in view; curl the fingers downward | Both hands first show at least three extended fingers, then at least two fingers bend on each hand for two fresh frames. No palm movement, pinch, or downward push. Hands merely appearing or moving toward each other do not trigger it | Space |
 
 The original six invisible click targets still add the same ingredients; the sauce target now uses mouse down/up as a true hold. Chart
@@ -34,28 +34,28 @@ does not repeat it. A short release/rest rearms it. Pause, navigation and modal
 boundaries reset partial input.
 
 At 15/30/60 FPS, the synthetic full camera-to-chart test exercises duck pinch,
-1/3/2 side poses on the original 100 BPM chart, a sustained sauce HOLD and a fold.
+1/3/2 side poses on the 100 BPM chart, a sustained sauce HOLD and a two-hand finger curl.
 It completes with no misses and the original score. Additional 0.15 second
 simulated delivery delay cases still complete, with the original Good/Perfect
 rules. This measures algorithmic timing, not webcam hardware latency or human
 recognition accuracy. A real team webcam playtest remains necessary.
 
 The former trial's lower/release and fold-then-push rules
-were not suitable as immediate rhythm inputs. They are not the formal game's current point controls. Sauce deliberately uses a sustained long note, not a point; its head retains the original timing window and its tail requires continuous input. The separate six-action lab remains an earlier experiment.
+were not suitable as immediate rhythm inputs. They are not the formal game's current point controls. Sauce deliberately uses a sustained long note, not a point; its head uses the team’s wider motion window and its tail requires continuous input. The separate six-action lab remains an earlier experiment.
 
 ## UI scope and web delivery
 
 The original Cooking Station card frames, titles, positions and invisible hit
 targets are retained. Added small visible buttons and replacement card layouts
-were removed. The original ticket scene/adapter and roasting ticket code are
-unchanged. Only gesture images, input wording, cue badges and the existing camera
+were removed. The original ticket positions and roasting ticket code are retained; the sauce name uses two lines to clear its checkbox. Only gesture images, input wording, cue badges and the existing camera
 feedback are updated. No new layout or font family is introduced.
 
-Web desktop-font fallbacks try the existing bundled Bree Serif before symbol
-and math fonts. The web export versions both the Godot pack and camera adapter,
+Notices and generic controls use bundled Bree Serif directly. Web symbol fallbacks are isolated to labels that need them. The web export versions both the Godot pack and camera adapter,
 and the adapter versions its worker URL. This prevents a cached old one-hand
 worker, which sends only finger counts, from being mixed with the new input
 receiver. Restart Camera is required after updating an already-running native
 camera process. Frames stay on the player's device.
 
 Simulation geometry: the two-hand input uses a palm-facing mirrored left/right pair (thumbs point inward in selfie view), rather than two copies of one hand. The preview regression checks opposite palm chirality and thumb direction. The camera-to-chart test also reverses the entire input horizontally to verify the finger-curl judge is invariant to mirroring. This validates synthetic geometry, not real-camera palm orientation accuracy.
+
+Final audit (6 December): ingredient and roll cues, HOLD tails and repeated cycles use the 100 BPM beat grid. Every accepted sauce input sustains a full 0.6 seconds from its actual start, including early/late heads; visible shrink and sauce progress use the same start time. The gesture windows and ingredient pattern remain the team’s values.

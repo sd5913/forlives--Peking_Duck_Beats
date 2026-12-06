@@ -158,7 +158,7 @@ func _update() -> void:
 		var data: Dictionary = round.notes[i]
 		var x: float = TARGET.x + (data.time - round.time) * 260 - 51
 		var holding: bool = data == round.sauce_hold and not round.sauce_hold.is_empty()
-		notes[i].hold_length = minf(maxf(0, float(data.get("duration", 0)) - (round.time - float(data.time) if holding else 0)) * 260, maxf(0, 1400 - (TARGET.x if holding else x + 51)))
+		notes[i].hold_length = minf(maxf(0, float(data.get("duration", 0)) - (round.time - float(data.hold_started) if holding else 0)) * 260, maxf(0, 1400 - (TARGET.x if holding else x + 51)))
 		notes[i].hold_active = holding
 		notes[i].position = Vector2(TARGET.x - 51 if holding else x, TARGET.y - 51)
 		notes[i].visible = round.started and not round.completed and not data.done and (holding or (x >= TARGET.x - 85 and x <= 1304))
@@ -166,7 +166,7 @@ func _update() -> void:
 	for i in plate_fillings.size():
 		plate_fillings[i].visible = (i + 1 in round.collected or (i == 4 and not round.sauce_hold.is_empty())) and not round.completed
 	if not round.sauce_hold.is_empty():
-		sauce_material.set_shader_parameter("spread", clampf((round.time - float(round.sauce_hold.time)) / float(round.sauce_hold.duration), 0, 1))
+		sauce_material.set_shader_parameter("spread", clampf((round.time - float(round.sauce_hold.hold_started)) / float(round.sauce_hold.duration), 0, 1))
 	score_label.text = "Score %04d    Timing %d / 100" % [round.points, round.score()]
 	if stage == "preparing":
 		view.feedback.text = round.judgment if round.started else "Ready — click Start Game."

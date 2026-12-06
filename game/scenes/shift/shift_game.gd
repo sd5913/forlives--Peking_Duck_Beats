@@ -559,6 +559,9 @@ func sync_camera_prompt() -> void:
 	# A live feed dismisses the reminder immediately; otherwise it fades on its
 	# own so the nudge never turns into a permanent wall of text.
 	var active := Time.get_ticks_msec() < _camera_prompt_until and not camera_ready()
+	var first_visit_hint := _canvas.get_node_or_null("CameraFirstVisitHint")
+	if is_instance_valid(first_visit_hint):
+		first_visit_hint.visible = not active
 	if not active:
 		_clear_camera_prompt()
 		return
@@ -1436,7 +1439,7 @@ func _show_popup(all_orders: bool) -> void:
 	margin.add_child(layout)
 	var title := Label.new()
 	title.text = _t("All tickets", "全部订单") if all_orders else _t("Ticket details", "订单详情")
-	title.add_theme_font_override("font", _font)
+	title.add_theme_font_override("font", _serif_font)
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", INK)
 	layout.add_child(title)
@@ -1455,7 +1458,7 @@ func _show_popup(all_orders: bool) -> void:
 			continue
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(880, 52)
-		button.add_theme_font_override("font", _font)
+		button.add_theme_font_override("font", _serif_font)
 		button.add_theme_font_size_override("font_size", 21)
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			button.add_theme_stylebox_override(state, _style("navigation_paper_frame"))
@@ -1466,7 +1469,7 @@ func _show_popup(all_orders: bool) -> void:
 		list.add_child(button)
 		_popup_clocks[order.order_id] = button
 		var text := Label.new()
-		text.add_theme_font_override("font", _font)
+		text.add_theme_font_override("font", _serif_font)
 		text.add_theme_font_size_override("font_size", 20)
 		text.add_theme_color_override("font_color", INK)
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1477,7 +1480,7 @@ func _show_popup(all_orders: bool) -> void:
 	var close := Button.new()
 	close.text = _t("Close · timers keep running", "关闭 · 计时仍在继续")
 	close.custom_minimum_size.y = 52
-	close.add_theme_font_override("font", _font)
+	close.add_theme_font_override("font", _serif_font)
 	close.add_theme_font_size_override("font_size", 21)
 	close.add_theme_color_override("font_color", INK)
 	close.add_theme_color_override("font_hover_color", INK)
@@ -1538,7 +1541,7 @@ func _button(parent: Control, text: String, rect: Rect2, callback: Callable, dis
 	button.position = rect.position
 	button.size = rect.size
 	button.disabled = disabled
-	button.add_theme_font_override("font", _font)
+	button.add_theme_font_override("font", _serif_font)
 	button.add_theme_font_size_override("font_size", 21)
 	button.add_theme_color_override("font_color", PAPER if selected else INK)
 	button.add_theme_color_override("font_hover_color", INK)
@@ -1558,7 +1561,7 @@ func _label(parent: Control, text: String, rect: Rect2, font_size: int, color: C
 	label.position = rect.position
 	label.size = rect.size
 	var brand := text == "Peking Duck Beats" or text == "神奇厨房"
-	label.add_theme_font_override("font", ThemeDB.fallback_font if brand else _font)
+	label.add_theme_font_override("font", ThemeDB.fallback_font if brand else _serif_font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

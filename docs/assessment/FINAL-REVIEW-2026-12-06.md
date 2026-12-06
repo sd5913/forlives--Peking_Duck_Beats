@@ -1,0 +1,38 @@
+# Final review / 最终核对 — 6 December 2026
+
+Reviewed against the [group-project brief](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md) and [teamwork guidance](https://github.com/sd5913/pfad/blob/2026/week08/teamwork.md). These set Creative 25%, Code 50%, Execution 25%; this document records evidence, not a predicted grade.
+
+## Requirements and evidence / 要求与证据
+
+| Area | Current evidence | Limit |
+| --- | --- | --- |
+| Creative 25% | Beijing duck-shop rhythm loop; guest-specific recipes; themed sweep, chop, pinch, sauce and finger-curl actions; synchronized audio and visual feedback | Numeric 1–3 sides remain a deliberate transition; comfort and learnability need player observation |
+| Code 50% | Integrated order → three ducks → three cuts per duck → three plates → cooking → serving; per-ticket recipes, scores and history; pause, expiry and recovery checks | Automated and synthetic gesture tests do not measure camera recognition across devices |
+| Execution 25% | Same public sd5913-owned repository and traceable four-member contributions; dated weekly progress; feedback/change record; source and AI credits; online build and setup instructions | Commit counts alone do not prove teamwork. Historical meetings or tutor deliveries were not invented or retrospectively certified |
+| Another person's experience | JIN Minyi confirmed that a group member completed an order on their own computer | Device, date, exact build and input method were not supplied; see the [playtest record](PLAYTEST-RECORD.md) |
+| Delivery | [Public source](https://github.com/sd5913/forlives--Peking_Duck_Beats), [online game](https://sd5913.github.io/forlives--Peking_Duck_Beats/), [README](../../README.md), [credits](../../CREDITS.md) | Current Canvas settings and receipt were not accessed in this review |
+
+## Corrections found in this review / 本次发现与修复
+
+1. **Music grid:** decimal spacing put some cues and repeat cycles off the 100 BPM grid. Cue times now use integer 0.6-second beats, with an 18-second repeat. The ingredient pattern and the team's recognition windows remain unchanged.
+2. **Sauce duration:** an accepted late input could finish immediately, while an early one took longer. Every accepted head now starts its own 0.6-second hold; the visible strip and sauce progress use that same clock. Tests cover early and late inputs, interruption and completion.
+3. **Notice typography:** generic notice labels/buttons and all-ticket content used a system font while other panels used Bree Serif. They now explicitly use the bundled serif. Six live notice types are checked for font consistency and vertical text overflow: camera reminder, roasting guide, cooking guide, all tickets, pause, order expiry. The first-visit camera hint is hidden while the required-camera reminder is visible, avoiding overlapping text.
+4. **Delivery description:** removed outdated controls and the claim of completely camera-free play. Default roasting requires a live camera feed even when keyboard actions are used. Current README describes audience, controls, requirements, privacy, feedback, sources and limitations.
+
+Shared station positions, three ducks, three cuts per duck, three prepared plates, approved ingredient icons and existing gesture thresholds were retained. Historical progress entries remain dated history.
+
+## Validation / 实际检查
+
+- 38 Godot suites passed, including full shift, order isolation/history, scoring, expiry/restart, sauce duration, mirrored two-hand simulations and notice typography. Run: `python tools/run_game_checks.py --godot /path/to/Godot`.
+- Native music-player check passed: playback clock, pause/resume and complete chart with automatic input, zero misses and 100 timing score. This checks audio synchronization, not human performance.
+- Graphical sauce check passed: incoming long note, live shrink, mouse sustain and actual ingredient added at the tail. [Runtime capture](../images/final-review/cooking-hold.png).
+- Six real notice screens rendered and checked; screenshots were inspected for typography and bounds. [Order expiry capture](../images/final-review/order-expired.png).
+- Python interaction/camera contract tests: 16 passed. Browser camera tests: 6 passed. These are message/geometry contracts, not physical-camera accuracy measurements.
+
+Source checks also validate local documentation links, UTF-8, syntax and conflict markers. Cross-platform repository CI and web publication are checked on the resulting commit before reporting the online update complete.
+
+## Submission and remaining limits / 提交与边界
+
+The brief specifies **6 December 2026, 23:59 Hong Kong time**. Submit the shared source repository URL through the actual Canvas assignment, retain the receipt and confirm it opens publicly. The brief does not require an additional final slide deck, report or video.
+
+实际演示前在所用电脑打开正式链接并允许相机；手机和聊天软件内置浏览器不作为已全面验证的平台。现有程序与文档检查已执行，但没有本次助手现场观察的真人相机测试，不声称全设备无 bug、识别率达标或保证分数。已有组员试玩的有限确认如实保留，不补造日期、平台或评价。

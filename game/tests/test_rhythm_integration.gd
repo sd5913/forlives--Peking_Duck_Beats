@@ -18,7 +18,7 @@ func _run() -> void:
 	assert(not trial.strike(2))
 	assert(trial.strike(1))
 	assert(not trial.strike(1))
-	trial.advance(12.0)
+	trial.advance(Round.CYCLE_SECONDS + .1 - trial.time)
 	assert(trial.cycle == 1 and not trial.completed and trial.mistakes > 0)
 	var penalties: int = trial.mistakes
 	for note in trial.notes.duplicate():
