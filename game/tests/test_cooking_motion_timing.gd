@@ -11,6 +11,7 @@ var fps := 30.0
 var events: Array = []
 var now := 0.0
 var delivery_delay := 0.0
+var mirrored_input := false
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -32,6 +33,11 @@ func raw_hand(x: float, y: float, pinch: float, side := "Left") -> Dictionary:
 	return {"side": side, "points": p}
 
 func sample(time: float, hands: Array, number := -1) -> void:
+	if mirrored_input:
+		hands = hands.duplicate(true)
+		for h in hands:
+			for point in h.points:
+				point[0] = 1.0 - float(point[0])
 	game.rhythm_clock.tick(maxf(0, time + delivery_delay - trial.time))
 	receiver.cooking_kind = trial.expected_motion()
 	now = time
@@ -65,7 +71,8 @@ func circle(target: float) -> void:
 func roll_hand(x: float, bent: bool, side_name := "Left") -> Dictionary:
 	var p: Array = []
 	for point in OPEN_HAND:
-		p.append([x + (point.x - .5) * .24, .4 + (point.y - .5) * .24])
+		var direction := -1.0 if side_name == "Left" else 1.0
+		p.append([x + (point.x - .5) * .24 * direction, .4 + (point.y - .5) * .24])
 	if bent:
 		for tip in [8, 12, 16, 20]:
 			var knuckle: Array = p[tip - 3]
@@ -77,15 +84,19 @@ func roll(target: float) -> void:
 	idle(target - .2)
 	for i in range(3):
 		sample(target - .2 + i / fps, [roll_hand(.28, false), roll_hand(.70, false, "Right")])
+	var left_points: Array = roll_hand(.28, false).points
+	var right_points: Array = roll_hand(.70, false, "Right").points
+	assert(left_points[4][0] > left_points[0][0] and right_points[4][0] < right_points[0][0], "simulate a mirrored left/right pair with both palms toward the camera")
 	assert(not trial.completed, "two open stationary hands cannot finish the wrap")
 	for i in range(4):
 		sample(target + i / fps, [roll_hand(.28, true), roll_hand(.70, true, "Right")])
 
 func _run() -> void:
-	for settings in [[15.0, 0.0], [30.0, 0.0], [60.0, 0.0], [15.0, .15], [30.0, .15]]:
+	for settings in [[15.0, 0.0, false], [30.0, 0.0, false], [60.0, 0.0, false], [15.0, .15, false], [30.0, .15, false], [30.0, 0.0, true]]:
 		var rate: float = settings[0]
 		fps = rate
 		delivery_delay = settings[1]
+		mirrored_input = settings[2]
 		game = Game.instantiate()
 		game.roast_rhythm_enabled = false
 		root.add_child(game)
@@ -133,7 +144,7 @@ func _run() -> void:
 		side(8.4, 2)
 		circle(11.2)
 		roll(15.6)
-		print("CAMERA TIMING ", rate, " FPS + ", delivery_delay, "s delivery: ", JSON.stringify(events))
+		print("MIRRORED=", mirrored_input, " CAMERA TIMING ", rate, " FPS + ", delivery_delay, "s delivery: ", JSON.stringify(events))
 		assert(trial.completed and trial.mistakes == 0 and (trial.score() == 100 if delivery_delay == 0 else trial.score() >= 75), "fast on-beat motions must play the original chart without changing its timing or penalties")
 		assert(events.size() == 6, "one duck pinch, three mapped side poses, one sauce smear and one finger curl")
 		session.advance_time(1)

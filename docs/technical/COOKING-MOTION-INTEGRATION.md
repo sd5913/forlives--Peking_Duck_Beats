@@ -57,3 +57,5 @@ and the adapter versions its worker URL. This prevents a cached old one-hand
 worker, which sends only finger counts, from being mixed with the new input
 receiver. Restart Camera is required after updating an already-running native
 camera process. Frames stay on the player's device.
+
+Simulation geometry: the two-hand input uses a palm-facing mirrored left/right pair (thumbs point inward in selfie view), rather than two copies of one hand. The preview regression checks opposite palm chirality and thumb direction. The camera-to-chart test also reverses the entire input horizontally to verify the finger-curl judge is invariant to mirroring. This validates synthetic geometry, not real-camera palm orientation accuracy.
