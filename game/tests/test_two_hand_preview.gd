@@ -16,10 +16,11 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-func hand(cx: float, cy: float) -> Array:
+func hand(cx: float, cy: float, side := "Right") -> Array:
 	var points: Array = []
 	for item in POSE:
-		points.append(Vector2(cx + (item.x - 0.5) * 0.9, cy + (item.y - 0.5) * 0.9))
+		var direction := -1.0 if side == "Left" else 1.0
+		points.append(Vector2(cx + (item.x - 0.5) * 0.9 * direction, cy + (item.y - 0.5) * 0.9))
 	return points
 
 
@@ -40,8 +41,8 @@ func _run() -> void:
 	preview.set_process(false)
 
 	# Left hand on the left, right hand on the right.
-	preview.set_landmarks(hand(0.30, 0.5))
-	preview.set_second_hand(hand(0.70, 0.5))
+	preview.set_landmarks(hand(0.30, 0.5, "Left"))
+	preview.set_second_hand(hand(0.70, 0.5, "Right"))
 	var layout: Dictionary = preview._two_hand_layout()
 	var h1: Vector2 = layout["h1"]
 	var h2: Vector2 = layout["h2"]
@@ -50,6 +51,8 @@ func _run() -> void:
 	var t1: Array = preview._live_target_from(preview.landmarks, h1, layout["palm"])
 	var t2: Array = preview._live_target_from(preview.second_landmarks, h2, layout["palm"])
 	check(t1.size() == 21 and t2.size() == 21, "both hands produce a skeleton")
+	check(t1[4].x > t1[0].x and t2[4].x < t2[0].x, "selfie-view palm-facing left and right hands have inward-facing thumbs")
+	check((t1[5] - t1[0]).cross(t1[17] - t1[0]) * (t2[5] - t2[0]).cross(t2[17] - t2[0]) < 0, "left and right palm geometry has opposite chirality")
 	check(bounds_center(t1).distance_to(bounds_center(t2)) > preview.PALM_PIXELS, "hands are separated, not overlapping")
 
 	# A single hand stays centred and full size.
