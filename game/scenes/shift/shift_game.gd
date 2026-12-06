@@ -1001,7 +1001,7 @@ func _station_guide_lines(station: String) -> Array[String]:
 		"Cooking Station",
 		"01  Duck: pinch once at HIT TARGET. Sides: 1 Hawthorn, 2 Scallion, 3 Cucumber.",
 		"02  Sauce is a HOLD note: start on the head, keep spreading to the tail.",
-		"03  ROLL: pinch both edges early; fold both hands inward on the beat.",
+		"03  ROLL: show both hands; move them gently inward on the beat.",
 		"04  Keyboard: D duck; 1–3 sides; S sauce; Space roll. Click food also works.",
 	]
 
