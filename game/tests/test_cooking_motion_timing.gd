@@ -1,6 +1,7 @@
 extends SceneTree
 ## Synthetic fresh camera frames -> actual cooking receiver -> unchanged rhythm
 ## judge. This is a timing simulation, not a human webcam accuracy claim.
+const OPEN_HAND = preload("res://tests/test_two_hand_preview.gd").POSE
 const Receiver = preload("res://scenes/shift/gesture_receiver.gd")
 const Game = preload("res://scenes/shift/shift_game.tscn")
 var game
@@ -61,14 +62,24 @@ func circle(target: float) -> void:
 		var angle := TAU * f
 		sample(target + f * .75, [raw_hand(.45 + .10 * cos(angle), .4 + .10 * sin(angle), .2)])
 
+func roll_hand(x: float, bent: bool, side_name := "Left") -> Dictionary:
+	var p: Array = []
+	for point in OPEN_HAND:
+		p.append([x + (point.x - .5) * .24, .4 + (point.y - .5) * .24])
+	if bent:
+		for tip in [8, 12, 16, 20]:
+			var knuckle: Array = p[tip - 3]
+			p[tip] = [knuckle[0], knuckle[1] + .024]
+			p[tip - 1] = [(p[tip - 2][0] + p[tip][0]) * .5, (p[tip - 2][1] + p[tip][1]) * .5]
+	return {"side": side_name, "points": p}
+
 func roll(target: float) -> void:
 	idle(target - .2)
-	sample(target - .2, [raw_hand(.28, .4, .8), raw_hand(.70, .4, .8, "Right")])
-	sample(target - .1, [raw_hand(.28, .4, .8), raw_hand(.70, .4, .8, "Right")])
-	var count := maxi(2, ceili(.1 * fps))
-	for i in range(count + 1):
-		var inward := .06 * float(i) / count
-		sample(target + float(i) / count * .1, [raw_hand(.28 + inward, .4, .8), raw_hand(.70 - inward, .4, .8, "Right")])
+	for i in range(3):
+		sample(target - .2 + i / fps, [roll_hand(.28, false), roll_hand(.70, false, "Right")])
+	assert(not trial.completed, "two open stationary hands cannot finish the wrap")
+	for i in range(4):
+		sample(target + i / fps, [roll_hand(.28, true), roll_hand(.70, true, "Right")])
 
 func _run() -> void:
 	for settings in [[15.0, 0.0], [30.0, 0.0], [60.0, 0.0], [15.0, .15], [30.0, .15]]:
@@ -124,10 +135,10 @@ func _run() -> void:
 		roll(15.6)
 		print("CAMERA TIMING ", rate, " FPS + ", delivery_delay, "s delivery: ", JSON.stringify(events))
 		assert(trial.completed and trial.mistakes == 0 and (trial.score() == 100 if delivery_delay == 0 else trial.score() >= 75), "fast on-beat motions must play the original chart without changing its timing or penalties")
-		assert(events.size() == 6, "one duck pinch, three mapped side poses, one sauce arc and one fold")
+		assert(events.size() == 6, "one duck pinch, three mapped side poses, one sauce smear and one finger curl")
 		session.advance_time(1)
 		assert(session.current_food().stage == "ready", "actual game food must finish, not just the isolated rhythm model")
 		assert(session.serve_current(), "actual order must be servable after camera inputs")
 		game.free()
-	print("Camera-to-chart simulation passed at 15/30/60 FPS; pinch, short arc and inward fold all trigger within the original beat window")
+	print("Camera-to-chart simulation passed at 15/30/60 FPS; pinch, sauce smear and stationary-palm finger curl all trigger within the original beat window")
 	quit()

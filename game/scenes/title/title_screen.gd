@@ -247,7 +247,7 @@ func _guide_lines() -> Array[String]:
 		"01  Orders: the guest walks up and speaks. Click to read on.",
 		"02  Check the ticket on the left: ingredients and exclusions.",
 		"03  Roast: either hand swipes right to left on cue. Then chop: 3 cuts per duck; 3 plates send automatically.",
-		"04  Cook: pinch for duck; 1 Hawthorn, 2 Scallion, 3 Cucumber; keep spreading along the sauce HOLD note; fold both hands on ROLL. Keys: D / 1–3 / S / Space.",
+		"04  Cook: pinch for duck; 1 Hawthorn, 2 Scallion, 3 Cucumber; keep spreading along the sauce HOLD note; curl both hands’ fingers on ROLL. Keys: D / 1–3 / S / Space.",
 		"05  Serve: deliver the wrap; the three station scores are averaged.",
 		"Pause: only the top-right button or Esc pauses. Switching windows does not pause.",
 	]

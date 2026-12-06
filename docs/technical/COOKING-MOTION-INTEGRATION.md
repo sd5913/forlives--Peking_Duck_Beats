@@ -9,7 +9,7 @@
 | Scallion | Two fingers | Fresh stable pose for 0.06 seconds | 2 |
 | Cucumber | Three fingers | Fresh stable pose for 0.06 seconds | 3 |
 | Sauce | Grip an imaginary spoon and keep spreading | Short curved stroke starts the head; continue moving to the 0.6-second tail. Early stop breaks the hold; sauce and score are awarded only at the tail | Hold S |
-| Roll | Show both hands, then gently move them inward | Open or relaxed hands work. Each hand moves inward at least 0.12 palm lengths; no pinch or downward push. Handedness labels do not gate the fold. Merely appearing or staying still does not trigger it | Space |
+| Roll | Keep both palms in view; curl the fingers downward | Both hands first show at least three extended fingers, then at least two fingers bend on each hand for two fresh frames. No palm movement, pinch, or downward push. Hands merely appearing or moving toward each other do not trigger it | Space |
 
 The original six invisible click targets still add the same ingredients; the sauce target now uses mouse down/up as a true hold. Chart
 notes and existing card art now show the same mapping above. The live hand
@@ -22,7 +22,7 @@ either-hand slap/chop, three ducks, nine cuts and three automatic plates.
 Ingredient IDs inside the existing recipe/chart remain unchanged. A side pose
 is explicitly mapped: camera 1→hawthorn ID 2, camera 2→scallion ID 3, camera
 3→cucumber ID 4. Duck pinch always means duck ID 1; spoon means sauce ID 5;
-fold means roll ID 0. These never select a missing recipe ingredient for the
+two-hand finger curl means roll ID 0. These never select a missing recipe ingredient for the
 player. Wrong side poses, unwanted ingredients, missing food, and off-beat input
 still go through the original judge and penalties.
 

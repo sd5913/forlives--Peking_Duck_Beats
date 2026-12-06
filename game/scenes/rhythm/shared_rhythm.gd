@@ -103,7 +103,7 @@ func _replace_cooking_gesture_art() -> void:
 		view.get_node("Gestures/Card2/SideLabel%d" % (i + 1)).text = ["1 Hawthorn", "2 Scallion", "3 Cucumber"][i]
 	view.get_node("Gestures/Card2/SideLabel4").text = "Sauce · HOLD"
 	view.get_node("Gestures/Card1/Hint").text = "Pinch once on the beat"
-	view.get_node("Gestures/Card3/Hint").text = "Both hands · move inward"
+	view.get_node("Gestures/Card3/Hint").text = "Both hands · curl fingers"
 
 
 func _piece(file: String, rect: Rect2) -> Control:
@@ -121,7 +121,7 @@ func _add_action(parent: Control, rect: Rect2, number: int) -> void:
 	button.flat = true
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.tooltip_text = "Duck: pinch / D" if number == 1 else (("Side: gesture or key %d" % (number - 1)) if number in [2, 3, 4] else ("Sauce: keep spreading / hold S" if number == 5 else "Both hands: fold inward / Space"))
+	button.tooltip_text = "Duck: pinch / D" if number == 1 else (("Side: gesture or key %d" % (number - 1)) if number in [2, 3, 4] else ("Sauce: keep spreading / hold S" if number == 5 else "Both hands: curl fingers / Space"))
 	if number == 5:
 		button.button_down.connect(host.sauce_mouse_down)
 		button.button_up.connect(host.sauce_mouse_up)
@@ -170,6 +170,8 @@ func _update() -> void:
 	score_label.text = "Score %04d    Timing %d / 100" % [round.points, round.score()]
 	if stage == "preparing":
 		view.feedback.text = round.judgment if round.started else "Ready — click Start Game."
+	elif stage == "wrapping":
+		view.feedback.text = "Rolling the wrap…"
 	elif stage == "ready":
 		view.feedback.text = "Wrap ready — Complete Order to serve"
 	elif session.manager.get_order(order_id).get("status") == "pending":
@@ -177,7 +179,7 @@ func _update() -> void:
 	else:
 		view.feedback.text = "Finish roasting and slicing this duck first."
 	view.get_node("Gestures/Card1/Status").text = "Pinch once on the beat"
-	view.get_node("Gestures/Card3/Status").text = "Both hands: fold inward"
+	view.get_node("Gestures/Card3/Status").text = "Both hands: curl fingers"
 	if round.completed:
 		var variant := 2 if 3 not in round.required else (3 if 5 not in round.required else 1)
 		plate.texture = load("res://assets/rhythm/order_%02d_single_wrap.png" % variant)
