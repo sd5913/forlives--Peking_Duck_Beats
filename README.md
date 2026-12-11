@@ -1,6 +1,6 @@
 # Peking Duck Beats / 节奏烤鸭
 
-**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)** · [Project evidence / 项目评阅资料](docs/assessment/FINAL-REVIEW-2026-12-06.md)
+**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)** · [First order / 开始第一单](#start-your-first-order--开始第一单) · [Assessment evidence / 评分材料](#project-evidence--项目评阅)
 
 Run a small Beijing roast-duck shop to the beat. Take an order, turn and slice the ducks, add the requested ingredients, then roll and serve the wrap. Your hands do the cooking: sweep to turn a duck, pinch to pick up a slice, and spread sauce along a sustained note.
 
@@ -12,16 +12,20 @@ Start spreading sauce when the note reaches the hit target, and keep going until
 
 ## Start your first order / 开始第一单
 
-1. Open the play link on a computer with a camera and WebGL support. Click **Start Game**.<br>
-   用带摄像头、支持 WebGL 的电脑打开试玩链接，点击 **Start Game**。
-2. Read the guide and confirm the first guest’s order.<br>
-   看完说明，确认第一位顾客的订单。
-3. At **Roasting Station**, click **Start Camera** and allow access. Start roasting when your hand appears in the preview.<br>
-   到 **Roasting Station** 点击 **Start Camera**，允许使用相机。预览里出现手部骨架后，就可以开始烤鸭。
+1. Open the play link on a computer with a camera and WebGL support. Wait for the Godot loading screen to finish, then click **Start Game** and **Got it**.<br>
+   用带摄像头、支持 WebGL 的电脑打开试玩链接。等 Godot 加载完，点击 **Start Game**，读完说明后点 **Got it**。
+2. Click through the guest’s speech bubble on the right. When **Confirm Order** appears, click it, then open **Roasting Station** in the top bar.<br>
+   连续点击右侧顾客的对话框，等 **Confirm Order** 出现后接单，再点顶部的 **Roasting Station**。
+3. Click **Start Camera** in the top bar and allow access. Once the preview shows your hand, click **Start roast** below the ducks.<br>
+   点击顶部的 **Start Camera** 并允许使用相机。预览里出现手部骨架后，点烤鸭下方的 **Start roast**。
 
 Keep the camera on even when using the keyboard or mouse. You can play without an account or API key. Hand tracking is bundled with the game, and video stays on your device. On a phone, turn it sideways. If the camera won’t open inside a messaging app, try Safari or Chrome. Camera support varies by device and browser.
 
 用键鼠操作也要保持相机开启。网页版不需要账号或 API 密钥，手部识别随游戏打包，画面在本机处理。手机请横屏。如果聊天软件里打不开相机，可以用 Safari 或 Chrome 打开试玩链接。相机兼容情况因设备和浏览器而异。
+
+If you are reviewing on a device without a camera, you can still open the [serving score screen](docs/images/rating_station_scores.png) and read the [test results](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查). For camera permissions, see the [browser playtest guide](docs/technical/WEB-PLAYTEST.md).
+
+评阅设备没有摄像头时，可以直接看[交付评分画面](docs/images/rating_station_scores.png)和[测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查)。相机权限的设置见[网页试玩指南](docs/technical/WEB-PLAYTEST.md)。
 
 ## How to play / 操作与玩法
 
@@ -60,11 +64,13 @@ The [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) follow these chang
 
 ## Project evidence / 项目评阅
 
-| [Course criterion / 课程评分项](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md#how-it-is-marked) | What to look at / 从哪里看 |
-| --- | --- |
-| Creative idea / 创意 · 25% | Sweep to turn a duck, chop in time, and keep moving through a sauce note. The [design archive](docs/design/README.md) shows the four stations, and the [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) show how tutor feedback shaped the gestures. / 翻鸭、切片和持续抹酱跟着节拍做。设计归档展示四个工作区，反馈记录交代了手势如何根据老师的意见调整。 |
-| Code / 代码 · 50% | Play one order from the counter to the score screen. The [shared shift guide](docs/technical/SHIFT-FLOW.md) maps the order state, station handoffs and camera input. The [game tests](game/tests/test_shift_flow.gd) and [review results](docs/assessment/FINAL-REVIEW-2026-12-06.md) cover the five-guest shift, timing, scoring and recovery. / 从接单玩到评分，可以直接体验完整流程。统一营业说明、游戏测试和核对结果记录了订单、换站、相机、计时、评分和异常恢复。 |
-| Execution / 执行 · 25% | The [project board](https://github.com/orgs/sd5913/projects/23), [weekly progress](docs/WEEKLY-PROGRESS.md) and [playtest record](docs/assessment/PLAYTEST-RECORD.md) show who took on the work, what changed after feedback, and what a teammate played through. / 看板、周进度和试玩记录可以追溯谁负责哪一块、收到反馈后改了什么，以及组员实际玩到了哪里。 |
+| [Course criterion / 课程评分项](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md#how-it-is-marked) | What we made / 做了什么 | Where to look / 去哪里看 |
+| --- | --- | --- |
+| Creative idea / 创意 · 25% | Cooking motions become rhythm inputs. / 把翻鸭、切片、抹酱做成跟拍动作。 | [Station designs / 工作区设计](docs/design/README.md) · [Tutor feedback and changes / 老师反馈与调整](docs/assessment/FEEDBACK-AND-CHANGES.md) |
+| Code / 代码 · 50% | Each order carries its recipe, timing and scores from the counter to serving. / 每单从点单到交付都保留配方、时间和评分。 | [Shift controller / 营业流程代码](game/scenes/shift/shift_game.gd) · [End-to-end tests / 全流程测试](game/tests/test_shift_flow.gd) · [Test results / 测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查) |
+| Execution / 执行 · 25% | The weekly record shows handoffs, feedback and the resulting changes. / 周记录交代了组员交接、反馈和后续调整。 | [Weekly progress / 周进度](docs/WEEKLY-PROGRESS.md) · [Playtest / 试玩记录](docs/assessment/PLAYTEST-RECORD.md) · [Project board / 看板](https://github.com/orgs/sd5913/projects/23) |
+
+[Full project review / 完整评阅资料](docs/assessment/FINAL-REVIEW-2026-12-06.md) · [How the stations share an order / 各工作区怎样共用订单](docs/technical/SHIFT-FLOW.md)
 
 ## Team and credits / 团队与致谢
 
