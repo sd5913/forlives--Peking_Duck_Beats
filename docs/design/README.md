@@ -1,10 +1,5 @@
 # Kitchen design / 小店的界面设计
 
-Latest delivery: [cooking assets and serving handoff](COOKING-HANDOFF-1125.md), received 25 November and integrated 26 November. The original ZIP/PDF/DOCX are retained alongside the runtime preview.
-
-最新交付：[料理素材与交付交接](COOKING-HANDOFF-1125.md)，11 月 25 日收到、26 日接入，保留 ZIP／PDF／Word 原件与运行预览。
-
-
 From taking the first order to serving the finished wrap, these screens show how we want the kitchen to work. The low-fidelity flow helped us arrange the four stations; the UI Kit gives them a shared visual language.
 
 从接下第一单，到把做好的烤鸭卷递给顾客，这些画面记录了我们对小店流程的设计。低保真先把四个工作区安排清楚，UI Kit 再把它们的视觉统一起来。
@@ -76,6 +71,10 @@ Wooden plaques, parchment edges, hanging clips and brass details help the interf
 ![Frames, decorations and icons](exports/ui-kit/frames_decoration.png)
 
 ## Files to use / 下载与使用
+
+See the [cooking and serving handoff](COOKING-HANDOFF-1125.md) for the original ZIP, PDF and Word files and the in-game preview. We received the files on 25 November and integrated them on 26 November.
+
+[料理与交付素材](COOKING-HANDOFF-1125.md)里有 ZIP、PDF、Word 原件和游戏内预览。这批文件于 11 月 25 日收到，26 日接入游戏。
 
 | Files / 文件 | What’s inside / 内容 |
 | --- | --- |
