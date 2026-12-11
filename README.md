@@ -12,16 +12,16 @@ Start spreading sauce when the note reaches the hit target, and keep going until
 
 ## Start your first order / 开始第一单
 
-1. Open the play link on a computer with a camera and WebGL support. Wait for the Godot loading screen to finish, then click **Start Game** and **Got it**.<br>
-   用带摄像头、支持 WebGL 的电脑打开试玩链接。等 Godot 加载完，点击 **Start Game**，读完说明后点 **Got it**。
-2. Click through the guest’s speech bubble on the right. When **Confirm Order** appears, click it, then open **Roasting Station** in the top bar.<br>
-   连续点击右侧顾客的对话框，等 **Confirm Order** 出现后接单，再点顶部的 **Roasting Station**。
-3. Click **Start Camera** in the top bar and allow access. Once the preview shows your hand, click **Start roast** below the ducks.<br>
-   点击顶部的 **Start Camera** 并允许使用相机。预览里出现手部骨架后，点烤鸭下方的 **Start roast**。
+1. Open the play link on a device with a camera and a WebGL-capable browser. If you’re on a phone, turn it sideways. Let the Godot loading bar finish, then select **Start Game** and **Got it**.<br>
+   用支持 WebGL 的浏览器打开试玩链接，设备需要有摄像头。手机先转成横屏。等 Godot 加载条走完，点 **Start Game**，读完说明后点 **Got it**。
+2. At **Order Station**, wait for the first guest to arrive. Tap through the speech bubble on the right, then select **Confirm Order** below it. When the ticket appears on the left, open **Roasting Station** in the top bar.<br>
+   在 **Order Station** 等第一位顾客到柜台。逐句点完右侧对话，再点下方的 **Confirm Order**。左侧出现小票后，点顶部的 **Roasting Station**。
+3. Select the highlighted **Start Camera** near the top right, next to **All Tickets**, and allow access. Once the preview shows your hand, click **Start roast** below the ducks.<br>
+   点右上方亮起的 **Start Camera**（在 **All Tickets** 旁边），并允许使用相机。预览里出现手部骨架后，点烤鸭下方的 **Start roast**。
 
-Keep the camera on even when using the keyboard or mouse. You can play without an account or API key. Hand tracking is bundled with the game, and video stays on your device. On a phone, turn it sideways. If the camera won’t open inside a messaging app, try Safari or Chrome. Camera support varies by device and browser.
+Keep the camera on even when using the keyboard or mouse. You can play without an account or API key. Hand tracking is bundled with the game, and video stays on your device. If the camera won’t open inside a messaging app, open the play link in Safari or Chrome. Camera support varies by device and browser.
 
-用键鼠操作也要保持相机开启。网页版不需要账号或 API 密钥，手部识别随游戏打包，画面在本机处理。手机请横屏。如果聊天软件里打不开相机，可以用 Safari 或 Chrome 打开试玩链接。相机兼容情况因设备和浏览器而异。
+用键鼠操作也要保持相机开启。网页版不需要账号或 API 密钥，手部识别随游戏打包，画面在本机处理。如果聊天软件里打不开相机，可以用 Safari 或 Chrome 打开试玩链接。相机兼容情况因设备和浏览器而异。
 
 If you are reviewing on a device without a camera, you can still open the [serving score screen](docs/images/rating_station_scores.png) and read the [test results](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查). For camera permissions, see the [browser playtest guide](docs/technical/WEB-PLAYTEST.md).
 
