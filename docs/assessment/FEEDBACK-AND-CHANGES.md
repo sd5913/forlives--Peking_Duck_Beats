@@ -19,9 +19,9 @@ A classmate found that gestures could trigger effects belonging to different scr
 
 ## Tutor reviews / Tutor 展示
 
-JIN Minyi later supplied the teacher’s original comments and proposed responses. They are reproduced in the root [README](../../README.md#teacher-feedback-and-iteration--教师反馈与迭代). The review date and exact build/version shown still need confirmation. The proposed improvements are plans, not evidence that they have been implemented; this record does not imply approval of the latest scope or final submission.
+JIN Minyi shared the tutor’s comments and planned responses. The [README’s gesture design section](../../README.md#designing-the-gestures--手势设计) explains the current choices. The review date and exact build/version shown still need confirmation. The proposed improvements are plans, not evidence that they have been implemented; this record does not imply approval of the latest scope or final submission.
 
-之后，JIN Minyi 补充了老师的原始意见及拟采取的改进方向，详见根目录 [README](../../README.md#teacher-feedback-and-iteration--教师反馈与迭代)。审阅日期及当时展示的具体版本仍待确认。改进内容属于计划，并不代表已经实现；本记录也不表示老师已认可当前全部范围或最终提交。
+JIN Minyi 补充了老师的意见和当时计划的改进。[README 的手势设计](../../README.md#designing-the-gestures--手势设计)说明了现在的做法。审阅日期及当时展示的具体版本仍待确认。改进内容属于计划，并不代表已经实现；本记录也不表示老师已认可当前全部范围或最终提交。
 
 ## Question for the 26 November review / 11 月 26 日拟提问
 
