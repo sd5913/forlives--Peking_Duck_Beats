@@ -33,16 +33,16 @@ If you are reviewing on a device without a camera, you can still open the [servi
 | --- | --- | --- |
 | Order / 点单 | Read and confirm the ticket with the mouse / 用鼠标读单、确认 | Click dialogue, Confirm Order and ticket controls / 点击对话和小票 |
 | Roast / 烤鸭 | Sweep either hand from right to left as the aura closes / 提示圈收拢时，任意一只手从右向左挥动 | 1 / 2 / 3 for the matching duck's turn or removal cue / 按对应数字翻转或取下鸭子 |
-| Slice / 片鸭 | Chop downward on the ring cue / 圆环提示时向下切 | 1 cuts; three cuts per duck, then the plate leaves automatically / 按 1 切片，每只三刀，满盘自动送出 |
+| Slice / 片鸭 | Chop downward on the ring cue / 圆环提示时向下切 | Press 1 to slice. After three cuts, the plate moves on automatically. / 按 1 切片，每只三刀，满盘自动送出 |
 | Duck / 放鸭肉 | Open your thumb and index finger, then pinch once / 拇指与食指先张开，再捏合一次 | D or click the duck card / D 或点击鸭肉卡 |
 | Sides / 配菜 | One finger for hawthorn, two for scallion, three for cucumber / 伸一根手指选山楂，两根选葱丝，三根选黄瓜 | Keys 1 / 2 / 3 or the matching card area / 对应按键或卡片区域 |
 | Sauce / 抹酱 | Hold an imaginary spoon and keep spreading until the HOLD strip ends / 像握勺子一样滑抹，持续到长条结束 | Hold S or hold the sauce card with the mouse / 按住 S 或鼠标按住抹酱区域 |
 | Roll / 卷饼 | Face both palms toward the camera, extend your fingers, then curl them down while keeping your palms in place / 双掌朝镜头，先伸指再向下弯指，手掌保持原位 | Space or click the roll card / 空格或点击卷饼卡 |
 | Serve / 交付 | Serve the finished wrap / 卷好后交付 | Click Complete Order, read the scores, then return / 点击 Complete Order，查看评分后返回 |
 
-Watch the ticket and catch its ingredients as they reach HIT TARGET. Let unwanted or duplicate food pass. For sauce, start the smear on the note's head and continue for 0.6 seconds; the sauce is added when the strip finishes. If you miss an ingredient, you can catch it on a later cycle, though the mistake stays in your score.
+Watch the ticket and catch its ingredients as they reach HIT TARGET. Let unwanted or duplicate food pass. Start spreading when the front of the sauce note reaches HIT TARGET. Keep moving for 0.6 seconds, until the strip ends and the sauce is added. If you miss an ingredient, you can catch it on a later cycle, though the mistake stays in your score.
 
-看好小票，在食材到达 HIT TARGET 时接取，需要排除或已经加过的食材就放过。抹酱要在长条起点开始，持续 0.6 秒，到末尾才算完成。漏掉的食材可以等下一轮补上，失误仍会计入评分。
+看好小票，食材到达 HIT TARGET 时再接。小票上没点的、已经加过的，就让它过去。抹酱要在长条起点开始，持续 0.6 秒，到末尾才算完成。漏掉的食材可以等下一轮补上，失误仍会计入评分。
 
 Each roast batch has three ducks. Cut each duck three times to prepare three plates; spare plates can supply later orders. A shift has five guests, each with their own recipe and patience timer. Serving shows the order, roasting and preparation scores, the guest's reaction, and a coin reward. Relaxed is the default scoring mode; Classic gives stricter grades. Your results stay in the shift history, with a summary after all five guests have been served or left.
 
@@ -95,7 +95,7 @@ To run the source, install [Godot 4.7.2 Standard](https://godotengine.org/downlo
 
 The automated checks cover a full five-guest shift, each ticket's progress, scores and history, pause and recovery, rhythm timing, and camera input handling. We also checked music playback and simulated gestures. We held several playtest rounds during development. Every teammate played, and so did people outside the team. See the [playtest record](docs/assessment/PLAYTEST-RECORD.md) and [what changed after feedback](docs/assessment/FEEDBACK-AND-CHANGES.md). For camera compatibility, try the game on the device you plan to use.
 
-自动检查覆盖五位顾客的完整流程、各单进度、评分记录、暂停恢复、节拍和相机输入，也检查了音乐播放与模拟手势。开发过程中做过多轮试玩，每位组员都玩过，也有组外参与者。试玩情况和收到反馈后的调整分别记录在案。相机兼容情况请在准备使用的设备上试一遍。
+自动检查覆盖五位顾客的完整流程、各单进度、评分记录、暂停恢复、节拍和相机输入，也检查了音乐播放与模拟手势。开发过程中做过多轮试玩，每位组员都玩过，也有组外参与者。想看看大家试玩时遇到了什么、我们后来改了哪里，可以翻翻试玩记录和反馈。相机兼容情况请在准备使用的设备上试一遍。
 
 Run `python tools/check_repository.py` to check repository files, `python -m unittest discover -s tests -v` for the Python tests, and `python tools/run_game_checks.py --godot /path/to/Godot` for the game checks. Browser camera tests use `node --test web/camera.test.mjs web/cooking-camera-worker.test.mjs`. See [web setup](docs/technical/WEB-PLAYTEST.md) for browser build instructions and the [project review](docs/assessment/FINAL-REVIEW-2026-12-06.md) for test results.
 
