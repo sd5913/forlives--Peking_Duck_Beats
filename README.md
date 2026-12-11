@@ -1,86 +1,87 @@
 # Peking Duck Beats / 节奏烤鸭
 
-**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)** · [Source / 源码](https://github.com/sd5913/forlives--Peking_Duck_Beats) · [Final review / 最终核对](docs/assessment/FINAL-REVIEW-2026-12-06.md)
+[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/) · [Source / 源码](https://github.com/sd5913/forlives--Peking_Duck_Beats) · [Project review / 项目回顾](docs/assessment/FINAL-REVIEW-2026-12-06.md)
 
-A gesture-controlled cooking rhythm game set in a Beijing roast-duck shop. Read a guest's ticket, turn and slice three ducks, catch the requested ingredients in time with the music, curl your fingers to roll the wrap, and serve it for a rating.
+Run a small Beijing roast-duck shop to the beat. Take an order, turn and slice the ducks, add the requested ingredients, then roll and serve the wrap. Your hands do the cooking: sweep to turn a duck, pinch to pick up a slice, and spread sauce along a sustained note.
 
-在北京烤鸭小店里接单、烤鸭片鸭、按音乐节拍放料，再弯曲手指卷饼并交付。面向喜欢短局料理游戏、愿意尝试身体动作输入的玩家。动作与音乐结合是主要体验；订单要求和漏接／多加的后果给操作提供目标。
+在北京烤鸭小店里，跟着节拍做一份鸭卷。接下顾客的订单后，用手势烤鸭片鸭、放料、抹酱，再把饼卷好交付。我们想把做饭时熟悉的动作放进音游里，让喜欢短局料理游戏的玩家试试用双手跟上音乐。
 
 ![Current cooking station: sustained sauce note and ingredient controls](docs/images/final-review/cooking-hold.png)
 
-Actual native rendering during a scripted HOLD check; this image is not a human camera trial. / 当前原生程序的抹酱长条检查截图，使用模拟输入，不作为真人相机试玩。
+The cooking station during an automated sauce-hold test. / 自动测试中的料理台，正在完成抹酱长条。
 
-## Play the current version / 运行当前版本
+## Getting started / 开始游戏
 
-Open the HTTPS play link on a computer with a camera and WebGL-capable browser. Click **Start Game**, read the guide and confirm the arriving guest's ticket. At **Roasting Station**, click **Start Camera**, allow video access and wait for the live hand preview before starting the roast. The default roasting entry requires a live camera feed; keyboard/mouse action fallbacks do **not** remove that gate. No account or API key is required.
+Open the play link on a computer with a camera and a browser that supports WebGL. Click Start Game, read the guide, and confirm the first guest's ticket. At Roasting Station, click Start Camera and allow camera access. Once your hand appears in the preview, you can start roasting. Keep the camera connected while using the keyboard or mouse controls too.
 
-电脑浏览器打开上方链接，进入游戏并读完说明、确认订单。到烤炉台先开启摄像头，允许视频权限，等手部预览正常后开始。**默认烤炉入口需要相机已连接**；有键鼠备用动作，但当前版本不是完全免相机的通关模式。游戏无需账号、麦克风或 API 密钥。
+用带摄像头的电脑打开试玩链接，浏览器需要支持 WebGL。点击 Start Game，读完说明后确认第一位顾客的订单。进入 Roasting Station，点击 Start Camera 并允许相机权限，等预览里出现手部骨架后开始烤鸭。使用键鼠操作时，也需要保持相机连接。
 
-Use landscape mode on phones. Phone-specific camera/WebGL behavior and each browser's permissions still need checking on the actual demonstration device. If a messaging app's embedded browser cannot open the camera, use Safari or Chrome directly. Video is processed locally on the player's device; the game sends no camera recording to a server.
+You can play directly in the browser without an account or API key. The browser version includes the hand-tracking dependencies, and video stays on your device. On a phone, use landscape mode; camera support varies by device and browser. If the camera will not open inside a messaging app, try the link in Safari or Chrome.
 
-手机使用横屏；具体机型及浏览器仍需在演示设备上确认。聊天软件内置浏览器不能开相机时，请用 Safari／Chrome 直接打开。视频和手部识别在本机处理，不上传摄像头录像。
+网页版打开即可玩，无需账号或 API 密钥，手部识别所需依赖已随游戏打包，摄像头画面留在本机处理。手机请横屏使用，相机兼容情况因设备和浏览器而异；如果在聊天软件里打不开相机，可以将链接复制到 Safari 或 Chrome。
 
-For source: install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), clone this repository, import [game/project.godot](game/project.godot), then **Run Project**. The desktop camera worker additionally needs Python dependencies from [tools/gesture-requirements.txt](tools/gesture-requirements.txt); see [camera and flow setup](docs/technical/SHIFT-FLOW.md). The browser build bundles its camera dependencies.
+To run the source, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), clone the repository, import [game/project.godot](game/project.godot), and choose Run Project. For desktop camera input, install the Python dependencies in [tools/gesture-requirements.txt](tools/gesture-requirements.txt). The [setup guide](docs/technical/SHIFT-FLOW.md) covers the camera connection and game flow.
 
-源码运行：安装 Godot 4.7.2 Standard，导入 `game/project.godot` 并运行项目。桌面相机需要另装上述 Python 依赖；网页版已经打包相机依赖。平台与当前验证范围见[最终核对](docs/assessment/FINAL-REVIEW-2026-12-06.md)。
+源码运行需要 Godot 4.7.2 Standard。克隆仓库后导入 `game/project.godot`，运行项目即可。桌面版相机还需安装上述 Python 依赖，连接步骤见运行指南。
 
-## Controls / 当前操作
+## How to play / 操作与玩法
 
-| Stage / 环节 | Camera action / 摄像头动作 | Keyboard / mouse fallback / 备用输入 |
+| Stage / 环节 | Gesture / 手势 | Keyboard or mouse / 键鼠操作 |
 | --- | --- | --- |
-| Order / 点单 | No camera action; read and confirm the ticket / 鼠标读单、确认 | Click dialogue, Confirm Order and ticket controls / 点击对话和小票 |
-| Roast / 烤鸭 | Either hand sweeps right to left as the aura closes / 左右手均可，从右向左挥动 | 1 / 2 / 3 selects the matching duck at its turn/removal cue / 对应鸭子的翻转与出炉提示 |
-| Slice / 片鸭 | Downward chopping motion on the ring cue / 圆环提示时向下切 | 1 cuts; three cuts per duck; full plates leave automatically / 每只三刀，满盘自动送出 |
-| Duck / 放鸭肉 | Open then pinch thumb/index once / 拇指与食指捏合一次 | D or click the duck card / D 或点击鸭肉卡 |
+| Order / 点单 | Read and confirm the ticket with the mouse / 用鼠标读单、确认 | Click dialogue, Confirm Order and ticket controls / 点击对话和小票 |
+| Roast / 烤鸭 | Sweep either hand from right to left as the aura closes / 提示圈收拢时，任意一只手从右向左挥动 | 1 / 2 / 3 for the matching duck's turn or removal cue / 按对应数字翻转或取下鸭子 |
+| Slice / 片鸭 | Chop downward on the ring cue / 圆环提示时向下切 | 1 cuts; three cuts per duck, then the plate leaves automatically / 按 1 切片，每只三刀，满盘自动送出 |
+| Duck / 放鸭肉 | Open your thumb and index finger, then pinch once / 拇指与食指先张开，再捏合一次 | D or click the duck card / D 或点击鸭肉卡 |
 | Sides / 配菜 | 1 = hawthorn; 2 = scallion; 3 = cucumber / 1 山楂、2 葱丝、3 黄瓜 | Keys 1 / 2 / 3 or the matching card area / 对应按键或卡片区域 |
-| Sauce / 抹酱 | Hold an imaginary spoon; slide to start and keep spreading through the HOLD strip / 握勺姿势滑抹，持续到长条结束 | Hold S or hold the sauce card with the mouse / 按住 S 或鼠标按住抹酱区域 |
-| Roll / 卷饼 | Both palms face the camera; start with fingers extended, then curl the fingers down. Keep the palms in place / 双掌朝镜头，先伸指再弯指，手掌不必移动 | Space or click the roll card / 空格或点击卷饼卡 |
-| Serve / 交付 | Complete Order after the wrap is ready / 卷好后交付 | Click Complete Order; read the scores and return / 查看评分后返回 |
+| Sauce / 抹酱 | Hold an imaginary spoon and keep spreading until the HOLD strip ends / 像握勺子一样滑抹，持续到长条结束 | Hold S or hold the sauce card with the mouse / 按住 S 或鼠标按住抹酱区域 |
+| Roll / 卷饼 | Face both palms toward the camera, extend your fingers, then curl them down while keeping your palms in place / 双掌朝镜头，先伸指再向下弯指，手掌保持原位 | Space or click the roll card / 空格或点击卷饼卡 |
+| Serve / 交付 | Serve the finished wrap / 卷好后交付 | Click Complete Order, read the scores, then return / 点击 Complete Order，查看评分后返回 |
 
-Catch only the ticket's ingredients when they reach **HIT TARGET**; let unwanted and duplicate food pass. Sauce is a **0.6-second HOLD** after accepted input, not a single hit. Missed ingredients return in later chart cycles; mistakes remain in the score. The three ducks, three cuts each and three prepared plates are preserved. Spare prepared plates can supply later accepted orders.
+Watch the ticket and catch its ingredients as they reach HIT TARGET. Let unwanted or duplicate food pass. For sauce, start the smear on the note's head and continue for 0.6 seconds; the sauce is added when the strip finishes. If you miss an ingredient, you can catch it on a later cycle, though the mistake stays in your score.
 
-只接小票所需材料，不需要或重复的食材放过。抹酱接受输入后需持续 **0.6 秒**，长条完成才加酱和计分。漏料可等下一轮补，失误不会清零。保留三只鸭、每只三刀、三盘备料；余下备料可供后续已接订单使用。
+看好小票，在食材到达 HIT TARGET 时接取，需要排除或已经加过的食材就放过。抹酱要在长条起点开始，持续 0.6 秒，到末尾才算完成。漏掉的食材可以等下一轮补上，失误仍会计入评分。
 
-Default play receives five guests in sequence. The same ticket carries its recipe, food, timing and character profile through all stations. Results show the actual order/wait, roast and preparation scores, customer reaction and a visual coin reward. **Relaxed** is the default score profile; **Classic** is stricter. Returning preserves the shift history; five served or expired orders lead to the summary.
+Each roast batch has three ducks. Cut each duck three times to prepare three plates; spare plates can supply later orders. A shift has five guests, each with their own recipe and patience timer. Serving shows the order, roasting and preparation scores, the guest's reaction, and a coin reward. Relaxed is the default scoring mode; Classic gives stricter grades. Your results stay in the shift history, with a summary after all five guests have been served or left.
 
-默认顺序接待五单；配方、食物、时间及顾客身份随同一张订单流转。结算依次展示真实三站分数、顾客反馈和铜钱视觉奖励。默认 Relaxed，Classic 更严格；返回保留记录，五单交付或超时后汇总。
+每批烤三只鸭，每只切三刀，得到三盘备料，剩余备料可以接着用于后续订单。一轮营业接待五位顾客，各有配方和等待时间。交付后会显示点单、烤制和料理三项分数，以及顾客反馈和铜钱奖励。默认使用 Relaxed 评分，Classic 更严格。每单结果会留在营业记录里，五位顾客全部交付或离开后显示汇总。
 
-**Esc / Pause** pauses the whole shift; **M** mutes without moving the rhythm clock. Switching stations or reading tickets suspends that rhythm round while kitchen patience continues. Changing browser focus clears held inputs but does not automatically pause the game.
+Esc or Pause pauses the whole shift. M mutes the music while keeping the beat clock running. Switching stations or reading tickets pauses the current rhythm round while the guest keeps waiting. Switching to another window clears held inputs; use Pause if you need a break.
 
-Esc／暂停按钮暂停整轮，M 静音且保留节拍。换站或看订单时当前音游暂停、耐心继续；切到别的窗口不会自动暂停。
+Esc 或暂停按钮可以暂停整轮营业，M 静音后节拍照常继续。换站或查看订单时，当前音游暂停，顾客的等待时间仍会减少。切到其他窗口会清空持续输入，需要离开时记得先暂停。
 
-## Teacher feedback and iteration / 教师反馈与迭代
+## Designing the gestures / 手势设计
 
-The latest tutor comments supplied by the team asked for fewer gestures that relate to cooking, rather than unrelated number choices. We kept 1–3 only for distinguishing side ingredients, and use sweep/chop, duck pinch, sustained sauce spreading and two-hand finger curls for the cooking actions. These are deliberate input abstractions; camera comfort and clarity must be checked with players, not inferred from test counts.
+Our tutor asked us to use fewer gestures and connect them more closely to cooking. We chose actions players might already associate with making a duck wrap: turning, chopping, picking up food, spreading sauce and curling a wrap closed. We kept 1, 2 and 3 for the side ingredients so players can quickly tell hawthorn, scallion and cucumber apart.
 
-根据组内提供的最新老师反馈，手势要少、与做饭有关。1–3 仅用于区分配菜，其余采用挥动／切、捏取、持续抹酱、双手弯指。早期的“增加复杂手势”提案保留在历史记录中，不再当作当前方向。真实试玩与自动检查分开记录。
+老师建议减少手势种类，让动作更贴近做饭。我们据此选择翻转、切片、捏取、抹酱和卷饼这些容易联想到实际操作的动作。山楂、葱丝和黄瓜仍用 1、2、3 区分，方便玩家在节拍中快速选料。
 
-- [Final review: requirements, evidence and remaining gaps / 要求、证据与缺项](docs/assessment/FINAL-REVIEW-2026-12-06.md)
-- [Feedback and changes / 反馈与修改](docs/assessment/FEEDBACK-AND-CHANGES.md)
-- [Playtest record / 真人试玩记录](docs/assessment/PLAYTEST-RECORD.md)
-- [Current gesture contract / 当前手势与判定说明](docs/technical/COOKING-MOTION-INTEGRATION.md)
+The [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) follow these changes through development. Earlier gesture ideas are kept in the project history; the [gesture guide](docs/technical/COOKING-MOTION-INTEGRATION.md) describes the current actions and timing.
 
-## Team work and sources / 协作与来源
+反馈记录里可以看到这些动作如何逐步调整，早期方案保留在项目历史中，当前操作和判定方式见手势说明。
 
-[Shared project board](https://github.com/orgs/sd5913/projects/23) · [Weekly progress](docs/WEEKLY-PROGRESS.md) · [Contribution process](CONTRIBUTING.md) · [Credits and AI disclosure](CREDITS.md) · [Design archive / Figma](docs/design/README.md)
+## Team and credits / 团队与致谢
 
-| Contributor | Traceable work / 可追溯成果 |
+| Contributor | Work / 负责内容 |
 | --- | --- |
-| JIN Minyi / IceyHikari | Order counter, shared flow and integration, input checks and delivery documentation / 点单、整合、检查及交付文档 |
-| MiaJiao5 | Shared UI and roasting gesture refinements / 公共 UI 与烤鸭手势调整 |
-| Enmin Wu / deadlytomatovo | Cooking rhythm components, roasting/slicing rhythm and sound / 音游组件、烤鸭片鸭及声音 |
-| ZHANGYan-Sybil | Serving/results, customer states, sauce and two-hand playability refinements / 结算、顾客状态、抹酱及双手调整 |
+| JIN Minyi / IceyHikari | Order counter, shared flow, integration, input checks and documentation / 点单、公共流程、整合、输入检查及文档 |
+| MiaJiao5 | Shared UI and roasting gestures / 公共 UI 与烤鸭手势 |
+| Enmin Wu / deadlytomatovo | Cooking rhythm, roasting and slicing rhythm, sound / 料理音游、烤鸭片鸭节奏及声音 |
+| ZHANGYan-Sybil | Serving, results, customer states, sauce and two-hand controls / 交付、结算、顾客状态、抹酱及双手操作 |
 
-The project uses team artwork, AI-assisted art/code and fixed-tempo music, with sources and tools described in Credits. The camera uses MediaPipe hand tracking; the game does not generate music or extract arbitrary songs' beats during play. Contribution history includes design and integration as well as code.
+We built the game with Godot and MediaPipe hand tracking. The artwork and music came from the team, with AI assistance on some art and code. Asset sources, tools and acknowledgements are in [Credits](CREDITS.md).
 
-项目素材、AI 辅助及音频来源见致谢。摄像头使用 MediaPipe 手部跟踪；运行时不生成音乐，也不自动分析任意歌曲。设计、整合和测试均按实际成果记录。
+游戏使用 Godot 开发，通过 MediaPipe 跟踪手部。美术和音乐由组内提供，部分美术与代码使用了 AI 辅助，具体来源和工具见致谢。
 
-## Verification and limits / 验证与限制
+[Project board](https://github.com/orgs/sd5913/projects/23) · [Weekly progress](docs/WEEKLY-PROGRESS.md) · [Contribution guide](CONTRIBUTING.md) · [Design archive / Figma](docs/design/README.md)
 
-Automated checks cover the five-guest loop, per-ticket state, score/history, pause, errors/recovery, chart timing, camera message handling and simulated gestures. Actual music-player checks are separate from silent simulations. JIN Minyi confirmed another group member completed an order on their own computer; device, exact build and input method were not supplied. This is not a measured recognition-accuracy or all-device certification.
+## Development and playtesting / 开发与试玩
 
-自动检查覆盖完整订单、计分记录、异常恢复、节拍和模拟手势；实际音乐播放检查另行记录。JIN Minyi 已确认有组员在自己的电脑完成一单，具体设备、版本和输入方式未说明，不据此声称已测得识别率或所有设备兼容。
+The automated checks cover a full five-guest shift, each ticket's progress, scores and history, pause and recovery, rhythm timing, and camera input handling. We also checked music playback and simulated gestures. A group member has completed an order on their own computer; the [playtest record](docs/assessment/PLAYTEST-RECORD.md) has the available session details. For camera compatibility, try the game on the device you plan to use.
 
-Run checks with `python tools/check_repository.py`, `python -m unittest discover -s tests -v`, and `python tools/run_game_checks.py --godot /path/to/Godot`. Browser checks use `node --test web/camera.test.mjs web/cooking-camera-worker.test.mjs`. See [web setup](docs/technical/WEB-PLAYTEST.md) and the final review for the exact validation scope.
+自动检查覆盖五位顾客的完整流程、各单进度、评分记录、暂停恢复、节拍和相机输入，也检查了音乐播放与模拟手势。已有组员在自己的电脑完成订单，现有试玩信息见记录。相机兼容情况请在准备使用的设备上试一遍。
 
-Course submission uses this same public **sd5913-owned repository URL**, not only the play link. The [course brief](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md) sets the deadline at **6 December 2026, 23:59 Hong Kong time**; follow the actual Canvas settings and retain the receipt.
+Run `python tools/check_repository.py` to check repository files, `python -m unittest discover -s tests -v` for the Python tests, and `python tools/run_game_checks.py --godot /path/to/Godot` for the game checks. Browser camera tests use `node --test web/camera.test.mjs web/cooking-camera-worker.test.mjs`. See [web setup](docs/technical/WEB-PLAYTEST.md) for browser build instructions and the [project review](docs/assessment/FINAL-REVIEW-2026-12-06.md) for test results.
+
+This is a group project for [Programming for Artists and Designers](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md). The course submission deadline was 6 December 2026, 23:59 Hong Kong time, using the shared sd5913 repository linked above.
+
+本项目为 Programming for Artists and Designers 小组作业，课程提交截止时间为香港时间 2026 年 12 月 6 日 23:59，提交链接为上方 sd5913 组织下的共享仓库。
