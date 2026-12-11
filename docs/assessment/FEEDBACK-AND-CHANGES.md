@@ -4,6 +4,18 @@ Recorded on 25 November 2026 from the team's recollection supplied by JIN Minyi.
 
 本记录于 2026 年 11 月 25 日根据我（JIN Minyi）补充的组内回忆整理。原试玩日期、当时版本与会议记录位置仍待确认。下文区分转述经历、之后的代码核对与自动检查，不补造逐字原话。
 
+## From feedback to changes / 试玩后改了什么
+
+| Feedback / 试玩反馈 | What changed / 做了什么 | Where to verify / 去哪里看 |
+| --- | --- | --- |
+| A gesture could trigger an action from another station. / 换站后，手势可能触发别处的操作。 | Changing context clears the old input. The player releases the pose before making the next gesture. / 换站时清掉旧输入，松开手势后再接收新动作。 | [Station rules / 工作区规则](../technical/SHIFT-FLOW.md#rules-and-state--规则与状态) · [Input test / 输入测试](../../game/tests/test_shift_udp.gd) |
+| Players had trouble timing sauce with the music. / 抹酱难触发，动作也不好跟上音乐。 | A straight spreading motion starts the note. Continue for 0.6 seconds to add sauce, with the cues on the 100 BPM beat grid. / 直线滑抹起手，保持 0.6 秒才加上酱，音符对齐 100 BPM 的节拍。 | [Timing change / 节拍调整](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/44) · [Hold test / 长条测试](../../game/tests/test_sauce_hold.gd) |
+| Players wanted clearer feedback when using both hands. / 双手操作时反馈不够清楚。 | The preview shows both hands. To roll the wrap, keep both palms in place and curl your fingers. / 预览里显示双手，卷饼时保持双掌原位，再把手指弯下来。 | [Roll change / 卷饼改动](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/42) · [Mirrored input check / 镜像检查](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/43) · [Timing test / 动作时序测试](../../game/tests/test_cooking_motion_timing.gd) |
+
+The [playtest record](PLAYTEST-RECORD.md) covers the rounds with teammates and outside participants. The tests above check how the game responds to those inputs.
+
+[试玩记录](PLAYTEST-RECORD.md)记下组内外参与的多轮试玩。表中测试用来核对游戏接到这些输入时会怎样响应。
+
 ## Teammate trial / 同学试玩
 
 A classmate found that gestures could trigger effects belonging to different screens. We revised the gesture interaction, isolated it between screens, and changed poses to make them more distinguishable. That is the reported feedback-to-design change; the exact previous and revised pose set should be linked from the original meeting record before claiming a specific mapping was validated.
