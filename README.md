@@ -32,7 +32,7 @@ If you are reviewing on a device without a camera, you can still open the [servi
 | Stage / 环节 | Gesture / 手势 | Keyboard or mouse / 键鼠操作 |
 | --- | --- | --- |
 | Order / 点单 | Read and confirm the ticket with the mouse / 用鼠标读单、确认 | Click dialogue, Confirm Order and ticket controls / 点击对话和小票 |
-| Roast / 烤鸭 | Sweep either hand from right to left as the aura closes / 提示圈收拢时，任意一只手从右向左挥动 | 1 / 2 / 3 for the matching duck's turn or removal cue / 按对应数字翻转或取下鸭子 |
+| Roast / 烤鸭 | Sweep either hand from right to left as the aura closes / 提示圈收拢时，任意一只手从右向左挥动 | Press 1, 2 or 3 when that duck is ready to turn or take off the heat / 哪只鸭子出现提示，就按对应的 1、2 或 3 翻面或取下 |
 | Slice / 片鸭 | Chop downward on the ring cue / 圆环提示时向下切 | Press 1 to slice. After three cuts, the plate moves on automatically. / 按 1 切片，每只三刀，满盘自动送出 |
 | Duck / 放鸭肉 | Open your thumb and index finger, then pinch once / 拇指与食指先张开，再捏合一次 | D or click the duck card / D 或点击鸭肉卡 |
 | Sides / 配菜 | One finger for hawthorn, two for scallion, three for cucumber / 伸一根手指选山楂，两根选葱丝，三根选黄瓜 | Keys 1 / 2 / 3 or the matching card area / 对应按键或卡片区域 |
@@ -44,19 +44,19 @@ Watch the ticket and catch its ingredients as they reach HIT TARGET. Let unwante
 
 看好小票，食材到达 HIT TARGET 时再接。小票上没点的、已经加过的，就让它过去。抹酱要在长条起点开始，持续 0.6 秒，到末尾才算完成。漏掉的食材可以等下一轮补上，失误仍会计入评分。
 
-Each roast batch has three ducks. Cut each duck three times to prepare three plates; spare plates can supply later orders. A shift has five guests, each with their own recipe and patience timer. Serving shows the order, roasting and preparation scores, the guest's reaction, and a coin reward. Relaxed is the default scoring mode; Classic gives stricter grades. Your results stay in the shift history, with a summary after all five guests have been served or left.
+Each roast batch has three ducks. Cut each duck three times to prepare three plates; spare plates can supply later orders. A shift has five guests, each with their own recipe and a countdown. When you serve a wrap, you’ll see the order, roasting and preparation scores, the guest’s reaction, and how many coins you earned. Relaxed is the default scoring mode; Classic gives stricter grades. Your results stay in the shift history, with a summary after all five guests have been served or left.
 
-每批烤三只鸭，每只切三刀，得到三盘备料，剩余备料可以接着用于后续订单。一轮营业接待五位顾客，各有配方和等待时间。交付后会显示点单、烤制和料理三项分数，以及顾客反馈和铜钱奖励。默认使用 Relaxed 评分，Classic 更严格。每单结果会留在营业记录里，五位顾客全部交付或离开后显示汇总。
+每批烤三只鸭，每只切三刀，得到三盘备料，剩余备料可以接着用于后续订单。一轮营业接待五位顾客，各有配方和等待时间。交付后会显示点单、烤制和料理三项分数，以及顾客反馈和铜钱奖励。默认使用 Relaxed 评分，Classic 更严格。每单结果会留在营业记录里，等五位顾客都拿到鸭卷或离开后，再看这一轮的汇总。
 
-Esc or Pause pauses the whole shift. M mutes the music while keeping the beat clock running. Switching stations or reading tickets pauses the current rhythm round while the guest keeps waiting. Switching to another window clears held inputs; use Pause if you need a break.
+Esc or Pause pauses the whole shift. M mutes the music while keeping the beat clock running. Switching stations or reading a ticket pauses the rhythm round, but the guest’s countdown keeps running. If you switch windows, the game releases any input you’re holding. Use Pause if you need a break.
 
-Esc 或暂停按钮可以暂停整轮营业，M 静音后节拍照常继续。换站或查看订单时，当前音游暂停，顾客的等待时间仍会减少。切到其他窗口会清空持续输入，需要离开时记得先暂停。
+Esc 或暂停按钮可以暂停整轮营业，M 静音后节拍照常继续。换站或查看小票时，当前音游会暂停，但顾客的倒计时还在走。切到其他窗口时，按住的操作会中断。要离开一会儿，记得先暂停。
 
 ## Designing the gestures / 手势设计
 
-Our tutor asked us to use fewer gestures and connect them more closely to cooking. We chose actions players might already associate with making a duck wrap: turning, chopping, picking up food, spreading sauce and curling a wrap closed. We kept 1, 2 and 3 for the side ingredients so players can quickly tell hawthorn, scallion and cucumber apart.
+Our tutor asked us to use fewer gestures and connect them more closely to cooking. So we kept the motions you’d use in the kitchen: turning the duck, chopping, picking up food, spreading sauce and rolling the wrap. We kept 1, 2 and 3 for the side ingredients so players can quickly tell hawthorn, scallion and cucumber apart.
 
-老师建议减少手势种类，让动作更贴近做饭。我们据此选择翻转、切片、捏取、抹酱和卷饼这些容易联想到实际操作的动作。山楂、葱丝和黄瓜仍用 1、2、3 区分，方便玩家在节拍中快速选料。
+老师建议减少手势种类，让动作更贴近做饭。我们就从做鸭卷的动作里挑：翻鸭、切片、捏取食材、抹酱和卷饼。山楂、葱丝和黄瓜仍用 1、2、3 区分，方便玩家在节拍中快速选料。
 
 The [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) follow these changes through development. Earlier gesture ideas are kept in the project history; the [gesture guide](docs/technical/COOKING-MOTION-INTEGRATION.md) describes the current actions and timing.
 
