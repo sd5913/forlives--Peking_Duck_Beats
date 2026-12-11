@@ -1,28 +1,27 @@
 # Peking Duck Beats / 节奏烤鸭
 
-[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/) · [Source / 源码](https://github.com/sd5913/forlives--Peking_Duck_Beats) · [Project review / 项目回顾](docs/assessment/FINAL-REVIEW-2026-12-06.md)
+**[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/)** · [Project evidence / 项目评阅资料](docs/assessment/FINAL-REVIEW-2026-12-06.md)
 
 Run a small Beijing roast-duck shop to the beat. Take an order, turn and slice the ducks, add the requested ingredients, then roll and serve the wrap. Your hands do the cooking: sweep to turn a duck, pinch to pick up a slice, and spread sauce along a sustained note.
 
 在北京烤鸭小店里，跟着节拍做一份鸭卷。接下顾客的订单后，用手势烤鸭片鸭、放料、抹酱，再把饼卷好交付。我们想把做饭时熟悉的动作放进音游里，让喜欢短局料理游戏的玩家试试用双手跟上音乐。
 
-![Current cooking station: sustained sauce note and ingredient controls](docs/images/final-review/cooking-hold.png)
+![The cooking station with a sauce HOLD note and ingredient cards](docs/images/final-review/cooking-hold.png)
 
-The cooking station during an automated sauce-hold test. / 自动测试中的料理台，正在完成抹酱长条。
+Start spreading sauce when the note reaches the hit target, and keep going until the strip ends. / 长条到达判定线时开始抹酱，一直抹到末尾。
 
-## Getting started / 开始游戏
+## Start your first order / 开始第一单
 
-Open the play link on a computer with a camera and a browser that supports WebGL. Click Start Game, read the guide, and confirm the first guest's ticket. At Roasting Station, click Start Camera and allow camera access. Once your hand appears in the preview, you can start roasting. Keep the camera connected while using the keyboard or mouse controls too.
+1. Open the play link on a computer with a camera and WebGL support. Click **Start Game**.<br>
+   用带摄像头、支持 WebGL 的电脑打开试玩链接，点击 **Start Game**。
+2. Read the guide and confirm the first guest’s order.<br>
+   看完说明，确认第一位顾客的订单。
+3. At **Roasting Station**, click **Start Camera** and allow access. Start roasting when your hand appears in the preview.<br>
+   到 **Roasting Station** 点击 **Start Camera**，允许使用相机。预览里出现手部骨架后，就可以开始烤鸭。
 
-用带摄像头的电脑打开试玩链接，浏览器需要支持 WebGL。点击 Start Game，读完说明后确认第一位顾客的订单。进入 Roasting Station，点击 Start Camera 并允许相机权限，等预览里出现手部骨架后开始烤鸭。使用键鼠操作时，也需要保持相机连接。
+Keep the camera on even when using the keyboard or mouse. You can play without an account or API key. Hand tracking is bundled with the game, and video stays on your device. On a phone, turn it sideways. If the camera won’t open inside a messaging app, try Safari or Chrome. Camera support varies by device and browser.
 
-You can play directly in the browser without an account or API key. The browser version includes the hand-tracking dependencies, and video stays on your device. On a phone, use landscape mode; camera support varies by device and browser. If the camera will not open inside a messaging app, try the link in Safari or Chrome.
-
-网页版打开即可玩，无需账号或 API 密钥，手部识别所需依赖已随游戏打包，摄像头画面留在本机处理。手机请横屏使用，相机兼容情况因设备和浏览器而异；如果在聊天软件里打不开相机，可以将链接复制到 Safari 或 Chrome。
-
-To run the source, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), clone the repository, import [game/project.godot](game/project.godot), and choose Run Project. For desktop camera input, install the Python dependencies in [tools/gesture-requirements.txt](tools/gesture-requirements.txt). The [setup guide](docs/technical/SHIFT-FLOW.md) covers the camera connection and game flow.
-
-源码运行需要 Godot 4.7.2 Standard。克隆仓库后导入 `game/project.godot`，运行项目即可。桌面版相机还需安装上述 Python 依赖，连接步骤见运行指南。
+用键鼠操作也要保持相机开启。网页版不需要账号或 API 密钥，手部识别随游戏打包，画面在本机处理。手机请横屏。如果聊天软件里打不开相机，可以用 Safari 或 Chrome 打开试玩链接。相机兼容情况因设备和浏览器而异。
 
 ## How to play / 操作与玩法
 
@@ -32,7 +31,7 @@ To run the source, install [Godot 4.7.2 Standard](https://godotengine.org/downlo
 | Roast / 烤鸭 | Sweep either hand from right to left as the aura closes / 提示圈收拢时，任意一只手从右向左挥动 | 1 / 2 / 3 for the matching duck's turn or removal cue / 按对应数字翻转或取下鸭子 |
 | Slice / 片鸭 | Chop downward on the ring cue / 圆环提示时向下切 | 1 cuts; three cuts per duck, then the plate leaves automatically / 按 1 切片，每只三刀，满盘自动送出 |
 | Duck / 放鸭肉 | Open your thumb and index finger, then pinch once / 拇指与食指先张开，再捏合一次 | D or click the duck card / D 或点击鸭肉卡 |
-| Sides / 配菜 | 1 = hawthorn; 2 = scallion; 3 = cucumber / 1 山楂、2 葱丝、3 黄瓜 | Keys 1 / 2 / 3 or the matching card area / 对应按键或卡片区域 |
+| Sides / 配菜 | One finger for hawthorn, two for scallion, three for cucumber / 伸一根手指选山楂，两根选葱丝，三根选黄瓜 | Keys 1 / 2 / 3 or the matching card area / 对应按键或卡片区域 |
 | Sauce / 抹酱 | Hold an imaginary spoon and keep spreading until the HOLD strip ends / 像握勺子一样滑抹，持续到长条结束 | Hold S or hold the sauce card with the mouse / 按住 S 或鼠标按住抹酱区域 |
 | Roll / 卷饼 | Face both palms toward the camera, extend your fingers, then curl them down while keeping your palms in place / 双掌朝镜头，先伸指再向下弯指，手掌保持原位 | Space or click the roll card / 空格或点击卷饼卡 |
 | Serve / 交付 | Serve the finished wrap / 卷好后交付 | Click Complete Order, read the scores, then return / 点击 Complete Order，查看评分后返回 |
@@ -59,6 +58,14 @@ The [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) follow these chang
 
 反馈记录里可以看到这些动作如何逐步调整，早期方案保留在项目历史中，当前操作和判定方式见手势说明。
 
+## Project evidence / 项目评阅
+
+| [Course criterion / 课程评分项](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md#how-it-is-marked) | What to look at / 从哪里看 |
+| --- | --- |
+| Creative idea / 创意 · 25% | Sweep to turn a duck, chop in time, and keep moving through a sauce note. The [design archive](docs/design/README.md) shows the four stations, and the [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) show how tutor feedback shaped the gestures. / 翻鸭、切片和持续抹酱跟着节拍做。设计归档展示四个工作区，反馈记录交代了手势如何根据老师的意见调整。 |
+| Code / 代码 · 50% | Play one order from the counter to the score screen. The [shared shift guide](docs/technical/SHIFT-FLOW.md) maps the order state, station handoffs and camera input. The [game tests](game/tests/test_shift_flow.gd) and [review results](docs/assessment/FINAL-REVIEW-2026-12-06.md) cover the five-guest shift, timing, scoring and recovery. / 从接单玩到评分，可以直接体验完整流程。统一营业说明、游戏测试和核对结果记录了订单、换站、相机、计时、评分和异常恢复。 |
+| Execution / 执行 · 25% | The [project board](https://github.com/orgs/sd5913/projects/23), [weekly progress](docs/WEEKLY-PROGRESS.md) and [playtest record](docs/assessment/PLAYTEST-RECORD.md) show who took on the work, what changed after feedback, and what a teammate played through. / 看板、周进度和试玩记录可以追溯谁负责哪一块、收到反馈后改了什么，以及组员实际玩到了哪里。 |
+
 ## Team and credits / 团队与致谢
 
 | Contributor | Work / 负责内容 |
@@ -72,9 +79,13 @@ We built the game with Godot and MediaPipe hand tracking. The artwork and music 
 
 游戏使用 Godot 开发，通过 MediaPipe 跟踪手部。美术和音乐由组内提供，部分美术与代码使用了 AI 辅助，具体来源和工具见致谢。
 
-[Project board](https://github.com/orgs/sd5913/projects/23) · [Weekly progress](docs/WEEKLY-PROGRESS.md) · [Contribution guide](CONTRIBUTING.md) · [Design archive / Figma](docs/design/README.md)
+[Contribution guide / 贡献指南](CONTRIBUTING.md) · [Design archive / Figma 归档](docs/design/README.md)
 
 ## Development and playtesting / 开发与试玩
+
+To run the source, install [Godot 4.7.2 Standard](https://godotengine.org/download/archive/4.7.2-stable/), clone the repository, import [game/project.godot](game/project.godot), and choose Run Project. For desktop camera input, install [the Python dependencies](tools/gesture-requirements.txt) and follow the [setup guide](docs/technical/SHIFT-FLOW.md).
+
+本地运行时，安装 Godot 4.7.2 Standard，克隆仓库，导入 `game/project.godot` 后运行项目。使用桌面相机时，按运行指南安装 Python 依赖并连接相机。
 
 The automated checks cover a full five-guest shift, each ticket's progress, scores and history, pause and recovery, rhythm timing, and camera input handling. We also checked music playback and simulated gestures. A group member has completed an order on their own computer; the [playtest record](docs/assessment/PLAYTEST-RECORD.md) has the available session details. For camera compatibility, try the game on the device you plan to use.
 
@@ -82,6 +93,4 @@ The automated checks cover a full five-guest shift, each ticket's progress, scor
 
 Run `python tools/check_repository.py` to check repository files, `python -m unittest discover -s tests -v` for the Python tests, and `python tools/run_game_checks.py --godot /path/to/Godot` for the game checks. Browser camera tests use `node --test web/camera.test.mjs web/cooking-camera-worker.test.mjs`. See [web setup](docs/technical/WEB-PLAYTEST.md) for browser build instructions and the [project review](docs/assessment/FINAL-REVIEW-2026-12-06.md) for test results.
 
-This is a group project for [Programming for Artists and Designers](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md). The course submission deadline was 6 December 2026, 23:59 Hong Kong time, using the shared sd5913 repository linked above.
-
-本项目为 Programming for Artists and Designers 小组作业，课程提交截止时间为香港时间 2026 年 12 月 6 日 23:59，提交链接为上方 sd5913 组织下的共享仓库。
+This is our group project for [Programming for Artists and Designers](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md). / 这是我们在 Programming for Artists and Designers 课程里做的小组项目。

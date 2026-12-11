@@ -1,16 +1,16 @@
 # Playtest record / 试玩记录
 
-The template below remains available for detailed sessions. The confirmation recorded first is a limited team report, not an assistant-observed human trial. Use one copy per actual session. The course requires another person to experience the project; trying before an explanation is a useful way to check learnability, not an additional requirement stated in the group brief. A public name or signature is not requested by that brief.
+## Team playtest confirmed on 6 December 2026 / 12 月 6 日确认的组内试玩
 
-下方保留详细试玩模板；本次确认记录为有限的组内转述，不是助手现场观察。每次真实试玩填写一份。课程要求他人体验；先不解释玩法有助检查可理解性，但不是小组要求新增的硬性条件。当前要求未要求公开姓名或签名。
+JIN Minyi confirmed that a teammate played on their own computer and completed one order, from accepting the ticket to serving the wrap. The session date, game version, device, browser, controls and any help needed were unrecorded. The latest mirrored finger-curl controls have yet to be confirmed in a separate camera playtest.
 
-## Confirmation recorded 6 December 2026 / 12 月 6 日确认
-
-JIN Minyi answered “有” when asked whether another group member used their own computer to complete the current game from accepting an order through delivery. Record only that confirmation. The session date, exact build, OS/browser, input method, help needed and outcome details were not supplied. Do not infer that the newest mirrored finger-curl revision was independently camera-tested or that no bugs occurred.
-
-JIN Minyi 对“是否有组员在自己的电脑从接单一直玩到交付”回答“有”。据实记录这一确认；实际日期、精确版本、平台／浏览器、输入方式、是否需帮助与具体反馈未说明。不据此认定最新镜像弯指版本已完成独立真人相机复测，也不推断没有问题。
+JIN Minyi 确认，有一位组员在自己的电脑上从接单玩到交付，完成了一单。实际试玩日期、游戏版本、设备、浏览器、操作方式和是否需要帮助均无记录。最新一版镜像弯指操作仍待单独的相机试玩确认。
 
 ## Detailed session template / 详细记录模板
+
+Use one copy per session. To see how easily someone picks up the game, let them try before explaining the controls. A tester can use a nickname or an anonymous ID.
+
+每次试玩填一份。想知道新玩家能不能自己上手，可以先让对方试，再解释操作。试玩者可以用昵称或匿名代号。
 
 | Field / 项目 | Actual record / 真实记录 |
 | --- | --- |
@@ -30,6 +30,6 @@ Tasks: read and accept a ticket; use stations to make a wrap; inspect another ti
 | --- | --- | --- | --- |
 | 待填 | 待填 | 待填 | 未复测或待填真实结果 |
 
-Separate the tester's paraphrased feedback, direct observations and team interpretation. Use quotation marks only for words actually recorded. Link a resulting issue/PR if one exists. Do not label CI or assistant runs as a human session.
+Keep player feedback, what you observed and what the team concluded separate. Quote only words you wrote down, and link any issue or PR that came out of the session. Automated checks are recorded with the [project review](FINAL-REVIEW-2026-12-06.md).
 
-分清转述反馈、直接观察与小组判断；只有实际记录的原话才加引号。若已产生改动，附任务／PR；CI 或助手操作不记作真人试玩。
+分别记录玩家说了什么、现场看到了什么，以及小组怎么判断。只给实际记下的原话加引号，有后续修改就附上对应的任务或 PR。自动测试见[项目回顾](FINAL-REVIEW-2026-12-06.md)。
