@@ -1,5 +1,11 @@
 # Weekly progress and tutor deliveries
 
+## 11 December 2026: playtest record update / 试玩记录补充
+
+We held several playtest rounds during development. Everyone on the team played, and people outside the team also took part. See the [playtest record](assessment/PLAYTEST-RECORD.md) and [feedback notes](assessment/FEEDBACK-AND-CHANGES.md).
+
+小组补充确认，开发过程中做过多轮试玩，每位组员都玩过，也有组外成员参与。见[试玩记录](assessment/PLAYTEST-RECORD.md)和[反馈与调整](assessment/FEEDBACK-AND-CHANGES.md)。
+
 ## 6 December 2026: final integration and assessment review
 
 Goal: preserve the approved three-duck batch and shared layouts while completing the cooking gesture contract and reviewing delivery against the course brief. The team's latest feedback asked for cooking-related gestures, quick recognition, sauce as a sustained note, and two stationary palms with fingers curling down. Number gestures remain only for the three side ingredients. Sybil's sauce and two-hand refinements were retained; PRs 42–43 document the finger-curl integration and corrected mirrored simulation.

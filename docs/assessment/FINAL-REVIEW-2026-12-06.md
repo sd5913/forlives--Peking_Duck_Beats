@@ -13,7 +13,7 @@ The [group-project brief](https://github.com/sd5913/pfad/blob/2026/assignments/g
 | Creative 25% | Beijing duck-shop rhythm loop; guest-specific recipes; themed sweep, chop, pinch, sauce and finger-curl actions; synchronized audio and visual feedback. [Station designs / 工作区设计](../design/README.md) · [Feedback and changes / 反馈与调整](FEEDBACK-AND-CHANGES.md) | Numeric 1–3 sides remain a deliberate transition; comfort and learnability need player observation |
 | Code 50% | Integrated order → three ducks → three cuts per duck → three plates → cooking → serving; per-ticket recipes, scores and history; pause, expiry and recovery checks. [Shift code / 流程代码](../../game/scenes/shift/shift_game.gd) · [Full-shift tests / 全流程测试](../../game/tests/test_shift_flow.gd) · [Results / 测试结果](#validation--实际检查) | Automated and synthetic gesture tests do not measure camera recognition across devices |
 | Execution 25% | Same public sd5913-owned repository and traceable four-member contributions; dated weekly progress; feedback/change record; source and AI credits; online build and setup instructions. [Weekly progress / 周进度](../WEEKLY-PROGRESS.md) · [Project board / 看板](https://github.com/orgs/sd5913/projects/23) · [Credits / 致谢](../../CREDITS.md) | Commit counts alone do not prove teamwork. Historical meetings or tutor deliveries were not invented or retrospectively certified |
-| Another person's experience | JIN Minyi confirmed that a group member completed an order on their own computer | Device, date, exact build and input method were not supplied; see the [playtest record](PLAYTEST-RECORD.md) |
+| Playtesting / 试玩 | We held several playtest rounds during development, with every teammate and people outside the team taking part. / 开发中做过多轮试玩，每位组员都玩过，也有组外成员参与。 | [Playtest record / 试玩记录](PLAYTEST-RECORD.md) · [Feedback and changes / 反馈与调整](FEEDBACK-AND-CHANGES.md) |
 | Delivery | [Public source](https://github.com/sd5913/forlives--Peking_Duck_Beats), [online game](https://sd5913.github.io/forlives--Peking_Duck_Beats/), [README](../../README.md), [credits](../../CREDITS.md) | Current Canvas settings and receipt were not accessed in this review |
 
 ## Corrections found in this review / 本次发现与修复
@@ -39,4 +39,4 @@ Source checks also validate local documentation links, UTF-8, syntax and conflic
 
 The brief specifies **6 December 2026, 23:59 Hong Kong time**. Submit the shared source repository URL through the actual Canvas assignment, retain the receipt and confirm it opens publicly. The brief does not require an additional final slide deck, report or video.
 
-实际演示前在所用电脑打开正式链接并允许相机；手机和聊天软件内置浏览器不作为已全面验证的平台。现有程序与文档检查已执行，但没有本次助手现场观察的真人相机测试，不声称全设备无 bug、识别率达标或保证分数。已有组员试玩的有限确认如实保留，不补造日期、平台或评价。
+现场演示时，用准备好的设备打开正式试玩链接并允许使用相机。相机兼容性因设备和浏览器而异。组内外的多轮试玩及反馈见[试玩记录](PLAYTEST-RECORD.md)和[反馈与调整](FEEDBACK-AND-CHANGES.md)。

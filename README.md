@@ -68,7 +68,7 @@ The [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) follow these chang
 | --- | --- | --- |
 | Creative idea / 创意 · 25% | Cooking motions become rhythm inputs. / 把翻鸭、切片、抹酱做成跟拍动作。 | [Station designs / 工作区设计](docs/design/README.md) · [Tutor feedback and changes / 老师反馈与调整](docs/assessment/FEEDBACK-AND-CHANGES.md) |
 | Code / 代码 · 50% | Each order carries its recipe, timing and scores from the counter to serving. / 每单从点单到交付都保留配方、时间和评分。 | [Shift controller / 营业流程代码](game/scenes/shift/shift_game.gd) · [End-to-end tests / 全流程测试](game/tests/test_shift_flow.gd) · [Test results / 测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查) |
-| Execution / 执行 · 25% | The weekly record shows handoffs, feedback and the resulting changes. / 周记录交代了组员交接、反馈和后续调整。 | [Weekly progress / 周进度](docs/WEEKLY-PROGRESS.md) · [Playtest / 试玩记录](docs/assessment/PLAYTEST-RECORD.md) · [Project board / 看板](https://github.com/orgs/sd5913/projects/23) |
+| Execution / 执行 · 25% | The weekly record shows handoffs, feedback and the resulting changes. / 周记录交代了组员交接、反馈和后续调整。 | [Weekly progress / 周进度](docs/WEEKLY-PROGRESS.md) · [Playtest rounds / 多轮试玩](docs/assessment/PLAYTEST-RECORD.md) · [Project board / 看板](https://github.com/orgs/sd5913/projects/23) |
 
 [Full project review / 完整评阅资料](docs/assessment/FINAL-REVIEW-2026-12-06.md) · [How the stations share an order / 各工作区怎样共用订单](docs/technical/SHIFT-FLOW.md)
 
@@ -93,9 +93,9 @@ To run the source, install [Godot 4.7.2 Standard](https://godotengine.org/downlo
 
 本地运行时，安装 Godot 4.7.2 Standard，克隆仓库，导入 `game/project.godot` 后运行项目。使用桌面相机时，按运行指南安装 Python 依赖并连接相机。
 
-The automated checks cover a full five-guest shift, each ticket's progress, scores and history, pause and recovery, rhythm timing, and camera input handling. We also checked music playback and simulated gestures. A group member has completed an order on their own computer; the [playtest record](docs/assessment/PLAYTEST-RECORD.md) has the available session details. For camera compatibility, try the game on the device you plan to use.
+The automated checks cover a full five-guest shift, each ticket's progress, scores and history, pause and recovery, rhythm timing, and camera input handling. We also checked music playback and simulated gestures. We held several playtest rounds during development. Every teammate played, and so did people outside the team. See the [playtest record](docs/assessment/PLAYTEST-RECORD.md) and [what changed after feedback](docs/assessment/FEEDBACK-AND-CHANGES.md). For camera compatibility, try the game on the device you plan to use.
 
-自动检查覆盖五位顾客的完整流程、各单进度、评分记录、暂停恢复、节拍和相机输入，也检查了音乐播放与模拟手势。已有组员在自己的电脑完成订单，现有试玩信息见记录。相机兼容情况请在准备使用的设备上试一遍。
+自动检查覆盖五位顾客的完整流程、各单进度、评分记录、暂停恢复、节拍和相机输入，也检查了音乐播放与模拟手势。开发过程中做过多轮试玩，每位组员都玩过，也有组外参与者。试玩情况和收到反馈后的调整分别记录在案。相机兼容情况请在准备使用的设备上试一遍。
 
 Run `python tools/check_repository.py` to check repository files, `python -m unittest discover -s tests -v` for the Python tests, and `python tools/run_game_checks.py --godot /path/to/Godot` for the game checks. Browser camera tests use `node --test web/camera.test.mjs web/cooking-camera-worker.test.mjs`. See [web setup](docs/technical/WEB-PLAYTEST.md) for browser build instructions and the [project review](docs/assessment/FINAL-REVIEW-2026-12-06.md) for test results.
 

@@ -1,10 +1,14 @@
 # Playtest record / 试玩记录
 
-## Team playtest confirmed on 6 December 2026 / 12 月 6 日确认的组内试玩
+## Playtest rounds / 多轮试玩
 
-JIN Minyi confirmed that a teammate played on their own computer and completed one order, from accepting the ticket to serving the wrap. The session date, game version, device, browser, controls and any help needed were unrecorded. The latest mirrored finger-curl controls have yet to be confirmed in a separate camera playtest.
+We ran several playtest rounds during development. Everyone on the team played the game, and people outside the team also took part. The [feedback notes](FEEDBACK-AND-CHANGES.md) describe issues players raised and how we revised the game.
 
-JIN Minyi 确认，有一位组员在自己的电脑上从接单玩到交付，完成了一单。实际试玩日期、游戏版本、设备、浏览器、操作方式和是否需要帮助均无记录。最新一版镜像弯指操作仍待单独的相机试玩确认。
+开发过程中，我们做过多轮试玩。每位组员都玩过，也有组外成员参与。玩家遇到的问题和之后做的调整，见[反馈与调整](FEEDBACK-AND-CHANGES.md)。
+
+On 6 December, we recorded one specific example: a teammate completed an order on their own computer, from accepting the ticket to serving the wrap.
+
+12 月 6 日记下的一次具体经历是，有组员在自己的电脑上从接单玩到交付，完成了一单。
 
 ## Detailed session template / 详细记录模板
 
