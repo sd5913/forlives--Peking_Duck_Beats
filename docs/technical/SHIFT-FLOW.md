@@ -5,7 +5,7 @@
 
 ## Current rhythm flow / 当前音游流程
 
-**Updated 6 December:** use the [current README controls](../../README.md#controls--当前操作) and [gesture contract](COOKING-MOTION-INTEGRATION.md). Roasting accepts either hand; three ducks each need three cuts and plates leave automatically. Cooking uses duck pinch/D, side poses or keys 1/2/3, sauce HOLD/S and two-hand stationary-palm finger curls/Space. The default roast start requires a live camera. The numbered/fist mappings below are historical free-mode notes, not the current rhythm controls.
+**Updated 6 December:** use the [current README controls](../../README.md#how-to-play--操作与玩法) and [gesture contract](COOKING-MOTION-INTEGRATION.md). Roasting accepts either hand; three ducks each need three cuts and plates leave automatically. Cooking uses duck pinch/D, side poses or keys 1/2/3, sauce HOLD/S and two-hand stationary-palm finger curls/Space. The default roast start requires a live camera. The numbered/fist mappings below are historical free-mode notes, not the current rhythm controls.
 
 **12 月 6 日更新：**以 README 的当前操作表和手势说明为准。保留三鸭、各三刀、自动送盘；料理为捏鸭肉、1/2/3 配菜、持续抹酱和双手原地弯指。默认烤炉入口需相机在线。下方旧数字／握拳说明为历史自由模式记录。
 

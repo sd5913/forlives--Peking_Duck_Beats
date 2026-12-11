@@ -1,14 +1,18 @@
 # Final review / 最终核对 — 6 December 2026
 
-Reviewed against the [group-project brief](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md) and [teamwork guidance](https://github.com/sd5913/pfad/blob/2026/week08/teamwork.md). These set Creative 25%, Code 50%, Execution 25%; this document records evidence, not a predicted grade.
+[Play online / 在线试玩](https://sd5913.github.io/forlives--Peking_Duck_Beats/) · [First order / 开始第一单](../../README.md#start-your-first-order--开始第一单) · [Serving score screen / 交付评分画面](../images/rating_station_scores.png)
+
+The [group-project brief](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md#how-it-is-marked) sets the three criteria below. See the [teamwork guidance](https://github.com/sd5913/pfad/blob/2026/week08/teamwork.md) for the weekly evidence the course asks for.
+
+下表对应课程的三项评分标准。每项都附了可以直接查看的原始材料。
 
 ## Requirements and evidence / 要求与证据
 
 | Area | Current evidence | Limit |
 | --- | --- | --- |
-| Creative 25% | Beijing duck-shop rhythm loop; guest-specific recipes; themed sweep, chop, pinch, sauce and finger-curl actions; synchronized audio and visual feedback | Numeric 1–3 sides remain a deliberate transition; comfort and learnability need player observation |
-| Code 50% | Integrated order → three ducks → three cuts per duck → three plates → cooking → serving; per-ticket recipes, scores and history; pause, expiry and recovery checks | Automated and synthetic gesture tests do not measure camera recognition across devices |
-| Execution 25% | Same public sd5913-owned repository and traceable four-member contributions; dated weekly progress; feedback/change record; source and AI credits; online build and setup instructions | Commit counts alone do not prove teamwork. Historical meetings or tutor deliveries were not invented or retrospectively certified |
+| Creative 25% | Beijing duck-shop rhythm loop; guest-specific recipes; themed sweep, chop, pinch, sauce and finger-curl actions; synchronized audio and visual feedback. [Station designs / 工作区设计](../design/README.md) · [Feedback and changes / 反馈与调整](FEEDBACK-AND-CHANGES.md) | Numeric 1–3 sides remain a deliberate transition; comfort and learnability need player observation |
+| Code 50% | Integrated order → three ducks → three cuts per duck → three plates → cooking → serving; per-ticket recipes, scores and history; pause, expiry and recovery checks. [Shift code / 流程代码](../../game/scenes/shift/shift_game.gd) · [Full-shift tests / 全流程测试](../../game/tests/test_shift_flow.gd) · [Results / 测试结果](#validation--实际检查) | Automated and synthetic gesture tests do not measure camera recognition across devices |
+| Execution 25% | Same public sd5913-owned repository and traceable four-member contributions; dated weekly progress; feedback/change record; source and AI credits; online build and setup instructions. [Weekly progress / 周进度](../WEEKLY-PROGRESS.md) · [Project board / 看板](https://github.com/orgs/sd5913/projects/23) · [Credits / 致谢](../../CREDITS.md) | Commit counts alone do not prove teamwork. Historical meetings or tutor deliveries were not invented or retrospectively certified |
 | Another person's experience | JIN Minyi confirmed that a group member completed an order on their own computer | Device, date, exact build and input method were not supplied; see the [playtest record](PLAYTEST-RECORD.md) |
 | Delivery | [Public source](https://github.com/sd5913/forlives--Peking_Duck_Beats), [online game](https://sd5913.github.io/forlives--Peking_Duck_Beats/), [README](../../README.md), [credits](../../CREDITS.md) | Current Canvas settings and receipt were not accessed in this review |
 
