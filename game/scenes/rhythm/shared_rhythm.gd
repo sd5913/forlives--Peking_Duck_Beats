@@ -91,7 +91,7 @@ func initialize(game: Control) -> void:
 
 
 ## Preserve the contributor's cards, fonts, frames and six original hit targets.
-## Only the gesture images and gesture wording change for the new input mapping.
+## Keep the ingredient pictures clear of the captions on the middle card.
 func _replace_cooking_gesture_art() -> void:
 	for entry in [["Card1/Gesture1", "place"], ["Card2/Gesture5", "spread"], ["Card3/GestureFist", "roll"]]:
 		var picture: TextureRect = view.get_node("Gestures/" + entry[0])
@@ -99,9 +99,15 @@ func _replace_cooking_gesture_art() -> void:
 		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	for entry in [["Gesture2", "gesture_1.png"], ["Gesture3", "gesture_2.png"], ["Gesture4", "gesture_3.png"]]:
 		view.get_node("Gestures/Card2/" + entry[0]).texture = load("res://assets/ui/preparation_handoff/" + entry[1])
-	for i in range(3):
-		view.get_node("Gestures/Card2/SideLabel%d" % (i + 1)).text = ["1 Hawthorn", "2 Scallion", "3 Cucumber"][i]
-	view.get_node("Gestures/Card2/SideLabel4").text = "Sauce · HOLD"
+	var captions := ["1 Hawthorn", "2 Scallion", "3 Cucumber", "Sauce · HOLD"]
+	for i in range(captions.size()):
+		var caption: Label = view.get_node("Gestures/Card2/SideLabel%d" % (i + 1))
+		var icon: TextureRect = view.get_node("Gestures/Card2/Gesture%d" % (i + 2))
+		caption.text = captions[i]
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size = Vector2(64, 64)
+		icon.position.x = caption.get_rect().get_center().x - icon.size.x * 0.5
+		icon.position.y = caption.position.y - icon.size.y - 4.0
 	view.get_node("Gestures/Card1/Hint").text = "Pinch once on the beat"
 	view.get_node("Gestures/Card3/Hint").text = "Both hands · curl fingers"
 

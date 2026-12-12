@@ -55,6 +55,11 @@ func _run() -> void:
 		var label: Label = cooking.view.get_node("Game/OrderTicket/" + label_name)
 		assert(label.get_theme_font("font") == preload("res://assets/fonts/bree_serif_regular.ttf"), "web ticket uses bundled Latin glyphs instead of SystemFont substitution")
 		assert(label.get_line_height() <= 27, "symbol fallback must not inflate ordinary ticket line height")
+	for i in range(4):
+		var icon: TextureRect = cooking.view.get_node("Gestures/Card2/Gesture%d" % (i + 2))
+		var caption: Label = cooking.view.get_node("Gestures/Card2/SideLabel%d" % (i + 1))
+		assert(icon.get_rect().end.y + 4 <= caption.position.y, "ingredient art clears its caption")
+		assert(is_equal_approx(icon.get_rect().get_center().x, caption.get_rect().get_center().x), "icon centred over its caption")
 	await capture("cooking_labels")
 	game.queue_free()
 	await process_frame
