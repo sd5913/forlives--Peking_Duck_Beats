@@ -12,9 +12,9 @@ The order counter now uses the shared wood-and-parchment UI. A large selected ti
 
 ![Order-counter high-fidelity design](exports/high-fi/order/order_counter.png)
 
-The [UI Kit additions](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=215-2530) supply order, clock and hand icons, recognition-strip states and typography examples. These are Figma designs exported on 21 November 2026; Godot integration is still pending.
+The [UI Kit additions](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=215-2530) supply order, clock and hand icons, recognition-strip states and typography examples. We exported these designs on 21 November 2026. The [Godot counter](../technical/ORDER-UI-INTEGRATION.md) shows how we turned the illustration, frames and food icons into a working order screen.
 
-[UI Kit 补充区](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=215-2530)补齐订单、计时与手势图标、识别状态栏和字体示例。这些是 2026 年 11 月 21 日导出的 Figma 设计，尚未接入 Godot。
+[UI Kit 补充区](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=215-2530)补齐订单、计时与手势图标、识别状态栏和字体示例。这批设计稿在 2026 年 11 月 21 日导出。打开 [Godot 里的点单台](../technical/ORDER-UI-INTEGRATION.md)，可以看到我们怎么把插画、边框和食物图标做成能接单的界面。
 
 ## Food and gesture assets / 食物与手势素材
 
@@ -113,6 +113,6 @@ Open the [shared Figma file](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ
 
 继续调整布局时，打开[共享 Figma 文件](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=0-1)；使用主组件和变体时，可以直接进入 [UI Kit](https://www.figma.com/design/OUk4C7fCqrzPmnOuzZpYGZ?node-id=148-1119)。哪些部分共用、边框怎样拉伸，见[组件用法](UI-KIT.md)。
 
-These exports show the design at this point in development. The final appearance still needs to be brought into Godot. Asset sources and AI assistance are recorded in [credits](../../CREDITS.md).
+Compare the designs above with the in-game [roasting station](../images/roast_rhythm/roasting.png), [sauce note](../images/final-review/cooking-hold.png) and [score screen](../images/rating_station_scores.png). Asset sources and AI assistance are recorded in [credits](../../CREDITS.md).
 
-这些导出文件保存了当前阶段的设计，最终视觉还需要接入 Godot。素材来源和 AI 辅助范围见[致谢说明](../../CREDITS.md)。
+想对照设计稿和实际游戏，可以看[烤鸭台](../images/roast_rhythm/roasting.png)、[抹酱长条](../images/final-review/cooking-hold.png)和[结算画面](../images/rating_station_scores.png)。素材来源和 AI 辅助范围见[致谢说明](../../CREDITS.md)。

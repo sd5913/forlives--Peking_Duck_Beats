@@ -2,13 +2,18 @@
 
 ## Playtest rounds / 多轮试玩
 
-We ran several playtest rounds during development. Everyone on the team played the game, and people outside the team also took part. The [feedback notes](FEEDBACK-AND-CHANGES.md) describe issues players raised and how we revised the game.
+We ran several playtest rounds during development. Everyone on the team played the game, and people outside the team also took part. Players mentioned that gestures could trigger actions on another screen, the sauce was hard to time and the game gave too little feedback when they used both hands. The [feedback notes](FEEDBACK-AND-CHANGES.md#from-feedback-to-changes--试玩后改了什么) show what we changed for each of these problems.
 
-开发过程中，我们做过多轮试玩。每位组员都玩过，也有组外成员参与。玩家遇到的问题和之后做的调整，见[反馈与调整](FEEDBACK-AND-CHANGES.md)。
+开发过程中，我们做过多轮试玩。每位组员都玩过，也有组外成员参与。有人发现手势会误触别的界面，也有组员觉得抹酱很难跟上节拍，双手操作时看不清动作有没有生效。我们把这些问题和对应的改动记在了[反馈与调整](FEEDBACK-AND-CHANGES.md#from-feedback-to-changes--试玩后改了什么)里。
 
-On 6 December, we recorded one specific example: a teammate completed an order on their own computer, from accepting the ticket to serving the wrap.
+On 6 December, we noted that a teammate had played through a full order on their own computer, from accepting the ticket to serving the wrap.
 
-12 月 6 日记下的一次具体经历是，有组员在自己的电脑上从接单玩到交付，完成了一单。
+12 月 6 日，我们记下了其中一次试玩。有位组员在自己的电脑上接了一单，一直玩到把鸭卷递给顾客。
+
+[Weekly progress / 周进度与协作](../WEEKLY-PROGRESS.md) · [Automated checks / 自动检查](FINAL-REVIEW-2026-12-06.md#validation--实际检查)
+
+<details>
+<summary>Blank form for future playtests / 下次试玩用的空白记录表</summary>
 
 ## Detailed session template / 详细记录模板
 
@@ -37,3 +42,5 @@ Tasks: read and accept a ticket; use stations to make a wrap; inspect another ti
 Keep player feedback, what you observed and what the team concluded separate. Quote only words you wrote down, and link any issue or PR that came out of the session. Automated checks are recorded with the [project review](FINAL-REVIEW-2026-12-06.md).
 
 分别记录玩家说了什么、现场看到了什么，以及小组怎么判断。只给实际记下的原话加引号，有后续修改就附上对应的任务或 PR。自动测试见[项目回顾](FINAL-REVIEW-2026-12-06.md)。
+
+</details>
