@@ -60,17 +60,21 @@ Our tutor asked us to use fewer gestures and connect them more closely to cookin
 
 The [feedback notes](docs/assessment/FEEDBACK-AND-CHANGES.md) follow these changes through development. Earlier gesture ideas are kept in the project history; the [gesture guide](docs/technical/COOKING-MOTION-INTEGRATION.md) describes the current actions and timing.
 
-反馈记录里可以看到这些动作如何逐步调整，早期方案保留在项目历史中，当前操作和判定方式见手势说明。
+想知道这些动作为什么改，可以翻翻[反馈记录](docs/assessment/FEEDBACK-AND-CHANGES.md)。每个动作怎么做、什么时候算成功，见[手势说明](docs/technical/COOKING-MOTION-INTEGRATION.md)。
 
 ## Project evidence / 项目评阅
 
 | [Course criterion / 课程评分项](https://github.com/sd5913/pfad/blob/2026/assignments/group-project.md#how-it-is-marked) | What we made / 做了什么 | Where to look / 去哪里看 |
 | --- | --- | --- |
 | Creative idea / 创意 · 25% | Cooking motions become rhythm inputs. / 把翻鸭、切片、抹酱做成跟拍动作。 | [Station designs / 工作区设计](docs/design/README.md) · [Tutor feedback and changes / 老师反馈与调整](docs/assessment/FEEDBACK-AND-CHANGES.md) |
-| Code / 代码 · 50% | Each order carries its recipe, timing and scores from the counter to serving. / 每单从点单到交付都保留配方、时间和评分。 | [Shift controller / 营业流程代码](game/scenes/shift/shift_game.gd) · [End-to-end tests / 全流程测试](game/tests/test_shift_flow.gd) · [Test results / 测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查) |
-| Execution / 执行 · 25% | The weekly record shows handoffs, feedback and the resulting changes. / 周记录交代了组员交接、反馈和后续调整。 | [Weekly progress / 周进度](docs/WEEKLY-PROGRESS.md) · [Playtest rounds / 多轮试玩](docs/assessment/PLAYTEST-RECORD.md) · [Project board / 看板](https://github.com/orgs/sd5913/projects/23) |
+| Code / 代码 · 50% | Each order carries its recipe, timing and scores from the counter to serving. / 每单从点单到交付都保留配方、时间和评分。 | [Shift controller / 营业流程代码](game/scenes/shift/shift_game.gd) · [Five-guest test / 五单流程测试](game/tests/test_roast_rhythm.gd) · [Test results / 测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查) |
+| Execution / 执行 · 25% | After the November review, we linked the stations so they all use the same ticket, from the counter to the score screen. / 根据评阅建议，我们把各个工作区接了起来，从接单到结算都用同一张小票。 | [Weekly progress / 周进度与协作](docs/WEEKLY-PROGRESS.md) · [Playtest rounds / 多轮试玩](docs/assessment/PLAYTEST-RECORD.md) |
 
 [Full project review / 完整评阅资料](docs/assessment/FINAL-REVIEW-2026-12-06.md) · [How the stations share an order / 各工作区怎样共用订单](docs/technical/SHIFT-FLOW.md)
+
+The [project board](https://github.com/orgs/sd5913/projects/23) is private. You can read the [November review](https://github.com/sd5913/forlives--Peking_Duck_Beats/issues/8) and [our changes](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/10) without signing in.
+
+[项目看板](https://github.com/orgs/sd5913/projects/23)需要访问权限。没登录 GitHub 也能直接看 [11 月的评阅意见](https://github.com/sd5913/forlives--Peking_Duck_Beats/issues/8)和[我们怎么改的](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/10)。
 
 ## Team and credits / 团队与致谢
 

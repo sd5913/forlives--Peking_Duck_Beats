@@ -134,6 +134,6 @@ We also looked at [Bemuse](https://github.com/bemusic/bemuse) for its browser pl
 
 [Bemuse](https://github.com/bemusic/bemuse) 的浏览器试玩入口、[BeatByte](https://github.com/pepperonas/beatbyte) 的实机截图，以及 [Rhythia](https://github.com/Rhythia/Client) 将玩家上手和开发环境分开的写法，也给了我们参考。
 
-Our [project board](https://github.com/orgs/sd5913/projects/23) was set up by MiaJiao5 using the course’s [Group Project 2026 template](https://github.com/orgs/sd5913/projects/1).
+Our [private project board](https://github.com/orgs/sd5913/projects/23) was set up by MiaJiao5 using the course’s [Group Project 2026 template](https://github.com/orgs/sd5913/projects/1). Our [weekly notes](docs/WEEKLY-PROGRESS.md) are public.
 
-[项目看板](https://github.com/orgs/sd5913/projects/23)由 MiaJiao5 使用课程的 [Group Project 2026 模板](https://github.com/orgs/sd5913/projects/1)建立。
+[小组的私有看板](https://github.com/orgs/sd5913/projects/23)由 MiaJiao5 使用课程的 [Group Project 2026 模板](https://github.com/orgs/sd5913/projects/1)建立。大家都可以查看[每周的进展](docs/WEEKLY-PROGRESS.md)。

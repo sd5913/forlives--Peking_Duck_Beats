@@ -1,5 +1,29 @@
 # Weekly progress and tutor deliveries
 
+## How the stations came together / 我们怎么把各站连起来的
+
+The [November review](https://github.com/sd5913/forlives--Peking_Duck_Beats/issues/8) asked whether the player could leave the counter, prepare a wrap and serve it on the same ticket. We built the first playable order, then refined the scoring, music and gestures. You can follow the work below without signing in.
+
+离开点单台，做好鸭卷再回来，手里还是刚才那张小票吗？这是 [11 月的评阅意见](https://github.com/sd5913/forlives--Peking_Duck_Beats/issues/8)里提到的问题。我们先让一张小票走完全程，再一步步调整评分、音乐和手势。下面的记录不用登录就能看。
+
+| 2026 (HKT) | What changed / 这一步做了什么 | Review and changes / 相关记录 |
+| --- | --- | --- |
+| 15–23 Nov | The stations began sharing one ticket and one clock. / 从接单到交付，各站共用同一张小票和同一个计时器。 | [Review / 评阅 #8](https://github.com/sd5913/forlives--Peking_Duck_Beats/issues/8) → [Integration / 整合 #10](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/10) · [Pause and expiry / 暂停与超时](../game/tests/test_shift_flow.gd) |
+| 25–30 Nov | We connected Sybil’s results screen to the live order. The score determines how the guest reacts and how many coins the player earns. / 接入 Sybil 设计的结算页后，顾客的反应和铜钱奖励都取决于这一单的得分。 | [Scoring / 评分设计 #14](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/14) → [Serving / 交付结算 #20](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/20) · [Score screen / 结算画面](images/rating_station_scores.png) |
+| 1 Dec | Enmin’s rhythm tracks now guide roasting, slicing and adding the ingredients on the ticket. / 接入恩敏的音游后，翻鸭、切片和照单放料都要跟着节拍。 | [Cooking / 料理 #26](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/26) · [Roasting and slicing / 烤鸭与片鸭 #27](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/27) · [Five-guest test / 五单流程测试](../game/tests/test_roast_rhythm.gd) |
+| 4–5 Dec | MiaJiao5’s roasting controls let players turn and slice the duck with either hand. / 最初要用右手翻鸭、切片，接入 MiaJiao5 的后续调整后，左右手都可以用。 | [Sweep and chop / 挥手与下切 #30](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/30) → [Either hand / 左右手均可 #34](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/34) |
+| 6 Dec | Players keep their palms still and curl their fingers to roll. Spreading sauce takes one beat at 100 BPM. / 卷饼时双掌不动，弯下手指。抹酱要跟着音乐抹满一拍，也就是 0.6 秒。 | [Playtest feedback / 试玩反馈](assessment/FEEDBACK-AND-CHANGES.md) · [Roll / 卷饼 #42](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/42) · [Sauce / 抹酱 #44](https://github.com/sd5913/forlives--Peking_Duck_Beats/pull/44) |
+
+[Playtest rounds / 多轮试玩](assessment/PLAYTEST-RECORD.md) · [Current controls / 现行操作](../README.md#how-to-play--操作与玩法) · [Project board (private) / 项目看板（需权限）](https://github.com/orgs/sd5913/projects/23)
+
+---
+
+**Original entries / 各阶段的记录**
+
+The notes below describe each build as it was at the time. Some class weeks only include the original plan. See the [6 December review](assessment/FINAL-REVIEW-2026-12-06.md) for the checks we ran on the finished game.
+
+以下记录保留了各阶段的操作方式，部分周次只记下了当时的计划。想看成品做过哪些检查，可以直接翻到 [12 月 6 日的核对记录](assessment/FINAL-REVIEW-2026-12-06.md)。
+
 ## 11 December 2026: playtest record update / 试玩记录补充
 
 We held several playtest rounds during development. Everyone on the team played, and people outside the team also took part. See the [playtest record](assessment/PLAYTEST-RECORD.md) and [feedback notes](assessment/FEEDBACK-AND-CHANGES.md).
