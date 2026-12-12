@@ -6,9 +6,11 @@ Run a small Beijing roast-duck shop to the beat. Take an order, turn and slice t
 
 在北京烤鸭小店里，跟着节拍做一份鸭卷。接下顾客的订单后，用手势烤鸭片鸭、放料、抹酱，再把饼卷好交付。我们想把做饭时熟悉的动作放进音游里，让喜欢短局料理游戏的玩家试试用双手跟上音乐。
 
-![The cooking station with a sauce HOLD note and ingredient cards](docs/images/final-review/cooking-hold.png)
+![The cooking station with a sauce HOLD note and ingredient cards](docs/images/guests/customer_2_cooking.png)
 
-Start spreading sauce when the note reaches the hit target, and keep going until the strip ends. / 长条到达判定线时开始抹酱，一直抹到末尾。
+This [guest](docs/images/guests/customer_2_order.png) asked for cucumber and sweet bean sauce, no scallion. Keep spreading until the long note ends, then let the scallion pass.
+
+[这位客人](docs/images/guests/customer_2_order.png)要黄瓜和甜面酱，特意说了不要葱。跟着长条把酱抹完，等葱丝滑过来时，记得忍住别接。
 
 ## Start your first order / 开始第一单
 
@@ -23,9 +25,9 @@ Keep the camera on even when using the keyboard or mouse. You can play without a
 
 用键鼠操作也要保持相机开启。网页版不需要账号或 API 密钥，手部识别随游戏打包，画面在本机处理。如果聊天软件里打不开相机，可以用 Safari 或 Chrome 打开试玩链接。相机兼容情况因设备和浏览器而异。
 
-If you are reviewing on a device without a camera, you can still open the [serving score screen](docs/images/rating_station_scores.png) and read the [test results](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查). For camera permissions, see the [browser playtest guide](docs/technical/WEB-PLAYTEST.md).
+If you are reviewing on a device without a camera, you can still open the [serving score screen](docs/images/guests/customer_2_result.png) and read the [test results](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查). For camera permissions, see the [browser playtest guide](docs/technical/WEB-PLAYTEST.md).
 
-评阅设备没有摄像头时，可以直接看[交付评分画面](docs/images/rating_station_scores.png)和[测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查)。相机权限的设置见[网页试玩指南](docs/technical/WEB-PLAYTEST.md)。
+评阅设备没有摄像头时，可以直接看[交付评分画面](docs/images/guests/customer_2_result.png)和[测试结果](docs/assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查)。相机权限的设置见[网页试玩指南](docs/technical/WEB-PLAYTEST.md)。
 
 ## How to play / 操作与玩法
 

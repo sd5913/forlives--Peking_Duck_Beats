@@ -50,6 +50,9 @@ func _run() -> void:
 	assert(game._serving_view.total_score_label.text == "%d / 100" % result.total)
 	assert(game._serving_view.customer_comment.visible and game._serving_view.coins_reward.visible)
 	assert(not game._serving_view.go_back_button.disabled)
+	for score in [game._serving_view.order_score, game._serving_view.roasting_score, game._serving_view.cooking_score, game._serving_view.total_score_label]:
+		assert(score.get_theme_font("font") == preload("res://assets/fonts/bree_serif_regular.ttf"), "scores use the ticket typeface")
+		assert(score.get_line_count() == 1 and score.get_line_height() <= score.size.y, "score fits on one line")
 	await capture("shared_serving_result")
 	# Exercise all provided reaction assets without invoking demo scoring.
 	for reaction in ["Happy", "Satisfied", "Unhappy"]:

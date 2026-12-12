@@ -5,7 +5,7 @@ desktop Python/UDP worker. The desktop camera path remains unchanged.
 
 Open the [online game](https://sd5913.github.io/forlives--Peking_Duck_Beats/) in Safari or Chrome. On a phone, rotate to landscape. The [first-order walkthrough](../../README.md#start-your-first-order--开始第一单) follows the on-screen buttons from the title screen to **Start roast**. Keep the camera on for roasting, including when using keyboard controls.
 
-If a messaging app’s embedded browser cannot open the camera, open the link in Safari or Chrome. If you denied camera access, change the permission in the browser’s site settings and return to **Start Camera**. To review without a camera, open the [serving score screen](../images/rating_station_scores.png) and [test results](../assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查).
+If a messaging app’s embedded browser cannot open the camera, open the link in Safari or Chrome. If you denied camera access, change the permission in the browser’s site settings and return to **Start Camera**. To review without a camera, open the [serving score screen](../images/guests/customer_2_result.png) and [test results](../assessment/FINAL-REVIEW-2026-12-06.md#validation--实际检查).
 
 Video and hand recognition stay on the player's device. The site requests video
 only, never microphone access, and closes camera tracks when the page exits. The

@@ -35,6 +35,8 @@ func _ready() -> void:
 func initialize(shared_host: Control) -> void:
 	host = shared_host
 	session = host.session
+	for score in [order_score, roasting_score, cooking_score, total_score_label]:
+		score.add_theme_font_override("font", host._serif_font)
 
 	# Match the Serve Station's 1440 x 900 design resolution.
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
